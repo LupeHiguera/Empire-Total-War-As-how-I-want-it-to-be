@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The muster roll · DarthMod Empire</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f2e8;color:#1b3535;margin:0;font:15px/1.5 system-ui,sans-serif}
+header{color:#fcf6e9;background:#173838;border-bottom:4px solid #b49662}
+main,header>div{max-width:1500px;padding:24px 4vw;margin:auto}
+header>div{display:flex;align-items:center;gap:24px;justify-content:space-between}
+h1,h2{font-family:Georgia,serif;font-weight:400;margin:0;line-height:1.15}
+h1{font-size:clamp(36px,4vw,58px);margin:7px 0}h2{font-size:30px}
+.kicker,label,th,h3{font:700 11px/1.4 system-ui;letter-spacing:1.4px;text-transform:uppercase}
+.kicker{color:#edcc91}header p{max-width:420px;color:#e2eae3;margin:0}
+form{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:15px}
+label{flex:1 1 145px}label:first-child{flex:2 1 240px}input,select,button{font:15px system-ui;color:inherit;border:1px solid #b9b5a7;border-radius:4px;background:#fffdf8;padding:9px;width:100%;height:42px;margin-top:6px}
+button{cursor:pointer;width:auto;padding:8px 18px;background:#1c4845;color:white}button:hover{background:#25665d}
+section{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:22px}
+#count{font-size:14px;margin:0 0 12px;color:#50625b}
+.roll{overflow:auto;max-height:68vh;border:1px solid #c8c2af;background:#fffcf6}
+table{font-variant-numeric:tabular-nums;border-collapse:separate;border-spacing:0;width:100%;text-align:right;font-size:14px}
+td,th{padding:11px 10px;border-bottom:1px solid #e0dccf}th{position:sticky;top:0;background:#e6e1d3;letter-spacing:.6px}
+th:first-child,td:first-child{text-align:left;min-width:190px}td:first-child{font-weight:600}
+td small{display:block;font-weight:400;color:#55665e;max-width:260px;overflow-wrap:anywhere}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f3eedf}tr[aria-selected=true]{background:#e2ece4;box-shadow:inset 4px 0 #2e6960}tr:focus-visible{outline:2px solid #935124;outline-offset:-2px}
+aside{border-top:3px double #9d7848;padding:17px 3px;overflow-wrap:anywhere;max-height:68vh;overflow:auto}
+h3{color:#8c492f;margin:18px 0 5px}p{margin:5px 0 10px}
+#detail small{color:#5c6662}code{font-size:13px}
+strong{color:#954227}details{margin:14px 0;border-top:1px solid #ccc5b4;padding-top:10px}summary{cursor:pointer;font-weight:600}
+footer{font-size:14px;color:#4c5d55}ul{padding-left:18px}
+@media(max-width:960px){section{grid-template-columns:1fr}.roll{max-height:44vh}aside{max-height:none}header>div{display:block}header p{margin-top:12px}main{padding-top:15px}}
+</style>
+<header><div><div><div class="kicker">Empire &nbsp; / &nbsp; DarthMod Platinum</div><h1>The muster roll</h1></div>
+<p>Start with Sweden’s regiments. Select a row to see command roles, firing drills and training. Reset to explore the full database.</p></div></header>
+<main>
+<form id="filters">
+<label>Unit or ability<input id="search" type="search" placeholder="Try Coldstream or rank fire"></label>
+<label>Arm<select id="arm"><option value="">All arms</option></select></label>
+<label>Faction link<select id="faction"><option value="">All links</option></select></label>
+<label>Show<select id="scope"><option value="all">All records</option><option value="cap">Limited units</option><option value="free">Uncapped units</option><option value="flag">Data issues</option><option value="square">Rank fire + square</option></select></label>
+<button type="reset">Reset</button>
+</form>
+<p id="count" aria-live="polite"></p>
+<section>
+<div class="roll"><table><thead><tr><th>Unit &amp; class</th><th>Cap</th><th>Turns</th><th>Cost</th><th>Upkeep</th><th>Morale</th><th>Reload</th></tr></thead><tbody id="list"></tbody></table></div>
+<aside id="detail" aria-live="polite"></aside></section>
+<footer><p>Figures reflect the original DarthMod pack. Faction links show explicit positive entries in Patch 5 or DarthMod. Shared units may be absent when a faction is selected. Campaign access also depends on buildings, location, government and research.</p>
+<details><summary>Reading the records</summary><p>∞ indicates a campaign cap of zero. A dash indicates no single land value, including ships and conflicting entries. Reload and accuracy are raw skill values. Size is the database value before scaling. Building lists show separate source rows. Actual starting experience can depend on other effects.</p><p>Unit and class links show possible drills. Research, drill conflicts, formation and game logic can change what soldiers actually do. Search also matches database keys, training and faction names. The roster includes garrisons and variants. Nothing on this page changes the game.</p></details></footer>
+</main>
+<script>
+const data=/*ROSTER*/;
+const el=id=>document.getElementById(id);
+const nice=s=>s.replaceAll('_',' ');
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const pretty=s=>escapeText(nice(s));
+function choices(id,values){for(const v of [...new Set(values)].sort())el(id).add(new Option(nice(v),v))}
+choices('arm',data.map(u=>u.category));choices('faction',data.flatMap(u=>u.factions));
+el('faction').value='sweden';
+const normalized=s=>nice(s.toLowerCase()).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const corpus=new Map(data.map(u=>[u,normalized([u.name,u.id,u.cls,u.category,...u.abilities,...u.classAbilities,...u.factions,...u.stats.map(s=>s.training)].join(' '))]));
+let selected;
+function show(u,row){
+ if(selected)selected.removeAttribute('aria-selected');
+ selected=row;
+ if(!u){el('detail').textContent='No matches. Try a shorter name or reset the filters.';return}
+ row.setAttribute('aria-selected','true');
+ const abilities=a=>a.map(pretty).join(' · ')||'No direct links found';
+ const roles=s=>'<h3>Uniform and command references</h3>'+['soldier','officer','musician','standard'].map(k=>k+' · <code>'+escapeText(s[k]||'—')+'</code>').join('<br>')+'<br><small>'+s.shared+' land rows use this officer key.</small>';
+ const xp=u.xp.map(([b,x,p])=>'<li>'+pretty(b)+' · <b>'+x+' XP</b> <small>'+escapeText(p)+'</small></li>').join('');
+ el('detail').innerHTML='<h2>'+escapeText(u.name)+'</h2><small><code>'+escapeText(u.id)+'</code></small>'+
+ (u.warning?'<p><strong>'+u.warning+'</strong></p>':'')+
+ '<h3>Recruitment</h3><p>'+(u.cap?'Cap of '+u.cap:'No numerical cap')+' · '+pretty(u.region||'unspecified region')+'</p><p>Faction links · '+(u.factions.map(pretty).join(', ')||'unlisted or shared')+'</p>'+
+ u.stats.map(s=>'<h3>'+pretty(s.training)+' · '+s.size+' base size</h3><p>Morale '+s.morale+' · Accuracy '+s.accuracy+' · Reload '+s.reload+'</p><small>'+pretty(s.drill)+'<br>'+escapeText(s.file)+'</small>').join('')+
+ u.stats.map(roles).join('')+'<h3>Unit abilities</h3><p>'+abilities(u.abilities)+'</p><h3>Class abilities</h3><p>'+abilities(u.classAbilities)+'</p>'+
+ '<details open><summary>Recruitment experience</summary>'+(xp?'<ul>'+xp+'</ul>':'<p>No building links found in the two sources.</p>')+'</details><small>Unit table · '+escapeText(u.file)+'</small>';
+ el('detail').scrollTop=0;
+}
+function draw(){
+ const query=normalized(el('search').value.trim()).split(/\s+/),a=el('arm').value,f=el('faction').value,scope=el('scope').value;
+ const hits=data.filter(u=>(!a||a===u.category)&&(!f||u.factions.includes(f))&&query.every(q=>corpus.get(u).includes(q))&&
+ (scope==='all'||scope==='cap'&&u.cap||scope==='free'&&!u.cap||scope==='flag'&&u.warning||scope==='square'&&['square_formation','rank_fire'].every(k=>u.abilities.includes(k)||u.classAbilities.includes(k))));
+ el('count').textContent=hits.length+' of '+data.length+' records  ·  '+hits.filter(u=>u.cap).length+' limited  ·  ∞ means no campaign cap';
+ el('list').innerHTML=hits.map(u=>{
+ const s=u.stats.length===1?u.stats[0]:null;
+ return '<tr tabindex="0"><td>'+escapeText(u.name)+(u.warning?' <strong>!</strong>':'')+'<small>'+pretty(u.cls)+'</small></td>'+
+ [u.cap||'∞',u.turns,u.cost,u.upkeep,s?.morale??'–',s?.reload??'–'].map(n=>'<td>'+n+'</td>').join('')+'</tr>'}).join('');
+ const list=el('list');
+ list.onclick=e=>{const r=e.target.closest('tr');if(r)show(hits[r.sectionRowIndex],r)};
+ list.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}};
+ list.closest('.roll').scrollTop=0;
+ show(hits[0],list.firstElementChild);
+}
+el('filters').oninput=draw;el('filters').onreset=()=>setTimeout(draw,0);el('filters').onsubmit=e=>e.preventDefault();draw();
+</script></html>

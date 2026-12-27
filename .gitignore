@@ -1,0 +1,38 @@
+# Generated from a local installation
+*.pack
+*.zip
+*.7z
+*.rar
+/Roster.html
+/Research.md
+/Field/Command.html
+/Field/Volley-units.csv
+/Field/manifest.json
+/Sweden/manifest.json
+/prototypes/manifest.json
+/research/firing/evidence.json
+
+# Local game files, extracted references and profile backups
+/local/
+/data/
+*.svea-backup
+*.svea-applied
+*.empire_script.txt
+*.empire_save
+*.esf
+*.exe
+*.dll
+*.mdmp
+*.log
+*.anim
+*.variant_weighted_mesh
+*.rigid_model_v2
+*.blend[0-9]*
+
+# Linked worktrees and local tooling
+/.worktrees/
+node_modules/
+.env
+.env.*
+.DS_Store
+Thumbs.db

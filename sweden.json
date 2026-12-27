@@ -1,0 +1,14 @@
+{
+  "regiments": ["Dalregementet", "Vastmanland", "Vasterbottens_Early"],
+  "advancedRecruitment": { "military_academy": 1, "army_board": 1, "army_staff_college": 2 },
+  "assault": {
+    "unit": "poltava_line_infantry_sweden",
+    "charge": [12, 14],
+    "reload": [25, 23]
+  },
+  "technology": {
+    "unit": "poltava_line_infantry_sweden_varmlands",
+    "requires": "military_army_cadenced_marching"
+  },
+  "firingTest": { "unit": "poltava_line_infantry_sweden", "ability": "mass_fire" }
+}

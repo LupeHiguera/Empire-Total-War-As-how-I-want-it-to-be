@@ -1,0 +1,31 @@
+[
+  {
+    "name": "Drill_SuperiorLine",
+    "unit": "euro_superior_line_infantry",
+    "changes": { "campaignCap": [8, 0] }
+  },
+  {
+    "name": "Drill_Highlanders",
+    "unit": "ornamentum_infantry_british_highlanders_independent",
+    "changes": { "training": ["well_tained", "well_trained"] }
+  },
+  {
+    "name": "Regiment_BlackWatch",
+    "unit": "euro_superior_line_infantry_blackwatch",
+    "changes": {
+      "officer": ["euro_officer2", "euro_highland_clansman_officer"],
+      "musician": ["euro_drummer1", "euro_highland_clansman_drummer"],
+      "standardBearer": ["euro_standard_bearer", "euro_highland_clansman_standard_bearer"]
+    }
+  },
+  {
+    "name": "Trial_Platoon",
+    "unit": "euro_line_infantry_britain",
+    "addAbility": "improved_platoon_fire_grouped"
+  },
+  {
+    "name": "Trial_LightCompanies",
+    "technology": "military_army_light_infantry_doctrine",
+    "changes": { "researchPoints": [287, 203] }
+  }
+]

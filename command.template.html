@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regimental return • Empire</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f1e6;color:#1b3333;margin:0;font:17px/1.45 system-ui,sans-serif}
+header{background:#143939;color:#fffaf0;border-bottom:5px solid #b09053}header>div,main{max-width:950px;margin:auto;padding:23px 5%}
+header>div{display:flex;align-items:center;justify-content:space-between;gap:15px}header a{color:#efd69f}
+h1,h2{font:normal 2.3em/1.2 Georgia;margin:4px 0}h2{font-size:1.55em;margin:1em 0 .5em}
+header small,legend{font:700 12px system-ui;letter-spacing:2px;text-transform:uppercase;color:#d8bc80}
+fieldset{border:0;border-top:1px solid #b5ab92;margin:24px 0 0;padding:15px 0 0}legend{color:#8c422f;padding:0 12px 0 0}
+label,th{font-weight:600;font-size:15px}input,select,textarea,button{font:inherit;color:inherit;min-width:0;width:100%;background:#fffdf7;border:1px solid #bfb59c;border-radius:4px;padding:10px;margin:5px 0}
+input,select{height:47px}button{background:#174744;color:white;border:0;font-weight:600;width:auto;padding:12px 18px;cursor:pointer}
+button.alt{background:transparent;color:#174744;border:1px solid #174744}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid>*{min-width:0}
+table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:center}td,th{padding:2px 4px}th:first-child{text-align:left}td input{text-align:center;font-variant-numeric:tabular-nums}
+output{display:block;background:#e5e8dc;border-left:4px solid #71845f;padding:14px 16px;margin:14px 0}
+p{margin:0 0 14px}small,#hint{font-size:14px}#msg{color:#903929;font-weight:600}article{padding:12px 0;border-bottom:1px solid #c5baa2;overflow-wrap:anywhere}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#hint{overflow-wrap:anywhere}#log button{font-size:14px;padding:7px 12px;margin-right:10px}#saved{font-size:14px}
+@media(max-width:570px){body{font-size:15px}.grid{grid-template-columns:1fr}th{font-size:12px}input{padding:6px}header>div{display:block}h1{font-size:2em}}
+</style>
+<header><div><div><small>Empire &nbsp; / &nbsp; Field notes</small><h1>Regimental return</h1></div><a href="../Roster.html">Muster roll ↗</a></div></header>
+<main><p>Manual record for a battle or replay. Leave unknown counts blank. Enter 0 only for a confirmed zero.</p>
+<form id="entry">
+<div class="grid"><label>Battle or test run<input name="battle" required placeholder="Narva · first trial" maxlength="100"></label>
+<label>Regiment<input name="regiment" list="units" required placeholder="Search unit names or keys" maxlength="170"></label></div>
+<datalist id="units"></datalist><div id="hint"></div>
+<fieldset><legend>Strength and observed losses</legend>
+<div class="grid"><label>Starting strength<input name="start" type="number" min="1" max="99999"></label><label>Men remaining<input name="end" type="number" min="0" max="99999"></label></div>
+<table><thead><tr><th>Rank</th><th>At start</th><th>Killed</th><th>Wounded</th><th>Fate unknown</th></tr></thead><tbody id="ranks"></tbody></table>
+<small>Count each person once. “Fate unknown” means a confirmed loss whose outcome you cannot identify.</small>
+<output id="summary"></output></fieldset>
+<fieldset><legend>What happened?</legend>
+<div class="grid">
+<label>Formation<select name="formation"><option>Line</option><option>Square</option><option>On walls</option><option>At breach</option><option>Other</option></select></label>
+<label>Opponent<select name="opponent"><option>Charging cavalry</option><option>Standing cavalry</option><option>Infantry</option><option>Garrison</option><option>Other</option></select></label>
+<label>Firing ranks observed<select name="firing"><option>Unknown</option><option>None</option><option>Front only</option><option>Two ranks</option><option>Three or more</option><option>Mixed or partial</option></select></label>
+<label>Order after contact<select name="order"><option>Unknown</option><option>Holding formation</option><option>Reforming</option><option>Disordered</option><option>Wavering</option><option>Routing</option></select></label></div>
+<label>Notes<textarea name="notes" rows="2" placeholder="Active pack, officer fall, time to reform, gate or wall behavior…"></textarea></label></fieldset>
+<p role="alert" id="msg"></p><div class="actions"><button id="submit">Save return</button><button type="button" class="alt" id="clear">Clear form</button></div>
+</form>
+<h2>Saved returns</h2><div id="saved"></div><div class="actions"><button type="button" id="export" class="alt">Export CSV</button></div><div id="log"></div>
+</main>
+<script>
+const models=/*UNITS*/;
+const $=id=>document.getElementById(id),f=$('entry'),key='svea.returns.v1';
+const text=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
+for(const [name] of models){const o=document.createElement('option');o.value=name;$('units').append(o)}
+for(const [id,title] of [['off','Officers'],['nco','NCOs']]){
+ const tr=document.createElement('tr');tr.append(text('th',title));
+ for(const k of ['initial','killed','wounded','unknown']){
+ const td=document.createElement('td'),input=document.createElement('input');input.name=id+'_'+k;input.type='number';input.min=0;input.max=9999;input.placeholder='—';input.setAttribute('aria-label',title+' '+k);td.append(input);tr.append(td)}
+ $('ranks').append(tr);
+}
+let records=[],editing=-1;
+try{const stored=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(stored))records=stored}catch{}
+function review(){
+ const d=Object.fromEntries(new FormData(f)),info=models.find(row=>row[0]===d.regiment);
+ $('hint').textContent=info?'Original officer key · '+info[1]:'';
+ const errors=[],known=k=>d[k]!=='',nums=['off','nco'];
+ let missing=null;
+ if(known('start')&&known('end')){missing=+d.start-Number(d.end);if(missing<0)errors.push('Remaining strength exceeds starting strength.')}
+ const summaries=[];let counted=0;let mins=0;
+ for(const a of nums){
+ const title=a==='off'?'Officers':'NCOs',base=a+'_initial',keys=['killed','wounded','unknown'].map(k=>a+'_'+k);
+ const n=keys.reduce((s,k)=>s+Number(d[k]),0);counted+=n;mins+=known(base)?Number(d[base]):n;
+ if(known(base)&&n>Number(d[base]))errors.push(title+' lost exceed starting count.');
+ const complete=keys.every(known);
+ summaries.push(title+' · '+(keys.some(known)?(complete?'':'≥ ')+n+' lost'+(known(base)&&complete?' / '+(Number(d[base])-n)+' remaining':''):'losses unrecorded'));
+ }
+ if(known('start')&&mins>Number(d.start))errors.push('Command group exceeds total strength.');
+ if(missing!==null&&counted>missing)errors.push('Recorded command losses exceed total missing.');
+ $('summary').textContent=errors.length?'Check the figures below.':[(missing===null?'Total loss unknown':missing+' missing ('+Math.round(100*missing/Number(d.start))+'%)'),...summaries].join('  •  ');
+ $('msg').textContent=errors.join(' ');return errors.length?null:d;
+}
+function render(){
+ let saved=false;try{localStorage.setItem(key,JSON.stringify(records));saved=true}catch{}
+ $('saved').textContent=records.length+' saved here. '+(saved?'Local browser storage only. Export before changing browsers.':'Session only. Export before closing.');
+ $('export').disabled=!records.length;$('log').replaceChildren();
+ records.forEach((d,i)=>{
+ const a=document.createElement('article');a.append(text('b',d.battle+' · '+d.regiment));
+ const n=k=>d[k]||'—';
+ a.append(text('div',d.formation+' / '+d.opponent+' / '+d.firing+' / '+d.order));
+ a.append(text('div','Killed, wounded, unknown  ·  Officers '+['off_killed','off_wounded','off_unknown'].map(n).join('/')+'  ·  NCOs '+['nco_killed','nco_wounded','nco_unknown'].map(n).join('/')));
+ const btn=text('button','Edit');btn.className='alt';btn.onclick=()=>{editing=i;for(const [k,v] of Object.entries(d))if(f.elements.namedItem(k))f.elements.namedItem(k).value=v;$('submit').textContent='Update return';review();f.scrollIntoView()};
+ a.append(btn);$('log').append(a);
+ });
+}
+function clearForm(){editing=-1;f.reset();$('submit').textContent='Save return';review()}
+f.oninput=review;$('clear').onclick=clearForm;
+f.onsubmit=e=>{e.preventDefault();const d=review();if(!d)return;if(editing<0)records.unshift(d);else records[editing]=d;render();clearForm();$('saved').scrollIntoView({block:'nearest'})};
+$('export').onclick=()=>{
+ if(!records.length)return;
+ const keys=Object.keys(records[0]);
+ const quote=v=>{let s=String(v??'');if(/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+ const csv=[keys,...records.map(d=>keys.map(k=>d[k]))].map(row=>row.map(quote).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));a.download='Regimental-returns.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+review();render();
+</script></html>
