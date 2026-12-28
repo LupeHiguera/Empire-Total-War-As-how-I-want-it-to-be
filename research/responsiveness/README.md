@@ -1,10 +1,12 @@
 # A line that reacts in time
 
+[Try the short third rank](formation.html) · [Read the engine checks](FORMATION.md)
+
 When cavalry closes, a few men dressing the line should not hold up every loaded musket. That is the design target. The tests separate the time spent moving, forming, aiming and making contact. A reduction in one interval can leave the others unchanged.
 
 ## What is ready
 
-From the project root run `node research/responsiveness/build.cjs` on the matching DarthMod installation. The command creates 18 **alternative** single-player diagnostic packs and a manifest in `local/responsiveness/`. The optional first argument is a Steam data folder. `node research/responsiveness/check.cjs` rebuilds in a disposable directory, checks every field in each row, rejects a damaged pack and tests the timing calculations. Both commands leave Empire alone.
+From the project root run `node research/responsiveness/build.cjs` on the matching DarthMod installation. The command creates 19 **alternative** single-player diagnostic packs and a manifest in `local/responsiveness/`. The optional first argument is a Steam data folder. `node research/responsiveness/check.cjs` rebuilds in a disposable directory, checks every field in each row, rejects a damaged pack and tests the timing calculations. Both commands leave Empire alone.
 
 **Do not stack these packs.** They reuse the same virtual paths. No trial has established that Empire accepts the new entity name, which row wins at runtime or whether any distance affects the behavior in question. An exposed field name alone cannot establish its behavior. Zero may have a special meaning.
 
@@ -22,8 +24,11 @@ Three hundred Österbottens infantry in Late on flat terrain start facing the sa
 | Target | Distance to pick charge target, 5 → 10 | Control |
 | Brake | Deceleration, 0.65 → 0.8 | Control |
 | Training | Trained → well trained using the original entity | Unmodified DarthMod |
+| Spacing | Space between files, 0.85 → 1.10 at the original rank spacing | Unmodified DarthMod |
 
-The local Patch 2 record supplies the alternate movement values. The local DarthMod editor labels fields 8 through 11 in the battle entities schema. The common entity appears in 383 land records. The first five experiments point one regiment to a separate copy to keep the other units unchanged. The training comparison leaves entity data alone. No pack changes weapon damage, reload, charge bonuses, melee skill, model or animation.
+The local Patch 2 record supplies the alternate movement values. The local DarthMod editor labels fields 8 through 11 in the battle entities schema. The common entity appears in 383 land records. The first five experiments point one regiment to a separate copy to keep the other units unchanged. The training and spacing comparisons each leave entity data alone. No pack changes weapon damage, reload, charge bonuses, melee skill, model or animation.
+
+The Spacing comparison takes the file spacing from the Patch 5 Swedish line. Only four bytes in the Österbottens land row can differ from the core. Watch formation width, rank count, wheel time, firing lanes and the gap between cycles. Wider gaps can mean more ranks on the same frontage and a longer line at the same depth. See [the comparison protocol](FORMATION.md#the-spacing-pack).
 
 Start with the control. If movement, appearance, startup or basic combat changes unexpectedly, stop the private-entity series. Test each variable independently before trying combinations. Look for feet sliding, sudden speed changes, men walking past contact, unintended retreat, broken squares, friendly obstruction, missed second volleys and frame-time spikes. Treat any of these as regressions even when the first shot comes sooner.
 

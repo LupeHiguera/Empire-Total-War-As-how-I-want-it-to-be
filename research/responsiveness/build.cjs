@@ -8,6 +8,9 @@ const entities=fragments('battle_entities',db,format);
 const regiment=unique(land,'Osterbottens');
 const source=unique(entities,regiment.row[8]);
 const stock=unique(fragments('battle_entities',entries('patch2'),format),source.row[0]);
+const swedishLine=unique(fragments('unit_stats_land',patch5),'euro_line_infantry_sweden');
+assert.deepEqual(regiment.row.slice(44,46),[Math.fround(.85),2]);
+assert.deepEqual(swedishLine.row.slice(44,46),[Math.fround(1.10),2]);
 assert.equal(source.row[0],'infantry_euro_medium');
 assert.deepEqual(source.row.slice(9,12),[0,25,5]);
 assert.deepEqual(stock.row.slice(9,12),[20,15,10]);
@@ -45,7 +48,9 @@ const tests=[
   {id:'Stance',purpose:'Distance to adopt charge stance',field:10},
   {id:'Target',purpose:'Distance to pick charge target',field:11},
   {id:'Brake',purpose:'Deceleration',field:8},
-  {id:'Training',purpose:'Training only, separate from entity trials',training:'well_trained'}
+  {id:'Training',purpose:'Training only, separate from entity trials',training:'well_trained'},
+  {id:'Spacing',purpose:'File spacing only, from Patch 5 Swedish line',spacing:true,
+    before:regiment.row[44],after:swedishLine.row[44]}
 ];
 function encode(record,changes){
   const {source:{data},spans}=record;
@@ -55,7 +60,7 @@ function encode(record,changes){
     assert.notEqual(value,old);
     if(typeof value==='string')return str(value);
     if(i===53){assert.equal(value,1);return Buffer.from([1]);}
-    assert([8,9,10,11].includes(i)&&Number.isFinite(value));
+    assert([8,9,10,11,44].includes(i)&&Number.isFinite(value));
     const b=Buffer.alloc(4);
     b.writeFloatLE(value);
     return b;
@@ -69,9 +74,12 @@ function table(name,records,changes){
       ...records.map(r=>encode(r,changes))])};
 }
 function pack(spec){
+  // National candidates carry their existing training grade as descriptive metadata.
+  assert([spec.key,!spec.key&&spec.training,spec.spacing,spec.field].filter(Boolean).length<=1,'One intervention per experiment');
   let parts;
   if(spec.key)parts=[table('unit_stats_land',[unique(land,spec.key)],{53:1})];
   else if(spec.training)parts=[table('unit_stats_land',[regiment],{41:spec.training})];
+  else if(spec.spacing)parts=[table('unit_stats_land',[regiment],{44:swedishLine.row[44]})];
   else {
     const change=spec.field?{[spec.field]:stock.row[spec.field]}:{};
     parts=[table('battle_entities',[source],{0:alias,...change}),table('unit_stats_land',[regiment],{8:alias})];
@@ -83,7 +91,7 @@ function pack(spec){
 // Read back through the general pack reader. Compare whole decoded records.
 function verify(folder,name,spec){
   const files=entries(name,folder);
-  const linked=!spec.training&&!spec.key;
+  const linked=!spec.training&&!spec.key&&!spec.spacing;
   assert.equal(entries(name,folder,true).length,linked?2:1);
   assert.equal(files.length,linked?2:1);
   const stats=fragments('unit_stats_land',files);
@@ -92,6 +100,7 @@ function verify(folder,name,spec){
   const wanted=original.row.slice();
   if(spec.key)wanted[53]=1;
   else if(spec.training)wanted[41]='well_trained';
+  else if(spec.spacing)wanted[44]=swedishLine.row[44];
   else wanted[8]=alias;
   assert.deepEqual(stats[0].row,wanted);
   if(linked){
@@ -111,7 +120,7 @@ function build(folder=output){
   for(const test of [...tests,...comparisons]){
     const name='Svea_Response_'+test.id, file=name+'.pack',dest=path.join(folder,file);
     const bytes=pack(test);
-    fs.writeFileSync(dest,bytes);
+    if(!fs.existsSync(dest)||!fs.readFileSync(dest).equals(bytes))fs.writeFileSync(dest,bytes);
     verify(folder,name,test);
     const sha256=hash(fs.readFileSync(dest));
     assert.equal(sha256,hash(bytes));

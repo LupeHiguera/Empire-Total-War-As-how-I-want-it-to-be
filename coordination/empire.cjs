@@ -141,6 +141,7 @@ function checks(){
     ['Process and frame timing analysis',main,'display/resources.cjs','check'],
     ['Profile rollback and packs',main,'check.cjs'],
     ['Infantry movement and national firing trials',main,'research/responsiveness/check.cjs'],
+    ['Formation width and firing waits',main,'research/responsiveness/check-formation.cjs'],
     ['Threat-aware infantry decisions',main,'research/doctrine/check.cjs'],
     ['Animation transitions',main,'research/animation/check.cjs'],
     ['Private walk and charge settings',main,'research/animation/check-transition.cjs'],

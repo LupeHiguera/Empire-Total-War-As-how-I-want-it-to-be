@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'">
+<title>Svea • The short third rank</title>
+<style>
+:root{--ink:#122f41;--paper:#f6f2e9;--line:#cbc4af;--gold:#efcc83;--light:#fffdf7;--dim:#425762}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.46 system-ui,sans-serif}
+main,header>div,footer{width:min(92%,1300px);margin:auto}
+header{background:#10293b;color:#fff9ed;border-bottom:5px double #b9934c}
+header>div{padding:34px 0}
+h1,h2,h3,.result,#shape,.stat{font:normal 2rem/1.12 Georgia,serif;margin:0}
+h1{font-size:clamp(2.5rem,5.5vw,4.75rem);margin:10px 0}
+h2{font-size:clamp(1.7rem,3vw,2.35rem);margin-top:32px}
+header p{max-width:800px;margin:0;color:#d7e1e5;font-size:1.08rem}
+h3{font-size:1.36rem;margin:5px 0}
+small,.eyebrow{text-transform:uppercase;font-size:.74rem;font-weight:700;letter-spacing:.13em}
+header small,.plate small{color:var(--gold)}
+a{color:inherit;text-underline-offset:.2rem}
+a:hover{text-decoration-thickness:2px}
+button,select{font:inherit;cursor:pointer;background:var(--light);color:var(--ink);border:1px solid #9c9c8b;padding:8px 13px;border-radius:3px}
+button:hover,select:hover{background:#ede7d7}button[aria-pressed="true"]{color:white;background:var(--ink);border-color:var(--ink)}
+:focus-visible{outline:3px solid #e47b28;outline-offset:3px}
+input{accent-color:#236558;cursor:pointer}
+.top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:24px 0 18px}
+.top b{margin-right:8px}.top button:last-child{margin-left:auto}
+.grid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2.4fr);gap:20px}
+aside,article{background:var(--light);border:1px solid var(--line);padding:22px}
+aside{display:flex;flex-direction:column;gap:17px}
+aside label{display:block;font-weight:600}
+aside output{float:right;font-size:1.06rem;color:#226456;font-variant-numeric:tabular-nums}
+input[type=range]{display:block;width:100%;margin:12px 0 6px;min-height:15px}
+select{display:block;width:100%;margin-top:5px;font-weight:400}
+input[type=checkbox]{width:19px;height:19px;vertical-align:middle;margin:0 7px 2px 0}
+aside p{font-size:.9rem;color:var(--dim);margin:0}
+.diagram{display:flex;flex-direction:column}
+.plate{background:#132f42;color:#fffbee;padding:22px 28px 26px;flex:1}
+#shape{font-size:clamp(1.8rem,3.5vw,3.15rem);margin:5px 0 9px}
+canvas{display:block;width:100%;height:146px}
+.key{display:flex;flex-wrap:wrap;gap:8px 21px;color:#d9e6ef;font-size:.83rem;margin-top:14px}
+.key span:before{content:'';display:inline-block;width:.7em;height:.7em;margin-right:7px;background:#96d7c0}
+.key span:nth-child(2):before{background:#7597ad}.key span:nth-child(3):before{background:#ff8861;border-radius:50%}
+.key span:nth-child(4):before{height:2px;vertical-align:middle;background:#ffdd8d}
+#decision{display:grid;grid-template-columns:1.7fr 1fr;padding:20px 26px;gap:20px;background:#dde9dd;border-left:4px solid #366c52}
+#decision.short{background:#f1dfca;border-color:#974e22}
+#decision p{margin:7px 0 0;font-size:.95rem}
+#decision div:last-child{border-left:1px solid #56665d55;padding-left:20px}
+.result{font-size:1.75rem;margin-top:5px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+article p{margin:10px 0 0;color:var(--dim)}
+article small{color:#76531a}
+.stat{font-size:1.5rem;display:block;margin:10px 0 7px}
+.note{border-top:1px solid var(--line);margin:24px 0 16px;padding:16px 0}
+.note p{max-width:920px;margin-top:8px}
+.pitch{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;padding:20px 22px;border:1px solid var(--line);background:var(--light);margin-top:16px}
+.pitch>div{flex:1 1 440px}.pitch p{margin:7px 0 0;font-size:.94rem;color:var(--dim)}.pitch button{flex:1 1 169px;min-height:65px}
+.pitch button b{display:block}.pitch button[aria-pressed=true]{background:#22584d}
+footer{font-size:.89rem;padding:20px 0 40px;border-top:1px solid var(--line)}
+@media(max-width:850px){.grid,.cards{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr}.top button:last-child{margin-left:0}.top b{width:100%}}
+@media(max-width:540px){aside,#decision{grid-template-columns:1fr}#decision div:last-child{border-left:0;border-top:1px solid #56665d55;padding:12px 0 0}.plate,#decision,aside,article{padding:18px}.top{gap:6px}button{font-size:.9rem;padding:9px 10px}header>div{padding:24px 0}}
+</style>
+<script src="formation.js" defer></script>
+</head>
+<body>
+<header><div>
+<small>Svea &nbsp; / &nbsp; Infantry drill study</small>
+<h1>The short third rank</h1>
+<p>In this example with 300 entries, widening the front by one file changes an engine decision after the last group fires. Switch between 120 and 121 files to see why.</p>
+</div></header>
+<main>
+<div class="top">
+<b>300 entries</b>
+<button type="button" data-files="100">100 files</button>
+<button type="button" data-files="120">120 files</button>
+<button type="button" data-files="121">121 files</button>
+<button type="button" data-files="150">150 files</button>
+<button type="button" id="reset">Reset example</button>
+</div>
+<div class="grid">
+<aside>
+<label for="strength">Formation entries <output for="strength" id="strengthLabel"></output>
+<input id="strength" type="range" min="60" max="600" value="300" step="1"></label>
+<label for="width">Files across <output for="width" id="widthLabel"></output>
+<input id="width" type="range" min="100" max="300" step="1" value="120"></label>
+<label for="current">Current firing group
+<select id="current"><option value="1">Rank I</option><option value="2">Rank II</option><option value="3">Rank III</option></select></label>
+<label for="blocked">One blocking order
+<select id="blocked"><option value="0">No blocker</option><option value="1">Rank I</option><option value="2">Rank II</option><option value="3" selected>Rank III</option></select></label>
+<label for="skirmish"><input type="checkbox" id="skirmish">Can Skirmish</label>
+<p>The flag changes the volley window. The rank cycle uses a separate check. This example assumes stationary infantry in up to three rectangular ranks. No game setting changes.</p>
+</aside>
+<div class="diagram">
+<div class="plate">
+<small>Front toward the top &nbsp; / &nbsp; ranks I–III</small>
+<div id="shape"></div>
+<canvas id="line" role="img" aria-label="Formation diagram"></canvas>
+<div class="key"><span>Volley window</span><span>Outside the window</span><span>Blocking order</span><span>Selected group</span></div>
+</div>
+<div id="decision" role="status">
+<div><small>After the last rank fires</small>
+<div class="result" id="answer"></div><p id="explain"></p></div>
+<div><small>Three-rank range</small>
+<div class="result" id="band"></div><p>Two full ranks and a third group at least half full, rounded down.</p></div>
+</div>
+</div>
+</div>
+<div class="pitch">
+<div><small>Österbottens &nbsp; / &nbsp; Spacing experiment</small>
+<h3>Same ground, wider gaps</h3>
+<p>Try the two spacing values with 300 entries, a frontage of 110 and an assumed body width of 0.56. These internal distances illustrate the layout formula. Each example clears the blocker and flag.</p></div>
+<button type="button" data-spacing="0.85"><b>DarthMod · 0.85</b>129 files</button>
+<button type="button" data-spacing="1.10"><b>Patch 5 · 1.10</b>100 files</button>
+</div>
+<h2>Where one soldier can hold up the line</h2>
+<p>These are separate checks. The same example order appears in each so you can compare its effect. A visibly late soldier may have no blocking order at all.</p>
+<div class="cards" aria-live="polite">
+<article><small>01 &nbsp; / &nbsp; Turning to face</small><strong class="stat" id="turnResult"></strong><p id="turnDetail"></p></article>
+<article><small>02 &nbsp; / &nbsp; Group readiness</small><strong class="stat" id="groupResult"></strong><p id="groupDetail"></p></article>
+<article><small>03 &nbsp; / &nbsp; Ordinary volley</small><strong class="stat" id="volleyResult"></strong><p id="volleyDetail"></p></article>
+</div>
+<div class="note">
+<h3>Why a three-rank volley can still sound uneven</h3>
+<p>In the inspected build, the ordinary volley order allows a separate aim offset of up to 0.5 per soldier. The mass fire path uses up to 0.4. The rank and platoon paths set this particular offset to zero. These are internal timer values. Movement, aiming, obstructions and reloads can add their own delays.</p>
+<h3>What to watch in a battle</h3>
+<p>Use fresh Late infantry battles on level ground. Compare a full third rank with a visibly short one. Record the last turn, first shot, kneeling and time to the second cycle. The rank check can end one firing action. The parent order may issue another one. The effect on visible timing remains unmeasured.</p>
+<p>The example assumes one entry for each person in the diagram. The actual game list may differ from a unit card. Use the formation you see and keep cavalry comparisons separate.</p>
+</div>
+<noscript>This interactive example needs JavaScript enabled locally.</noscript>
+</main>
+<footer><a href="FORMATION.md">Evidence and limits</a> &nbsp; · &nbsp; <a href="../doctrine/index.html">Compare the proposed AI drills</a></footer>
+</body>
+</html>

@@ -16,7 +16,8 @@ function inspect(dir,kind,item){
   const rows=fragments('unit_stats_land',entries(base,dir)).map(({row})=>{
     const original=unique(land,row[0]).row;
     const fields=original.flatMap((x,i)=>x===row[i]?[]:[i]);
-    assert.deepEqual(fields,[kind==='movement'?(item.key?53:item.training?41:8):9]);
+    assert.deepEqual(fields,[kind==='movement'?(item.key?53:item.training?41:item.spacing?44:8):9]);
+    if(item.spacing)assert.equal(row[44],Math.fround(1.10));
     if(kind==='casualty')assert.equal(row[9],'svea_casualty_02');
     if(kind==='motion')assert.equal(row[9],'svea_ost_motion');
     return row[0];
@@ -33,7 +34,8 @@ if(!fs.existsSync(path.join(response,'manifest.json'))){
 const movement=read(path.join(response,'manifest.json')),poses=read(path.join(motion,'manifest.json'));
 assert.equal(movement.core,expected);
 assert.equal(poses.core,expected);
-assert.equal(movement.packs.length,18);
+assert.equal(movement.packs.length,19,'Rebuild the local alternatives with node research/responsiveness/build.cjs');
+assert.equal(movement.packs.filter(p=>p.spacing).length,1);
 assert.equal(poses.trials.length,3);
 for(const item of movement.packs)inspect(response,'movement',item);
 for(const item of poses.trials)inspect(motion,'motion',item);

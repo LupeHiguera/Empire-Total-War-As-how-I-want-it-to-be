@@ -36,7 +36,7 @@ async function test(){
     }
     await layouts('preview');
     if(json.results.some(t=>t.name==='Saved setup inventory'&&t.status==='PASS')){
-      await tab.locator('a.replays').click();
+      await tab.locator('a[href="replays.html"]').click();
       assert.equal(await tab.locator('h1').innerText(),'Saved battle setups');
       const catalog=JSON.parse(fs.readFileSync(path.join(folder,'replays.json')));
       assert.equal(await tab.locator('details').count(),catalog.groups.reduce((n,g)=>n+g.distinctStartingStates,0));
