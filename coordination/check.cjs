@@ -46,6 +46,9 @@ try {
   assert.deepEqual(desk.launchArgs('firing',['control']),['research/firing/session.cjs','observe']);
   assert.deepEqual(desk.launchArgs('firing',['trial']),['research/firing/session.cjs','volley-custom']);
   assert.deepEqual(desk.launchArgs('firing'),desk.launchArgs('firing',['trial']));
+  assert.deepEqual(desk.launchArgs('firing',['paired']),['display/play.cjs','paired']);
+  assert.throws(()=>desk.launchArgs('firing',['paired','trial']));
+  assert.throws(()=>desk.launchArgs('display',['paired']));
   assert.throws(()=>desk.launchArgs('firing',['trial','more']));
   assert.throws(()=>desk.launchArgs('firing',['stage']));
   assert.throws(()=>desk.launchArgs('display',['control']));

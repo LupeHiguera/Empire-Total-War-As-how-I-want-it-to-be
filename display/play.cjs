@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const {execFileSync, spawn} = require('node:child_process');
-const {createHash} = require('node:crypto');
+const {createHash,randomUUID} = require('node:crypto');
 const {setTimeout: delay} = require('node:timers/promises');
 const root = path.resolve(__dirname, '..');
 const local = path.join(root, 'local', 'display');
@@ -18,6 +18,7 @@ const data = path.join(game, 'data');
 const scripts = path.join(process.env.APPDATA || '', 'The Creative Assembly', 'Empire', 'scripts');
 const prefs = path.join(scripts, 'preferences.empire_script.txt');
 const user = path.join(scripts, 'user.empire_script.txt');
+const battlePrefs = path.resolve(scripts,'../battle_preferences');
 const receipt = path.join(local, 'active.json');
 const before = path.join(local, 'preferences.before');
 const during = path.join(local, 'preferences.during');
@@ -69,7 +70,8 @@ function modList() {
   for (const name of names) assert(fs.statSync(path.join(data,name)).size > 1, 'Inactive pack '+name);
   return list;
 }
-function settings(buf, geometry) {
+const pairHash='8d6e1d996319f8ba51876b7f825a56ff0f61c4c14ed84377893875df1cece5b5';
+function settings(buf, geometry, paired=false) {
   const [x_res,y_res,width,height,dpi] = geometry;
   assert(geometry.length===5 && geometry.every(Number.isSafeInteger));
   assert(x_res>=1024 && y_res>=720 && dpi>=96 && dpi<=384);
@@ -77,14 +79,15 @@ function settings(buf, geometry) {
   let text = buf.toString('utf16le');
   assert(text.startsWith('\uFEFF') && Buffer.from(text,'utf16le').equals(buf));
   for (const [k,v] of Object.entries({x_res,y_res,x_pos:0,y_pos:0,gfx_fullscreen:false,
-    fix_window_pos:false,fix_res:true,write_preferences_at_exit:false})) {
+    fix_window_pos:false,fix_res:true,write_preferences_at_exit:false,
+    ...(paired?{gfx_unit_scale:3,limitless_ammo:false}:{})})) {
     const re = new RegExp('^([\\uFEFF \\t]*'+k+'[ \\t]+)[^;\\r\\n]+;', 'gm');
     assert.equal(text.match(re)?.length,1,'Unexpected setting '+k);
     text = text.replace(re,(_,prefix)=>prefix+v+';');
   }
   return Buffer.from(text,'utf16le');
 }
-function plan() {
+function plan(paired=false) {
   closed();
   assert(fs.existsSync(steam) && fs.existsSync(exe));
   assert(!fs.existsSync(receipt),'Interrupted session. Run restore first.');
@@ -92,11 +95,20 @@ function plan() {
   assert.equal(currentLayer(),oldLayer,'Expected the original Empire-specific Windows scaling preference.');
   build();
   const geometry = run(helper,['geometry',exe]).split(/\s+/).map(Number);
-  const original = read(prefs), scaled = settings(original, geometry), mods = modList();
-  console.log('DarthMod only. Empire will render at '+geometry[0]+' x '+geometry[1]+
+  const original = read(prefs), scaled = settings(original, geometry,paired), base = modList();
+  const extension=paired?require('../research/paired/session.cjs'):null;
+  const kit=extension?.prepare(root,data,battlePrefs);
+  const mods=paired?extension.modList(base):base;
+  assert.equal(hash(mods),paired?pairHash:dmeHash);
+  if(paired){
+    console.log('Single-player custom battles only. New Swedish test card B, no observer or campaign changes.');
+    console.log(kit.buffers.length>1?'Load Svea_1A_Line then Svea_1B_Line. Save distinct new replays.':
+      'No matching dry preset available. Use Late, Sweden 650 then 651 vs one Bavarian line, 810.');
+  }
+  console.log((paired?'Paired test. ':'DarthMod only. ')+'Empire will render at '+geometry[0]+' x '+geometry[1]+
     ' on a '+geometry[2]+' x '+geometry[3]+' desktop. Windows scaling '+Math.round(100*geometry[4]/96)+'%.');
   console.log('This session restores preferences on exit. Changes made in game options will be temporary.');
-  return {original,scaled,mods};
+  return {original,scaled,mods,kit};
 }
 function resetScaling() {
   if (currentLayer()===newLayer) changeLayer(newLayer,oldLayer);
@@ -106,7 +118,7 @@ function restore() {
   if (!fs.existsSync(receipt)) return;
   closed();
   const r = JSON.parse(read(receipt,'utf8'));
-  assert(r.exe===exe && r.prefs===prefs && r.mods===dmeHash);
+  assert(r.exe===exe && r.prefs===prefs && r.mods===(r.paired?pairHash:dmeHash));
   if (r.layerPending!==false) resetScaling();
   assert.equal(hash(read(before)),r.original);
   assert.equal(hash(read(during)),r.scaled);
@@ -121,16 +133,28 @@ function restore() {
     fs.writeFileSync(prefs,read(before));
   }
   assert.equal(hash(read(prefs)),r.original);
+  if(r.paired)require('../research/paired/session.cjs').cleanup(r.paired,data,battlePrefs);
   fs.renameSync(receipt,path.join(local,'closed-'+Date.now()+'.json'));
   console.log('Restored and checked the original preferences, Windows scaling override and mod list.');
 }
-async function play() {
-  const {original,scaled,mods} = plan();
+async function play(paired=false) {
+  const {original,scaled,mods,kit} = plan(paired);
   fs.writeFileSync(before,original);
   fs.writeFileSync(during,scaled);
   const session = {exe,prefs,original:hash(original),scaled:hash(scaled),mods:hash(mods),layerPending:true};
-  fs.writeFileSync(receipt,JSON.stringify(session),{flag:'wx'});
+  if(kit)session.paired=kit.journal;
+  function persist(){
+    const temp=receipt+'.'+randomUUID()+'.tmp';
+    fs.writeFileSync(temp,JSON.stringify(session),{flag:'wx',flush:true});
+    fs.renameSync(temp,receipt);
+  }
+  fs.writeFileSync(receipt,JSON.stringify(session),{flag:'wx',flush:true});
   try {
+    if(kit){
+      const extension=require('../research/paired/session.cjs');
+      extension.stage(kit,data,battlePrefs,persist);
+      extension.inspect(session.paired,data,battlePrefs,true);
+    }
     assert(read(prefs).equals(original));
     fs.writeFileSync(user,mods,{flag:'wx'});
     fs.writeFileSync(prefs,scaled);
@@ -147,8 +171,7 @@ async function play() {
     await delay(6500);
     resetScaling();
     session.layerPending = false;
-    fs.writeFileSync(receipt+'.new',JSON.stringify(session));
-    fs.renameSync(receipt+'.new',receipt);
+    persist();
     console.log('Empire has started. The original Windows override is back in place.');
     const [code] = await result;
     if (code!==0) console.warn('Window check stopped. Close Empire to finish cleanup.');
@@ -160,11 +183,12 @@ async function play() {
 }
 module.exports = {settings,modList};
 if (require.main===module) (async()=>{
-  if (['play','restore'].includes(process.argv[2]))
+  if (['play','paired','restore'].includes(process.argv[2]))
     require('../coordination/lock.cjs').claim('display',process.argv[2]==='restore');
   switch (process.argv[2]) {
     case 'check': return build(true);
     case 'play': return play();
+    case 'paired': return play(true);
     case 'restore': return restore();
     default: return plan();
   }

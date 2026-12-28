@@ -43,8 +43,8 @@ function facts(setup,expected){
   if(targets[0].drill!=='rank_fire')return {...observed,status:'rank fire was not assigned'};
   return {...observed,status:'saved flag and rank fire assignment match'};
 }
-function observe(folder,expected,clock=Date.now){
-  assert([0,1].includes(expected));
+function observeNew(folder,limit,consume,clock=Date.now){
+  assert(Number.isInteger(limit)&&limit>=1&&limit<=6&&typeof consume==='function');
   const fail=status=>({status});
   let prior;
   try{prior=snapshot(folder);}catch{return ()=>fail('replay baseline unavailable or over scan budget');}
@@ -60,15 +60,21 @@ function observe(folder,expected,clock=Date.now){
         if(match?.sha!==file.sha||match.version!==file.version)return fail('an earlier recording changed or was removed');
       }
       if(!after.added.length)return fail('no new replay observed');
-      if(after.added.length!==1)return fail('several new replays observed, session association uncertain');
-      const [{bytes,sha,created,modified}]=after.added;
-      if([...prior.files.values()].some(f=>f.sha===sha))return fail('duplicate of an earlier recording');
-      if(![created,modified].every(n=>Number.isSafeInteger(n)&&n>=from&&n<=to))
-        return fail('recording timestamp outside the observed interval');
-      const result=facts(replay(bytes),expected);
-      return {...result,expected};
+      if(after.added.length>limit)return fail('several new replays observed, session association uncertain');
+      const seen=new Set([...prior.files.values()].map(f=>f.sha));
+      for(const {sha,created,modified} of after.added){
+        if(seen.has(sha))return fail('duplicate of an earlier recording');
+        seen.add(sha);
+        if(![created,modified].every(n=>Number.isSafeInteger(n)&&n>=from&&n<=to))
+          return fail('recording timestamp outside the observed interval');
+      }
+      return consume(after.added.map(a=>replay(a.bytes)));
     }catch{return fail('new replay unreadable, unsupported or over scan budget');}
   };
+}
+function observe(folder,expected,clock=Date.now){
+  assert([0,1].includes(expected));
+  return observeNew(folder,1,([setup])=>({...facts(setup,expected),expected}),clock);
 }
 function describe(evidence){
   const lines=['Replay observation • '+evidence.status+'.'];
@@ -81,4 +87,4 @@ function describe(evidence){
   }
   return lines.join('\n');
 }
-module.exports={observe,describe};
+module.exports={observe,describe,observeNew};

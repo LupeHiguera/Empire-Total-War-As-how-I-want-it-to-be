@@ -137,6 +137,7 @@ function checks(){
     ['Isolated session and cleanup evidence',main,'coordination/overnight/check-evidence.cjs'],
     ['Replay reader and controlled comparisons',main,'research/replays/check.cjs'],
     ['Saved setup inventory',main,'research/replays/catalog.cjs'],
+    ['Paired Swedish firing and recovery',main,'research/paired/check.cjs'],
     ['Display and transitions',main,'display/play.cjs','check'],
     ['Process and frame timing analysis',main,'display/resources.cjs','check'],
     ['Profile rollback and packs',main,'check.cjs'],
@@ -214,8 +215,9 @@ function launchArgs(name,options=[]){
   assert(Object.hasOwn(jobs,name),'Unknown test');
   const args=jobs[name].slice(1);
   if(!options.length)return args;
-  assert(name==='firing'&&options.length===1&&['control','trial'].includes(options[0]),
-    'Only start firing accepts an option. Choose control or trial.');
+  assert(name==='firing'&&options.length===1&&['control','trial','paired'].includes(options[0]),
+    'Only start firing accepts an option. Choose control, trial or paired.');
+  if(options[0]==='paired')return ['display/play.cjs','paired'];
   return [args[0],options[0]==='control'?'observe':'volley-custom'];
 }
 function start(name,options){
@@ -236,11 +238,16 @@ function start(name,options){
     reserves:['research/reserves/check.cjs'],
     display:['display/play.cjs','check']
   };
-  const verified=run(root,checks[name]);
-  assert(verified.status===0,'The fresh '+name+' check failed. Request kept. '+(verified.stderr||verified.error||''));
-  const replay=name==='firing'?require('../research/replays/session.cjs'):null;
-  const observation=replay?.observe(path.resolve(scripts,'../replays'),Number(args[1]==='volley-custom'));
-  if(observation)console.log('Firing '+(args[1]==='observe'?'control':'trial')+' • save one new replay if available. Keep earlier recordings intact.');
+  const paired=name==='firing'&&args[1]==='paired';
+  for(const test of paired?[['research/paired/check.cjs'],checks.display]:[checks[name]]){
+    const verified=run(root,test);
+    assert(verified.status===0,'The fresh '+name+' check failed. Request kept. '+(verified.stderr||verified.error||''));
+  }
+  const replay=paired?require('../research/paired/compare.cjs'):name==='firing'?require('../research/replays/session.cjs'):null;
+  const recordings=path.resolve(scripts,'../replays');
+  const observation=paired?replay.observe(recordings):replay?.observe(recordings,Number(args[1]==='volley-custom'));
+  if(paired)console.log('Paired firing • save one fresh recording per lineup. Start with 1A and 1B. No need to finish all six.');
+  else if(observation)console.log('Firing '+(args[1]==='observe'?'control':'trial')+' • save one new replay if available. Keep earlier recordings intact.');
   assert(!guard.owner() && !guard.active().length && !fs.existsSync(script) && processes().length===0,
     'Another test, profile or process is in use. Request kept in queue.');
   const original=stamp(prefs);
@@ -249,10 +256,15 @@ function start(name,options){
   const clean=stamp(prefs)===original && !fs.existsSync(script) && !guard.active().length && !guard.owner() && !processes().length;
   const logs=displayReport();
   const evidence=observation&&clean&&r.status===0?observation():undefined;
-  record({name,event:'run',code:r.status,clean,logs,unattended:false,evidence});
+  record({name,event:'run',code:r.status,clean,logs,unattended:false,evidence,...(paired?{mode:'paired'}:{})});
   assert(clean && r.status===0,'Check session and cleanup history. No follow-up launch.');
   console.log('Session closed and profile restored. Record the outcome separately before retiring the request.');
   if(evidence)console.log(replay.describe(evidence));
+  if(paired){
+    const card=run(root,['research/paired/report.cjs']);
+    if(card.status===0)console.log('Refresh the local scorecard • '+card.stdout.trim());
+    else console.warn('Run details saved. Scorecard did not refresh. Run node research/paired/report.cjs separately.');
+  }
 }
 module.exports={jobs,displayEvidence,request,pending,archive,annotate,guard,render,processes,launchArgs};
 if(require.main===module){

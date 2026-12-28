@@ -43,7 +43,13 @@ Use `node coordination/empire.cjs start NAME` only for a deliberate, attended te
 
 The queue and launcher lock are shared across linked Git worktrees. Each participating launcher claims an exclusive file before changing the profile. A remaining session receipt blocks other launches, including after an interrupted watcher. Unrelated programs and separate clones do not use this lock. Do not stage from multiple checkouts.
 
-For an **attended** comparison, the existing FireLab launcher accepts two shared desk choices. Use `node coordination/empire.cjs start firing control` for the observer alone. After verified cleanup, `node coordination/empire.cjs start firing trial` selects the same observer plus the Österbottens flag. The original short form still selects the trial. Both require the local FireLab project and a pending firing request.
+### One attended launch for two fresh battles
+
+[Open the Swedish scorecard](../local/coordination/paired.html) after the offline checks. For an attended, single-player comparison, the lead can run `node coordination/empire.cjs start firing paired`. This command launches Empire in the borderless wrapper with the normal regiment, a separate experimental Swedish card and optional temporary setups. It uses the display receipt and has no Lua observer. Change cards between battles. Start with the Bavarian line pair. The [paired test guide](../research/paired/README.md) covers the exact preset names, single changed combat flag, cost marker, saved replay checks, limits and recovery. For an interrupted paired session the owner is **display**. Use the display restore procedure below after the game closes.
+
+### Original same-unit comparison
+
+For an **attended** comparison using the same unit key in separate launches, the existing FireLab launcher accepts two shared desk choices. Use `node coordination/empire.cjs start firing control` for the observer alone. After verified cleanup, `node coordination/empire.cjs start firing trial` selects the same observer plus the Österbottens flag. The original short form still selects the trial. Both require the local FireLab project and a pending firing request.
 
 If Empire offers replay saving, save one new recording in each session. The desk compares the replay folder before and after a clean exit and logs the measured assignment and flag in the local run history. It declines to associate old, overwritten, duplicated, unsupported or ambiguous recordings with a session. A fresh file observed during the interval is a clue. It cannot establish the source of the file or what happened in combat.
 

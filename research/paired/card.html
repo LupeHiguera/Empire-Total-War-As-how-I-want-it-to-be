@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Österbottens · Firing trials</title>
+<style>{{styles}}</style>
+</head>
+<body>
+<header><div class="wrap mast"><div class="brand">
+<svg width="32" height="30" viewBox="0 0 44 40" fill="currentColor" aria-hidden="true">
+<defs><path id="crown" d="M0 2 5 6 9 0 13 6 18 2 16 12H2ZM2 14H16V16H2Z"/></defs>
+<use href="#crown" x="1" y="1"/><use href="#crown" x="25" y="1"/><use href="#crown" x="13" y="22"/>
+</svg><span>Svea &nbsp; / &nbsp; Field trials</span></div>
+<nav><a href="../../research/contact/index.html">Review clips</a><a href="../../research/paired/README.md">Test guide</a></nav></div></header>
+<main class="wrap">
+<div class="opening"><div><p class="eyebrow">Sweden &nbsp;·&nbsp; Late &nbsp;·&nbsp; Grassy Flatlands I</p>
+<h1>Österbottens Regemente</h1></div><button id="how" class="outline" aria-expanded="false" aria-controls="guide">Battle setup <span aria-hidden="true">+</span></button></div>
+<section id="guide" hidden>
+<h2>One launch, two fresh battles</h2>
+<p>The paired kit is experimental. Its first live check is whether the extra Swedish card and both setups load. Save work and close Empire and DarthMod before the lead starts this attended test.</p>
+<div class="command"><code>node coordination/empire.cjs start firing paired</code><button id="copy">Copy command</button></div>
+<ol><li>Use Single Player → Play Battle → Land. Load A. Restore both armies manually if a setup is missing. Keep the same Late period, dry weather, difficulty, map, experience and scale.</li>
+<li>Keep the line three ranks deep. Use fire at will. Leave melee and automatic skirmishing off. Let the line settle. Use a side view and keep the orders identical.</li>
+<li>Save a new replay if available. Return to the menu and load B in a fresh battle. Save a distinct replay. Keep any recordings with the kit. Avoid overwriting a preset.</li>
+<li>Exit Empire normally. The launcher checks for new recordings after cleanup. Refresh this page for the saved setup result. Do not load a replay that uses B without the same kit.</li></ol>
+<p>The original and new card have the same prescribed combat data except for Can Skirmish. The new ID, label and one-coin price marker distinguish the test. Do not use campaign, multiplayer or other experiments. This page cannot launch Empire.</p>
+</section>
+<div id="tabs" class="tabs" role="group" aria-label="Opponent"></div>
+<section class="brief"><div><h2 id="title"></h2><p id="task"></p></div><span class="tag" id="conditions"></span></section>
+<div id="cards"></div>
+<div class="summary"><div><p class="eyebrow">What you saw</p><p id="verdict" role="status"></p></div>
+<div class="buttons"><button class="outline" id="clear">Reset this pair</button><button class="solid" id="save">Export notes ↓</button></div></div>
+<aside id="last"></aside>
+<footer><span id="persistence" role="status"></span><span>Firing trials &nbsp; / &nbsp; <span id="revision"></span></span></footer>
+</main>
+<template id="sheet">
+<article>
+<div class="top"><div class="seal"></div><div class="identity"><span class="eyebrow"></span><h3></h3></div><div class="cost"><span>Late cost</span><b></b></div></div>
+<div class="cycles"></div>
+<div class="fields"></div>
+</article>
+</template>
+<template id="cycle">
+<section class="cycle">
+<div class="line"><h4></h4><div class="shortcuts"></div></div>
+<div class="ranks"></div>
+</section>
+</template>
+<script>const KIT={{data}};</script>
+<script>{{code}}</script>
+</body>
+</html>
