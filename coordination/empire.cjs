@@ -150,6 +150,7 @@ function checks(){
     ['Firing policy examples',main,'research/firing/engine/check.cjs'],
     ['Reserves and replay analysis',main,'research/reserves/check.cjs'],
     ['Nordstjernan model',main,'research/naval/check-nord.cjs'],
+    ['Broadside ranges and hull clearance',main,'research/broadside/check.cjs'],
     ['Naval launch and rollback simulation',main,'research/naval/check-trial.cjs'],
     ['Sound cue integrity',main,'coordination/check-audio.cjs']
   ];

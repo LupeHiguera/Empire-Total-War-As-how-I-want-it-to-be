@@ -23,6 +23,8 @@ async function test(){
     assert(links.length>=3);
     const json=JSON.parse(fs.readFileSync(path.join(folder,'checks.json')));
     assert.equal(await tab.locator('details').count(),json.results.length);
+    const hasBroadside=json.results.some(t=>t.name==='Broadside ranges and hull clearance'&&t.status==='PASS');
+    assert.equal(await tab.locator('a[href="broadside.html"]').count(),Number(hasBroadside));
     await tab.locator('summary').first().click();
     assert(await tab.locator('pre').first().isVisible());
     await tab.locator('summary').first().click();

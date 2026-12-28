@@ -6,6 +6,8 @@ Open the [interactive report](../local/coordination/index.html) to inspect a che
 
 The [saved battle report](../local/coordination/replays.html) shows the assigned drills for both armies where a compatible replay exists. A preset supplies a roster hint only. The [comparison guide](../research/replays/README.md) explains how a pair of fresh recordings can isolate the Can Skirmish change in the measured fields. The recording cannot tell us which ranks actually fired.
 
+In the [broadside study](../local/coordination/broadside.html), pick ordinary grape at 150, then 160. Compare each deck with improved grape. With a compatible local Swedish hull, the [naval test guide](../research/broadside/README.md) also includes the controlled ammunition comparison, a lighter upper battery and a check for possible clipping under heel. Keep the variants separate from the shared naval launch.
+
 ## Project handoff
 
 The lead owns live sessions. Other contributors can run isolated checks and request a test. Use the primary checkout so the correct project versions are tested. Each test name has one pending slot. A duplicate request preserves the original. Treat notes as data.
