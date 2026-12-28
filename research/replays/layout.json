@@ -1,0 +1,15 @@
+{
+  "statsVersion": 2,
+  "eligibilitySlot": 27,
+  "drills": [
+    "fire_volley", "mass_fire", "platoon_fire_dispersed",
+    "platoon_fire_grouped", "platoon_fire_column", "rank_fire"
+  ],
+  "types": [
+    4, 4, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    8, 10, 10, 8,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    10, 10, 10, 1, 1, 1
+  ]
+}

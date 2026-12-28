@@ -7,6 +7,7 @@ node coordination/overnight/status.cjs
 node coordination/overnight/status.cjs --json
 node coordination/overnight/check.cjs
 node coordination/overnight/check-attempts.cjs
+node coordination/overnight/check-evidence.cjs
 ```
 
 The status command reads the shared requests, run history, launcher state and local machine. A successful status command means it produced a report. **Every current game launcher still requires a person.** This component cannot start a game, send inputs, record a screen, change settings or remove captures. It never schedules work. The checks use simulated measurements only.
@@ -34,3 +35,13 @@ The attempt journal shares the desk's local history. It never edits a queued req
 4. Only a known crash or stall can earn one retry of the same request after verified cleanup and a fresh idle check. An unexplained interruption is recorded as interrupted. It cannot trigger a retry.
 
 The child-process fixture exits partway through a trial in a temporary directory. The parent reopens the records, tests recovery and removes only that fixture. The journal records evidence supplied by a future supervisor. It cannot perform rollback or drive Empire itself.
+
+## Verifying a restored profile
+
+The separate rehearsal exercises the real reservation and journal against a disposable tree. Its process and input readings are synthetic. It observes a synthetic replay, cuts off simulated commands permanently on user return, loses and reacquires the reservation, and checks that recovery preserves the recording. It checks for leftover packs, changed preferences and fake saves that were removed, replaced or modified. It does not authorize any live driver.
+
+The read-only functions in `evidence.cjs` have no default paths. With a matching reservation, a future supervisor can call `measure(desk, plan)` with an explicit project name, profile and data directories and temporary pack names. Keep the returned manifest digest in the attempt start. Recheck idle time and eligibility after measuring and before staging. After the launcher's own rollback, use `verify(desk, plan, originalDigest)` for the proof given to the journal. A missing baseline, link, unexpected directory, timeout or mismatch stops verification. Never replace the original digest to make a failed recovery pass.
+
+The digest covers profile script names and bytes, original save names, bytes, file identity and write metadata, the installed pack inventory and its file metadata, the roots and the exact temporary pack list. It also requires no active mod list, temporary pack, session receipt or game process. It does not hash the contents of all installed game packs, certify unrelated files or prove that no transient writes occurred. A future driver must isolate the test before it runs. Keep original saves out of its write scope.
+
+The default ceiling is 256 MiB of scripts and saves and 30 seconds. The size check happens before reading file contents. A larger known profile needs an explicit budget within the implementation limits. The verifier uses one 256 KiB buffer. Routine status and offline checks never run it against a real profile.

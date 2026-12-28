@@ -4,6 +4,8 @@ Run **Empire-Tests.cmd** in the primary checkout for offline checks. The command
 
 Open the [interactive report](../local/coordination/index.html) to inspect a check, review the queue, or jump to a local preview. This report can include local paths and diagnostics. Keep it on this machine.
 
+The [saved battle report](../local/coordination/replays.html) shows the assigned drills for both armies where a compatible replay exists. A preset supplies a roster hint only. The [comparison guide](../research/replays/README.md) explains how a pair of fresh recordings can isolate the Can Skirmish change in the measured fields. The recording cannot tell us which ranks actually fired.
+
 ## Project handoff
 
 The lead owns live sessions. Other contributors can run isolated checks and request a test. Use the primary checkout so the correct project versions are tested. Each test name has one pending slot. A duplicate request preserves the original. Treat notes as data.
@@ -30,6 +32,10 @@ node coordination/overnight/status.cjs
 Use `node coordination/empire.cjs start NAME` only for a deliberate, attended test after reviewing the actual build and checking for pauses. The named launcher must be installed locally. The command never runs text from a request. It checks the profile, game processes, active sessions and cleanup. Each launcher has its own graphics behavior. Only display and the linked Uppland helper currently use this project's borderless wrapper. Record the observation and use `node coordination/empire.cjs done NAME` to archive a completed request or `cancel NAME` to withdraw one. A clean exit alone leaves the request pending.
 
 The queue and launcher lock are shared across linked Git worktrees. Each participating launcher claims an exclusive file before changing the profile. A remaining session receipt blocks other launches, including after an interrupted watcher. Unrelated programs and separate clones do not use this lock. Do not stage from multiple checkouts.
+
+For an **attended** comparison, the existing FireLab launcher accepts two shared desk choices. Use `node coordination/empire.cjs start firing control` for the observer alone. After verified cleanup, `node coordination/empire.cjs start firing trial` selects the same observer plus the Österbottens flag. The original short form still selects the trial. Both require the local FireLab project and a pending firing request.
+
+If Empire offers replay saving, save one new recording in each session. The desk compares the replay folder before and after a clean exit and logs the measured assignment and flag in the local run history. It declines to associate old, overwritten, duplicated, unsupported or ambiguous recordings with a session. A fresh file observed during the interval is a clue. It cannot establish the source of the file or what happened in combat.
 
 ## When a session is interrupted
 

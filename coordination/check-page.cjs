@@ -26,11 +26,23 @@ async function test(){
     await tab.locator('summary').first().click();
     assert(await tab.locator('pre').first().isVisible());
     await tab.locator('summary').first().click();
-    for(const width of [320,390,768,1024,1400,2194,3840]){
-      await tab.setViewportSize({width,height:900});
-      assert(await tab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' overflow');
-      if(width===1400&&process.argv.includes('--preview'))
-        await tab.screenshot({path:path.join(folder,'preview.png')});
+    async function layouts(file){
+      for(const width of [320,390,768,1024,1400,2194,3840]){
+        await tab.setViewportSize({width,height:900});
+        assert(await tab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),file+' '+width+' overflow');
+        if(width===1400&&process.argv.includes('--preview'))
+          await tab.screenshot({path:path.join(folder,file+'.png')});
+      }
+    }
+    await layouts('preview');
+    if(json.results.some(t=>t.name==='Saved setup inventory'&&t.status==='PASS')){
+      await tab.locator('a.replays').click();
+      assert.equal(await tab.locator('h1').innerText(),'Saved battle setups');
+      const catalog=JSON.parse(fs.readFileSync(path.join(folder,'replays.json')));
+      assert.equal(await tab.locator('details').count(),catalog.groups.reduce((n,g)=>n+g.distinctStartingStates,0));
+      assert.equal(await tab.locator('table').count(),2*await tab.locator('details').count());
+      for(const link of await tab.locator('a').evaluateAll(nodes=>nodes.map(n=>n.href)))assert(fs.existsSync(fileURLToPath(link)));
+      await layouts('replays-preview');
     }
     assert.deepEqual(errors,[]);
     console.log('Report passed seven layout widths, safe text rendering, '+links.length+' local links and expandable results.');

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Svea • Saved battle setups</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f2e8;color:#162f3d;font:16px/1.5 system-ui,sans-serif}
+header{background:#102a3b;color:#fffbf2;border-bottom:5px double #c1a366}
+main,header>div,footer{width:min(1320px,92vw);margin:auto;padding:32px 0;overflow-wrap:anywhere}
+header>div{padding-block:40px}
+small,header a{font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#815910}
+header a{color:#f4cf89;text-decoration:none}a{color:inherit}
+h1,h2,h3{font:normal 2rem/1.17 Georgia,serif;margin:0}
+h1{font-size:clamp(2.4rem,5vw,4.25rem);margin:20px 0 10px}
+h3{font-size:1.8rem;text-transform:capitalize;margin:3px 0 18px}
+p{margin:0}h2{margin:32px 0 12px;font-size:1.72rem}
+aside,.compare{padding:16px 22px;border-left:3px solid #9a7436;background:#eae4d6}
+aside strong{display:block;margin-bottom:7px;font-size:1.15rem}
+summary{padding:10px 0;cursor:pointer;border-top:1px solid #bfb69f;letter-spacing:.045em;font-size:.9rem;font-weight:600}
+summary:hover{color:#84581a}
+.armies{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin:6px 0 18px;align-items:start}
+section{min-width:0;background:#fffdf6;border:1px solid #d1c6ab;padding:clamp(12px,2vw,25px)}
+table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:.9rem}
+th,td{border-top:1px solid #ded8c8;padding:10px 5px 10px 0;text-align:left;vertical-align:top}
+th:first-child{width:53%}th:last-child{width:20%}th{color:#52616b;font-size:.79rem}
+code{font: .91em/1.5 Consolas,monospace}td span{display:block;color:#52616b;font-size:.82rem}
+.on{color:#226243}.off{color:#6a685f}
+ul{padding-left:20px}li{padding:3px 0}footer{padding-top:16px;border-top:1px solid #c6bca4;font-size:.87rem}
+@media(max-width:880px){.armies{grid-template-columns:1fr}header>div,main{padding-block:24px}}
+@media(max-width:420px){table,th{font-size:.78rem}th:first-child{width:46%}th:last-child{width:24%}}
+</style>
+<header><div>
+<a href="index.html">← &nbsp; Svea &nbsp; / &nbsp; Field report</a>
+<h1>Saved battle setups</h1>
+<p>{{totals}}</p>
+</div></header>
+<main>
+<aside><strong>{{title}}</strong>
+The assigned drill describes the unit at setup. An attack against cavalry can still select volley fire. Can Skirmish tells us which flag was saved. It cannot show whether the unit withdrew or which men fired.</aside>
+{{groups}}
+<h2>Preset hints</h2>
+<p>These saved army lists may have been reused. A matching roster cannot date an encounter or confirm its period.</p>
+<ul>{{hint}}</ul>
+<h2>What was checked</h2>
+<p>Of {{units}} unit entries, {{enabled}} have Can Skirmish enabled. For this flag, {{comparison}}</p>
+<ul>{{counts}}</ul>
+<ul>{{notes}}</ul>
+</main>
+<footer>Local analysis only. &nbsp; <a href="replays.json">View measured fields</a></footer>
+</html>

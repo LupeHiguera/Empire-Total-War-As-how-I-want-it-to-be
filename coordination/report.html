@@ -17,6 +17,7 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#ccc2a8;
 .item:hover,.item:focus-visible,summary:hover{background:#ebe2cc}
 .item small{color:#795522;margin-bottom:9px}.item span{font-size:1.2rem}
 article{display:grid;grid-template-columns:1.55fr 1fr;gap:42px}
+.replays{display:block;margin:18px 0;padding:15px 18px;background:#102a3b;color:#ffecbf;text-decoration:none}.replays:hover,.replays:focus-visible{background:#22445b}
 article>div{min-width:0}details,ol{border-top:1px solid #cec6b6}summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:11px 5px}summary span{flex:1}summary:after{content:"+"}details[open] summary:after{content:"−"}
 time{color:#58605e;font-size:.85rem;font-variant-numeric:tabular-nums}
 em{font:bold .76rem monospace;letter-spacing:.08em;color:#765414}.PASS{color:#266043}.FAIL{color:#a92e27}
@@ -35,7 +36,7 @@ aside{background:#e7e3d7;padding:14px 16px;border-left:3px solid #927134;font-si
 <nav aria-label="Local previews">{{entries}}</nav>
 <article>
 <div><h2>Verification</h2>{{rows}}</div>
-<div><h2>Battle queue · {{pending}}</h2><aside>{{summary}}</aside><ol>{{queue}}</ol></div>
+<div><h2>Battle queue · {{pending}}</h2><aside>{{summary}}</aside>{{replay}}<ol>{{queue}}</ol></div>
 </article>
 <footer>Offline checks cover files and simulations. Gameplay still needs battle evidence. &nbsp; <a href="report.md">Technical notes</a> · <a href="checks.json">Raw results</a></footer>
 </main></html>

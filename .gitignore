@@ -21,6 +21,9 @@
 *.svea-applied
 *.empire_script.txt
 *.empire_save
+*.empire_replay
+*.empire_battle_preferences
+__pycache__/
 *.esf
 *.exe
 *.dll

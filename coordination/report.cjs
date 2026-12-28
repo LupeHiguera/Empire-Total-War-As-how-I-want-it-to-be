@@ -41,7 +41,9 @@ function page(report,root,models){
     return '<li><b>'+h(item.name)+'</b><p>'+h(note||'Awaiting lead review')+'</p></li>';
   }).join('');
   const ship=url('local/naval/Sweden/Nordstjernan-Baltic.png');
+  const replay=report.results.some(t=>t.name==='Saved setup inventory'&&t.status==='PASS')&&url('local/coordination/replays.html');
   const tokens={title:top,when:h(new Date(report.at).toLocaleString()),passed:count('PASS'),failed:count('FAIL'),skipped:count('SKIP'),
+    replay:replay?'<a class="replays" href="'+replay+'">Inspect saved armies and firing drills &nbsp; →</a>':'',
     img:ship?'<img alt="Nordstjernan model" src="'+ship+'">':'',summary:h(report.summary||'Offline only'),
     entries,rows,queue:queue||'<li>No open requests</li>',pending:report.queue.length};
   return fs.readFileSync(path.join(__dirname,'report.html'),'utf8').replace(/\{\{(\w+)\}\}/g,(_,k)=>tokens[k]);

@@ -15,7 +15,7 @@ const read=f=>fs.readFileSync(f,'utf8');
 const jobs={
   display:['Check menu margins during another borderless battle','display/play.cjs','play'],
   firing:['Late, Österbottens vs Bavarian line, check drill and movement','research/firing/session.cjs','volley-custom'],
-  animation:['Observe animation transitions and the Fall 01 infantry study'],
+  animation:['Compare isolated casualty Control and Trial separately after baseline'],
   movement:['Isolate Österbottens charge, reforming and melee transitions'],
   models:['Uppland cards, uniforms and officers','display/uppland.cjs','play'],
   naval:['Swedish ship appearance and gun positions','research/naval/sea-trial.cjs','run'],
@@ -134,6 +134,9 @@ function checks(){
     ['Shared lock and queue',main,'coordination/check.cjs'],
     ['Overnight safety and rotation',main,'coordination/overnight/check.cjs'],
     ['Interrupted overnight recovery',main,'coordination/overnight/check-attempts.cjs'],
+    ['Isolated session and cleanup evidence',main,'coordination/overnight/check-evidence.cjs'],
+    ['Replay reader and controlled comparisons',main,'research/replays/check.cjs'],
+    ['Saved setup inventory',main,'research/replays/catalog.cjs'],
     ['Display and transitions',main,'display/play.cjs','check'],
     ['Process and frame timing analysis',main,'display/resources.cjs','check'],
     ['Profile rollback and packs',main,'check.cjs'],
@@ -157,6 +160,7 @@ function checks(){
   for(const [name,root,...args] of tests){
     const begin=Date.now();
     const absent=!root || !fs.existsSync(path.join(root,args[0])) ||
+      (args[0]==='research/replays/catalog.cjs'&&!process.env.APPDATA) ||
       (args[0]==='coordination/check-audio.cjs' && !fs.existsSync(path.join(root,'Sound/Brothers')));
     const r=absent?null:run(root,args);
     const status=!r?'SKIP':r.status===0?'PASS':'FAIL';
@@ -200,10 +204,18 @@ function render(report) {
     ...t.detail.split(/\r?\n/).map(s=>'    '+s),'');
   return lines.join('\n');
 }
-function start(name){
+function launchArgs(name,options=[]){
+  assert(Object.hasOwn(jobs,name),'Unknown test');
+  const args=jobs[name].slice(1);
+  if(!options.length)return args;
+  assert(name==='firing'&&options.length===1&&['control','trial'].includes(options[0]),
+    'Only start firing accepts an option. Choose control or trial.');
+  return [args[0],options[0]==='control'?'observe':'volley-custom'];
+}
+function start(name,options){
   // Only an explicit, named run can start one session. Queue text is never a command.
   assert(fs.existsSync(job(name)),'No pending request for this test.');
-  const [, ...args]=jobs[name];
+  const args=launchArgs(name,options);
   assert(args.length,'Observation request only. No approved standalone launcher for '+name);
   if(name==='models')assert(modelRoots.length===1,'Choose one Uppland checkout first.');
   const root=name==='models'?modelRoots[0]:main;
@@ -220,6 +232,9 @@ function start(name){
   };
   const verified=run(root,checks[name]);
   assert(verified.status===0,'The fresh '+name+' check failed. Request kept. '+(verified.stderr||verified.error||''));
+  const replay=name==='firing'?require('../research/replays/session.cjs'):null;
+  const observation=replay?.observe(path.resolve(scripts,'../replays'),Number(args[1]==='volley-custom'));
+  if(observation)console.log('Firing '+(args[1]==='observe'?'control':'trial')+' • save one new replay if available. Keep earlier recordings intact.');
   assert(!guard.owner() && !guard.active().length && !fs.existsSync(script) && processes().length===0,
     'Another test, profile or process is in use. Request kept in queue.');
   const original=stamp(prefs);
@@ -227,11 +242,13 @@ function start(name){
   const r=spawnSync(process.execPath,args,{cwd:root,stdio:'inherit',windowsHide:true});
   const clean=stamp(prefs)===original && !fs.existsSync(script) && !guard.active().length && !guard.owner() && !processes().length;
   const logs=displayReport();
-  record({name,event:'run',code:r.status,clean,logs,unattended:false});
+  const evidence=observation&&clean&&r.status===0?observation():undefined;
+  record({name,event:'run',code:r.status,clean,logs,unattended:false,evidence});
   assert(clean && r.status===0,'Check session and cleanup history. No follow-up launch.');
   console.log('Session closed and profile restored. Record the outcome separately before retiring the request.');
+  if(evidence)console.log(replay.describe(evidence));
 }
-module.exports={jobs,displayEvidence,request,pending,archive,annotate,guard,render,processes};
+module.exports={jobs,displayEvidence,request,pending,archive,annotate,guard,render,processes,launchArgs};
 if(require.main===module){
   const [action='status',name,...detail]=process.argv.slice(2);
   try {
@@ -245,7 +262,7 @@ if(require.main===module){
       guard.unlock();
       console.log('Archived the abandoned lock. Session receipts remain in force.');
     }
-    else if(action==='start')start(name);
+    else if(action==='start')start(name,detail);
     else throw Error('Use status, check, request, note, start, done, cancel or unlock.');
   } catch(e){console.error(e.message);process.exitCode=1;}
 }

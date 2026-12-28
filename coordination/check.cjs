@@ -43,6 +43,13 @@ try {
   fs.mkdirSync(dir);
   for(const f of ['lock.cjs','empire.cjs'])fs.copyFileSync(path.join(__dirname,f),path.join(dir,f));
   const desk=require(path.join(dir,'empire.cjs'));
+  assert.deepEqual(desk.launchArgs('firing',['control']),['research/firing/session.cjs','observe']);
+  assert.deepEqual(desk.launchArgs('firing',['trial']),['research/firing/session.cjs','volley-custom']);
+  assert.deepEqual(desk.launchArgs('firing'),desk.launchArgs('firing',['trial']));
+  assert.throws(()=>desk.launchArgs('firing',['trial','more']));
+  assert.throws(()=>desk.launchArgs('firing',['stage']));
+  assert.throws(()=>desk.launchArgs('display',['control']));
+  assert.deepEqual(desk.launchArgs('animation'),[]);
   assert(desk.request('naval','Test\nnotes'));
   assert.equal(desk.request('naval','duplicate'),false);
   assert.throws(()=>desk.request('../test'),/Choose/);
