@@ -146,6 +146,7 @@ function checks(){
     ['Animation transitions',main,'research/animation/check.cjs'],
     ['Private movement, shot and reload settings',main,'research/animation/check-transition.cjs'],
     ['Musket sound cues and motion timing',main,'research/animation/check-cues.cjs'],
+    ['Kneeling reload joins and Swedish command roles',main,'research/company/check.cjs'],
     ['Movement, firing and animation pack conflicts',main,'research/responsiveness/compatibility.cjs'],
     ['FireLab simulated launches',main,'research/firing/check-range.cjs'],
     ['Firing policy examples',main,'research/firing/engine/check.cjs'],

@@ -1,4 +1,4 @@
-// Build seven alternative local mod packs. Neither installation nor launch is part
+// Build nine alternative local mod packs. Neither installation nor launch is part
 // of this command. No animation bytes or other media are read into the builder.
 'use strict';
 const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict');
@@ -13,7 +13,11 @@ const tablePath=tableDir+alias+'.txt',fragPath=fragDir+fragment+'.txt';
 const dbPath='db\\unit_stats_land_tables\\000_'+alias;
 const oldFragment=fragDir+'musket_fragment.txt';
 const internal=[tablePath,fragPath,dbPath];
-const modes=['Control','Charge','Walk','FireBlend','ReloadBlend','KneelLong','KneelShort'];
+const modes=['Control','Charge','Walk','FireBlend','ReloadBlend','KneelLong','KneelShort','MatchedLong','MatchedShort'];
+const matching={
+  MatchedLong:['COMBAT_READY_KNEEL_TO_KNEEL_RELOAD','mus_gkneel_to_kreload_fast','mus_gkneel_to_kreload_01'],
+  MatchedShort:['KNEEL_RELOAD_TO_COMBAT_READY_KNEEL','mus_kreload_to_gkneel','mus_kreload_to_gkneel_fast']
+};
 const fireSlots=['FIRE','KNEEL_FIRE'];
 const reloadSlots=['COMBAT_READY_TO_RELOAD_1','COMBAT_READY_TO_RELOAD_2'];
 const kneel='KNEEL_RELOAD';
@@ -130,7 +134,15 @@ function changes({base,stock}){
   assert.equal(new Set(pair).size,2);
   assert(pair.every(line=>/\bspecial\s*=\s*musket_ramrod\s*$/.test(line)));
   const long=base.replace(pair[1],''),short=base.replace(pair[0],'');
-  return {Control:base,Charge:charge,Walk:walk,FireBlend:fire,ReloadBlend:reload,KneelLong:long,KneelShort:short};
+  const variants={Control:base,Charge:charge,Walk:walk,FireBlend:fire,ReloadBlend:reload,KneelLong:long,KneelShort:short};
+  for(const [name,[slot,from,to]] of Object.entries(matching)){
+    const source=name==='MatchedLong'?long:short;
+    const line=new RegExp('^'+slot+'[\\t ]+filename[^\\r\\n]*','gm');
+    assert.equal(source.match(line)?.length,1);
+    variants[name]=source.replace(line,row=>row.replace(new RegExp(from+'(?=\\.anim")','i'),to));
+    assert.notEqual(variants[name],source);
+  }
+  return variants;
 }
 
 function assemble({table,db},body){
@@ -143,7 +155,7 @@ function verifyCommands(mode,src,text){
   const old=actions(src.base),stock=actions(src.stock),next=actions(text);
   assert.equal(old.length,475);
   assert(modes.includes(mode));
-  const single=mode==='KneelLong'||mode==='KneelShort';
+  const single=/^(?:Matched|Kneel)(?:Short|Long)$/.test(mode);
   assert.equal(next.length,mode==='Walk'?484:single?474:475);
   assert(!next.some(r=>!r.clip||!src.paths.has(r.clip)),'Missing or invalid clip reference');
   const selected=(rows,key)=>rows.filter(a=>a.slot===key);
@@ -176,11 +188,24 @@ function verifyCommands(mode,src,text){
   assert.deepEqual(selected(stock,kneel),[both[0]]);
   assert(both[1].clip.endsWith('\\mus_kreload_fast.anim'));
   assert(both.every(r=>/\bspecial\s*=\s*musket_ramrod$/.test(r.signature)));
-  assert.deepEqual(choice,single?[both[Number(mode==='KneelShort')]]:both);
-  if(single)assert.deepEqual(next,old.filter(r=>r!==both[Number(mode==='KneelLong')]));
+  assert.deepEqual(choice,single?[both[Number(mode.endsWith('Short'))]]:both);
+  if(single){
+    const expected=old.filter(r=>r!==both[Number(mode.endsWith('Long'))]);
+    if(Object.hasOwn(matching,mode)){
+      const [slot,from,to]=matching[mode];
+      const oldRow=selected(expected,slot)[0];
+      assert(oldRow.clip.endsWith('\\'+from+'.anim'));
+      const update=s=>s.replace(from+'.anim',to+'.anim');
+      const revised={...oldRow,clip:update(oldRow.clip),signature:update(oldRow.signature)};
+      // The same equipment directive, blend duration, slot and directory must survive.
+      assert(revised.clip.endsWith('\\'+to+'.anim'));
+      expected[expected.indexOf(oldRow)]=revised;
+    }
+    assert.deepEqual(next,expected);
+  }
   const unchanged=r=>!(mode==='Charge'&&r.slot==='CHARGE')&&!(mode==='Walk'&&walkSlots.includes(r.slot))&&
     !(mode==='FireBlend'&&fireSlots.includes(r.slot))&&!(mode==='ReloadBlend'&&reloadSlots.includes(r.slot))&&
-    !(single&&r.slot===kneel);
+    !(single&&r.slot===kneel)&&r.slot!==matching[mode]?.[0];
   assert.deepEqual(next.filter(unchanged).map(a=>a.signature),old.filter(unchanged).map(a=>a.signature));
   return {directives:next.length,chargeBlend:charge[0].blend,walkVariants:walkSlots.map(k=>selected(next,k).length),
     fireBlend:selected(next,'FIRE')[0].blend,reloadBlend:selected(next,reloadSlots[0])[0].blend,
@@ -226,6 +251,11 @@ function build(){
   assert.throws(()=>verifyCommands('Charge',src,configs.Charge.replace(/^FIRE[\t ]/m,'MISSING ')));
   assert.throws(()=>verifyCommands('FireBlend',src,configs.ReloadBlend));
   assert.throws(()=>verifyCommands('KneelLong',src,configs.KneelShort));
+  for(const name of Object.keys(matching)){
+    const original=name.replace('Matched','Kneel');
+    assert.throws(()=>verifyCommands(name,src,configs[original]));
+    assert.throws(()=>verifyCommands(original,src,configs[name]));
+  }
   assert.throws(()=>verifyCommands('KneelShort',src,configs.KneelShort.replaceAll('musket_ramrod','wrong_equipment')));
   assert.throws(()=>verifyCommands('ReloadBlend',src,configs.ReloadBlend.replace('blend_in_time = 0.25','blend_in_time = 5.25')));
   fs.mkdirSync(out,{recursive:true});
@@ -248,7 +278,7 @@ function build(){
     scanned:src.checked,internal,trials,scope:'Single regiment, every instance of its row. One trial at a time. Effective priority and playback require in-game verification.'};
   assert.equal(new Set(trials.map(t=>t.sha256)).size,modes.length);
   save('manifest.json',Buffer.from(JSON.stringify(manifest,null,2)+'\n'));
-  console.log('Österbottens • seven uninstalled private configurations passed readback. Only land field 9 redirects to a private table.');
+  console.log('Österbottens • nine uninstalled private configurations passed readback. Only land field 9 redirects to a private table.');
   for(const t of trials)console.log(t.file+' | '+t.directives+' commands | charge '+t.chargeBlend+' | walks '+t.walkVariants.join('/')+
     ' | fire '+t.fireBlend+' | ready to reload '+t.reloadBlend+' | kneel '+t.kneelOptions.join('/'));
   console.log('Local outputs in local/animation/line-transitions. No runtime behavior tested.');

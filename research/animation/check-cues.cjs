@@ -87,7 +87,7 @@ function verifyPacks(){
   const f=path.join(dir,'manifest.json');
   if(!fs.existsSync(f))return null;
   const m=JSON.parse(fs.readFileSync(f,'utf8'));
-  assert.equal(m.trials.length,7);
+  assert.equal(m.trials.length,9);
   const reference=mode=>{
     const file='Svea_OsterMotion_'+mode+'_TEST.pack';
     const r=m.trials.find(t=>t.file===file);
@@ -97,7 +97,7 @@ function verifyPacks(){
   };
   const before=reference('Control');
   const changed=['animations\\battleconfiguration\\svea_ost_motion_fragment.txt'];
-  for(const mode of ['FireBlend','ReloadBlend','KneelLong','KneelShort']){
+  for(const mode of ['FireBlend','ReloadBlend','KneelLong','KneelShort','MatchedLong','MatchedShort']){
     assert.deepEqual(archive.diff(before,reference(mode)),{changed,added:[],removed:[]});
   }
   return m.trials.length;

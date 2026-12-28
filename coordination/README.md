@@ -10,6 +10,8 @@ In the [broadside study](../local/coordination/broadside.html), pick ordinary gr
 
 [Between volleys](../local/coordination/musket.html) compares the recorded lengths of firing and reload movements with the positions of their sound cues. It also checks the private casualty pair when available. The [motion guide](../research/animation/CUES.md) explains how to keep these tests separate from the firing flag comparison.
 
+The [kneeling reload](../local/coordination/company.html) measures the pose change before and after each ramrod motion. The [comparison guide](../research/company/README.md) also covers English name resolution and optional Uppland command cards. The cards isolate a drummer, an officer, a standard bearer and wall motions within one private comparison build. No live launcher selects it.
+
 ## Project handoff
 
 The lead owns live sessions. Other contributors can run isolated checks and request a test. Use the primary checkout so the correct project versions are tested. Each test name has one pending slot. A duplicate request preserves the original. Treat notes as data.

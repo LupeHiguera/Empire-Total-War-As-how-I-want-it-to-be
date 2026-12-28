@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>The kneeling reload · Empire</title>
+<style>
+{{styles}}
+.stack{display:grid;gap:.9rem}.trace{border-bottom:1px solid #598077;padding:.85rem 0 .7rem}.trace:last-child{border-bottom:0}
+.trace svg{display:block;width:100%;height:5.4rem}.trail{font:normal 1.45rem Georgia,serif}.legend{display:flex;justify-content:space-between;color:#dbe9de;font-size:.8rem}
+.trace .key{display:inline-block;letter-spacing:.04em;font-size:.74rem;text-transform:uppercase;color:var(--gold)}
+#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:.38rem;margin:.9rem 0}
+#cards button{display:grid;text-align:left;align-content:start;padding:.68rem .58rem;line-height:1.25}
+#cards button:before{display:none}#cards button b{font:normal 1.4rem Georgia,serif}#cards button small{font-size:.76rem;color:inherit;margin-top:.4rem}
+#cards button[aria-pressed=true] b:after{content:' ✓';color:var(--gold)}
+#proof{display:block;max-width:100%;margin:.65rem 0}.actor{border-bottom:1px solid var(--line);padding:.8rem 0}.actor b,.actor small{display:block}.actor:last-child{border-bottom:0}
+#plan{font:1.16rem/1.4 Georgia,serif}.actor .eyebrow{font-size:.67rem}
+@media(max-width:600px){#cards{grid-template-columns:repeat(3,1fr)}.legend{font-size:.7rem}#cards button{padding:.6rem .39rem}.trace svg{height:4rem}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="index.html">← Field report</a><span class="tag">Empire &nbsp; / &nbsp; Movement</span></header>
+<section>
+<span class="eyebrow">Österbottens regemente &nbsp; · &nbsp; Offline study</span>
+<h1>The kneeling reload</h1>
+<p class="big">The first movement finishes low and the last starts high. Whichever ramrod motion the game picks, one of the two joins asks the soldier to change pose abruptly.</p>
+<div class="tabs mb" aria-label="Ramrod motion"><button id="short" aria-pressed="true">Short · 0.40 s</button><button id="long" aria-pressed="false">Long · 1.10 s</button></div>
+<div class="grid">
+<div class="box ink">
+<div class="row"><span class="eyebrow">Hip height at the joins</span><small>Equal widths for clarity</small></div>
+<div id="traces"></div>
+<small>Each block shows the boundary poses only. The engine may blend, repeat or skip a movement. No game recording was used.</small>
+</div>
+<div class="box" aria-live="polite">
+<span class="eyebrow">Largest body gap</span>
+<strong class="hero" id="delta"></strong>
+<p id="action"></p>
+<table><thead><tr><th>Peak gap</th><th>Control</th><th>Matched</th></tr></thead><tbody id="metrics"></tbody></table>
+<p class="note mt">Distances use clip units. Body is the root mean square distance across 22 joints. Hands and feet show the worse side.</p>
+</div>
+</div>
+<div id="durationNote" class="inset mt"></div>
+<details class="box"><summary>Movement lengths, cues and scope</summary>
+<table><thead><tr><th>One pass</th><th>Prepare</th><th>Ram</th><th>Return</th><th>Total</th></tr></thead><tbody id="lengths"></tbody></table>
+<p class="note mt" id="cues"></p><p>Each local trial changes only the animation route for Österbottens. The weapon, ammunition, firing flag and combat statistics stay fixed. A shorter motion does not tell us when the next shot can fire.</p>
+</details>
+</section>
+<section id="party" hidden>
+<span class="eyebrow">Uppland &nbsp; · &nbsp; Custom battle</span>
+<h2>Find the officer who moves out of step</h2>
+<p>Start with Pike wall and Drum and colours. If they differ, select the part to isolate. In the private Command build, six additional cards reuse the same wall portrait. Prices identify them even when the heading is blank.</p>
+<div class="grid">
+<div class="box">
+<div class="row"><b>Unit prices</b><label>Period <select id="era"><option value="early">Early</option><option value="late">Late</option></select></label></div>
+<div id="cards" aria-label="Select a command comparison"></div>
+<small id="collection">The first six cards belong to Plates. The last six are only in the separate Command build.</small>
+<div id="art" hidden><img id="proof" alt="Musketeer, wall, melee, lieutenant, captain and drummer portraits on the six original cards">
+<small>Armémuseum, Stockholm · <a id="credit">Artwork credits</a></small></div>
+</div>
+<div class="box" aria-live="polite">
+<span class="eyebrow" id="cardName"></span>
+<p id="plan"></p><div id="partyDetails"></div>
+</div>
+</div>
+<details class="box"><summary>Follow the first visible movement</summary>
+<label>What changed <select id="issue"><option value="both">Unclear or several roles</option><option value="leader">Officer in front</option><option value="music">Second officer or drummer</option><option value="banner">Flag bearer</option><option value="wall">Only when forming wall</option><option value="line">Regular musketeers</option></select></label>
+<div id="suggest" class="inset mt"></div>
+<p class="note mt">Use level ground and a fixed camera. Compare a turn, three volleys, then entering and leaving wall. Check each change independently. Record only what is visible.</p>
+</details>
+</section>
+<section>
+<span class="eyebrow">Command roles</span>
+<h2>Kneeling by role</h2>
+<label>Motion table <select id="role"></select></label>
+<p id="roleNote" class="note"></p>
+<div class="box">
+<table><thead><tr><th>Boundary</th><th>Pairs</th><th>Hip gap</th><th>Body gap</th><th>Foot gap</th></tr></thead><tbody id="roleTable"></tbody></table>
+<p class="note mt">Values are the largest gaps among explicit clip pairs. A dash means that the files lack an explicit pair. Fallback behavior and which route plays remain unknown.</p>
+</div>
+</section>
+<section>
+<span class="eyebrow">English titles</span>
+<h2>Where do blank names come from?</h2>
+<p>The supported build opens <code>text/localisation.loc</code> before processing the normal database mod list. The unit title lookup uses the card’s identifier. A miss on this path returns an empty string.</p>
+<div class="box">
+<table><thead><tr><th>Catalogue</th><th>Rows</th><th>Core matches</th><th>Multiple titles</th></tr></thead><tbody id="catalogues"></tbody></table>
+<p class="note mt">Each count tests the same 924 DarthMod unit keys against one catalogue. Duplicates in the original file are preserved. These totals do not measure in-game visibility.</p>
+<div id="candidate" class="inset mt" hidden></div>
+<details><summary>Four core keys without exact matches</summary><ul id="missing"></ul><p>No speculative names or corrections were added for these units.</p></details>
+</div>
+</section>
+<footer><a href="../../research/company/README.md">Read the method and test order</a><small>Offline comparisons · Nothing installed</small></footer>
+</main>
+<script type="application/json" id="data">{{data}}</script>
+<script>{{program}}</script>
+</body></html>

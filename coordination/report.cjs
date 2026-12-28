@@ -27,13 +27,16 @@ function page(report,root,models){
     ['15','Training','Compare firing drills','research/firing/engine/range.html'],
     ['16','Navigation','Browse naval records','local/naval/catalogue.html'],
     ['17','Gunnery','Compare broadside ranges','local/coordination/broadside.html'],
-    ['18','Infantry','Inspect reload and landing cues','local/coordination/musket.html']
+    ['18','Infantry','Inspect reload and landing cues','local/coordination/musket.html'],
+    ['19','Sweden','Compare kneeling and command roles','local/coordination/company.html']
   ];
   const entries=options.map(([number,topic,label,file,base])=>{
     if(file==='local/coordination/broadside.html'&&
       !report.results.some(r=>r.name==='Broadside ranges and hull clearance'&&r.status==='PASS'))return '';
     if(file==='local/coordination/musket.html'&&
       !report.results.some(r=>r.name==='Musket sound cues and motion timing'&&r.status==='PASS'))return '';
+    if(file==='local/coordination/company.html'&&
+      !report.results.some(r=>r.name==='Kneeling reload joins and Swedish command roles'&&r.status==='PASS'))return '';
     const link=url(file,base);
     if(!link)return '';
     return '<a class="item" href="'+link+'"><small>'+number+' &nbsp; '+topic+'</small><span>'+label+'</span></a>';
