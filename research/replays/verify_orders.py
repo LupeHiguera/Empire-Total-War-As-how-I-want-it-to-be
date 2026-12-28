@@ -115,6 +115,41 @@ def order_modes(e):
             "mov byte ptr [esp + 0xc], al", call(e, 0x1CE720), call(e, 0x1CE720))
 
 
+def fire_at_will_default(e):
+    # Follow the HUD's no-argument branch. Its value 2 differs from an
+    # explicit off request even though the land setter takes the same input.
+    reg = e.code(0xFD8150, 26)
+    check(e.literals(reg, "push")[-1] == "Current_Selection_Enable_Fire_At_Will"
+          and reg[2].operands[0].imm == e.address(0xDC710), "fire at will binding")
+    ordered(e.code(0xDC710, 134), "mov ecx, dword ptr [esi + 8]", "sub ecx, dword ptr [esi + 0xc]",
+            "test ecx, 0xfffffff8", branch(e, "jne", 0xDC742), "push 4", branch(e, "jmp", 0xDC77D),
+            call(e, 0xA10A20), "cmp byte ptr [esp + 0xc], 0", branch(e, "je", 0xDC76F),
+            "push 5", branch(e, "jmp", 0xDC77D), "push 6", call(e, 0xD34C0))
+    ordered(e.code(0xD350E, 28), "mov eax, dword ptr [ebp + 0xc]", "cmp eax, 9", "cmp eax, 8",
+            "jmp dword ptr [eax*4 + " + hex(e.address(0xD4EFC)))
+    for action, value, dest in [(4, 2, 0xD3584), (5, 0, 0xD35D7), (6, 1, 0xD362A)]:
+        check(e.ptr(0xD4EFC + 4 * action) == dest, "fire at will dispatch")
+        ordered(e.code(dest, 45), f"push {value}", call(e, 0xB1510), call(e, 0x186620))
+    # A single equality comparison supplies both army group and individual
+    # selection loops. A zero enum requests true. Nonzero requests false.
+    code = e.code(0x2DA660, 0xB0)
+    ordered(code, "cmp dword ptr [ebp + 0xc], 0", "sete al", "push ebx", "push esi",
+            "mov byte ptr [esp + 0xc], al", "push edi", "mov ecx, dword ptr [esp + 0x10]",
+            "push ecx", call(e, 0x1CE720), "mov eax, dword ptr [esp + 0x10]", "push eax",
+            call(e, 0x1CE720))
+    check(sum("[ebp + 0xc]" in i.op_str for i in code) == 1, "single mode read")
+    ordered(e.code(0x1CE720, 80), "mov bl, byte ptr [esp + 0x14]", "cmp eax, 2",
+            branch(e, "je", 0x1CE7DA), "cmp eax, 3", branch(e, "je", 0x1CE7DA),
+            call(e, 0x1CA260), "test al, al", branch(e, "je", 0x1CE769), "[esi + 0xccd], bl")
+    # Reset and later eligibility checks can supply an active value
+    # independently of any recorded order.
+    ordered(e.code(0x1C9AE0, 26), call(e, 0x1CBE10), "[esi + 0xccd], al")
+    ordered(e.code(0x1D0CAC, 27), "[eax + 0xccd], 0", branch(e, "je", 0x1D0CC7),
+            call(e, 0x1CBE10), "test al, al", branch(e, "jne", 0x1D0CC7), "[edx + 0xccd], al")
+    ordered(e.code(0xD5474, 76), "sub eax, 1", branch(e, "je", 0xD54AA), call(e, 0x1CBE10),
+            branch(e, "je", 0xD551F), "[esi + 0xccd], 0")
+
+
 def saved_ticks(e):
     for address, label in [(0x93FF10, "EMPIRE_REPLAY"), (0x940710, "SAVED_TICK"),
                            (0x940780, "QUEUES"), (0x9408C0, "QUEUES")]:
@@ -140,6 +175,7 @@ def verify(path=DEFAULT):
     wire(e)
     saved_ticks(e)
     order_modes(e)
+    fire_at_will_default(e)
     print(f"Checked {count} battle order types, byte order, four mode requests and saved ticks.")
     print("Read-only build check. No live request, unit response or shot established.")
 

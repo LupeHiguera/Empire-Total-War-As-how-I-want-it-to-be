@@ -58,7 +58,7 @@ function test(){
   const modes=read(history([fire(0),fire(1),fire(2),toggle(1,[1,0,0,0],0x14233d6f),toggle(0,[0,2,0,0],0x0a8c1f87)]));
   assert.deepEqual(modes.segments[1],{
     'fire at will on request':1,'fire at will off request':1,
-    'fire at will option 2 (effect unverified)':1,'guard on request':1,'melee off request':1
+    'fire at will option 2 (off input on land)':1,'guard on request':1,'melee off request':1
   });
   assert.equal(read(history([fire(3)])),null);
   const mistagged=fire(1);mistagged[32]=1;

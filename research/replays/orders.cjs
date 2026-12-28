@@ -47,7 +47,7 @@ function decode(b,record,node,expect){
     if(fire){
       const mode=u32(pos+1);
       assert(b[pos]===7&&mode<=2);
-      return kind+[' on request',' off request',' option 2 (effect unverified)'][mode];
+      return kind+[' on request',' off request',' option 2 (off input on land)'][mode];
     }
     assert(b[pos]===1&&b[pos+1]<=1);
     return kind+(b[pos+1]?' on request':' off request');
