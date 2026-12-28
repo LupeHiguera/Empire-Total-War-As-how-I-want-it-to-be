@@ -5,15 +5,7 @@ const hash=b=>require('node:crypto').createHash('sha256').update(b).digest('hex'
 const dir=path.resolve(__dirname,'../Sound/Brothers');
 const read=name=>fs.readFileSync(path.join(dir,name));
 function recordsFrom(name,count) {
-  const records=read(name).toString('utf8').replace(/^\uFEFF/,'').trimEnd().split(/\r?\n/);
-  const headings=records.shift().split(',');
-  assert.equal(records.length,count,name);
-  return records.map(line=>{
-    const matches=[...(line+',').matchAll(/(?:"((?:[^"]|"")*)"|([^,"]*)),/g)];
-    assert.equal(matches.map(m=>m[0]).join(''),line+',');
-    assert.equal(matches.length,headings.length);
-    return Object.fromEntries(matches.map((m,i)=>[headings[i],m[2]??m[1].replaceAll('""','"')]));
-  });
+  return require('./csv.cjs')(read(name),name,count);
 }
 function manifest(name,count) {
   return recordsFrom(name,count).map(row=>{

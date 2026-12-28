@@ -29,6 +29,8 @@ async function test(){
     assert.equal(await tab.locator('a[href="musket.html"]').count(),Number(hasMusket));
     const hasCompany=json.results.some(t=>t.name==='Kneeling reload joins and Swedish command roles'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="company.html"]').count(),Number(hasCompany));
+    const hasMorale=json.results.some(t=>t.name==='Morale, cavalry contact and recovery'&&t.status==='PASS');
+    assert.equal(await tab.locator('a[href="morale.html"]').count(),Number(hasMorale));
     await tab.locator('summary').first().click();
     assert(await tab.locator('pre').first().isVisible());
     await tab.locator('summary').first().click();

@@ -2,6 +2,7 @@
 'use strict';
 const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict');
 const {hash,entries,fragments,land,unique,expected}=require('../../build.cjs');
+const archive=require('../../coordination/variant.cjs');
 const local=path.resolve(__dirname,'../../local');
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const experiments=[];
@@ -51,6 +52,26 @@ if(fs.existsSync(path.join(casualty,'validation.json'))){
   assert.deepEqual(paired.manifests.map(m=>m.changes).sort(),[0,9]);
   for(const item of paired.manifests)inspect(casualty,'casualty',item);
 }
+// Control rows also compete with edits. Keep distinct database tables apart
+// even if an unrelated identifier happens to use the same text.
+const morale=require('../morale/build.cjs');
+const manifest=path.join(local,'morale/manifest.json');
+const trials=fs.existsSync(manifest)?read(manifest):morale.build();
+assert.equal(trials.core,expected);
+assert.match(trials.version,/^[a-f0-9]{16}$/);
+assert.equal(trials.version,hash(Buffer.from(JSON.stringify(trials.packs))).slice(0,16));
+const planned=morale.recipes();
+assert.equal(trials.packs.length,planned.length);
+for(const [n,item] of trials.packs.entries()){
+  const {file,sha256,internal,...recipe}=item;
+  assert.deepEqual(recipe,planned[n]);
+  assert.equal(file,'Svea_Morale_'+recipe.name+'_'+recipe.suffix+'_TEST.pack');
+  const bytes=archive.read(path.join(local,'morale',trials.version,file));
+  assert.equal(hash(bytes),sha256);
+  assert.equal(morale.verify(bytes,recipe),internal);
+  const keys=recipe.entries.map(r=>recipe.table==='unit_stats_land'?r.key:recipe.table+'/'+r.key);
+  experiments.push({file,kind:'morale/'+recipe.name,paths:[internal.toLowerCase()],rows:keys});
+}
 assert.equal(new Set(experiments.map(e=>e.file)).size,experiments.length);
 const collisions=[];
 for(const [i,a] of experiments.entries())for(const b of experiments.slice(i+1)){
@@ -62,6 +83,10 @@ for(const [i,a] of experiments.entries())for(const b of experiments.slice(i+1)){
 }
 const differentPaths=collisions.filter(c=>!c.paths.length&&c.rows.length);
 assert(differentPaths.length>0,'Expected collisions across separate database paths');
+const oster='Svea_Morale_Oster_Control_TEST.pack';
+assert(differentPaths.some(c=>c.b===oster&&c.a==='Svea_Response_Volley_sweden.pack'));
+assert(!collisions.some(c=>c.b.includes('Morale_Highland_')&&!c.a.includes('Morale_Highland_')));
+assert.equal(collisions.filter(c=>c.a.includes('Morale_Facing_')).length,6);
 const report={scope:'Local comparisons only. A missing conflict is not clearance to stack tests.',experiments,collisions};
 fs.writeFileSync(path.join(response,'conflicts.json'),JSON.stringify(report,null,2)+'\n');
 console.log(experiments.length+' experiments • '+collisions.length+' conflicting pairs, including '+differentPaths.length+

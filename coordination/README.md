@@ -12,6 +12,8 @@ In the [broadside study](../local/coordination/broadside.html), pick ordinary gr
 
 The [kneeling reload](../local/coordination/company.html) measures the pose change before and after each ramrod motion. The [comparison guide](../research/company/README.md) also covers English name resolution and optional Uppland command cards. The cards isolate a drummer, an officer, a standard bearer and wall motions within one private comparison build. No live launcher selects it.
 
+[Hold the line](../local/coordination/morale.html) compares morale under cavalry pressure, flank attacks and command loss. At sea, try changing the count of working guns. The [study guide](../research/morale/README.md) covers the training spelling candidate, trial packs, recovery counters and optional silent voice checks. The desk builds the local comparisons and leaves the game profile alone.
+
 ## Project handoff
 
 The lead owns live sessions. Other contributors can run isolated checks and request a test. Use the primary checkout so the correct project versions are tested. Each test name has one pending slot. A duplicate request preserves the original. Treat notes as data.

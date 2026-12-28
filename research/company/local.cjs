@@ -45,6 +45,7 @@ function report(name,value){
   const file=ext=>fs.readFileSync(path.join(__dirname,'../'+name+'/view.'+ext),'utf8');
   const data=JSON.stringify(value).replaceAll('<','\\u003c');
   const tokens={data,program:file('js'),styles:fs.readFileSync(path.join(__dirname,'field.css'),'utf8')};
+  if(name==='morale')tokens.rules=fs.readFileSync(path.join(__dirname,'../morale/rules.js'),'utf8');
   const html=file('html').replace(/\{\{(\w+)\}\}/g,(_,k)=>{assert(Object.hasOwn(tokens,k));return tokens[k];});
   assert(!/\{\{\w+\}\}/.test(html));
   save('coordination/'+name+'.json',JSON.stringify(value,null,2)+'\n');
