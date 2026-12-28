@@ -14,6 +14,8 @@ The [kneeling reload](../local/coordination/company.html) measures the pose chan
 
 [Hold the line](../local/coordination/morale.html) compares morale under cavalry pressure, flank attacks and command loss. At sea, try changing the count of working guns. The [study guide](../research/morale/README.md) covers the training spelling candidate, trial packs, recovery counters and optional silent voice checks. The desk builds the local comparisons and leaves the game profile alone.
 
+[Volley review](../research/contact/index.html) finds brief flashes in three marked areas of an existing game clip. Check the sampled frames before, during and after each signal. Compare two runs from the same order, halt or range mark. The [method and examples](../research/contact/README.md) cover cavalry, delays after reforming and naval fire. The offline checks use abstract signals. Actual battle footage still needs validation.
+
 ## Project handoff
 
 The lead owns live sessions. Other contributors can run isolated checks and request a test. Use the primary checkout so the correct project versions are tested. Each test name has one pending slot. A duplicate request preserves the original. Treat notes as data.

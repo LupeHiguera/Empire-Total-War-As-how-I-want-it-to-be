@@ -31,6 +31,8 @@ async function test(){
     assert.equal(await tab.locator('a[href="company.html"]').count(),Number(hasCompany));
     const hasMorale=json.results.some(t=>t.name==='Morale, cavalry contact and recovery'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="morale.html"]').count(),Number(hasMorale));
+    const hasReview=json.results.some(t=>t.name==='Local frame review for ranks and decks'&&t.status==='PASS');
+    assert.equal(await tab.locator('a[href="../../research/contact/index.html"]').count(),Number(hasReview));
     await tab.locator('summary').first().click();
     assert(await tab.locator('pre').first().isVisible());
     await tab.locator('summary').first().click();

@@ -148,6 +148,7 @@ function checks(){
     ['Musket sound cues and motion timing',main,'research/animation/check-cues.cjs'],
     ['Kneeling reload joins and Swedish command roles',main,'research/company/check.cjs'],
     ['Morale, cavalry contact and recovery',main,'research/morale/check.cjs'],
+    ['Local frame review for ranks and decks',main,'research/contact/check.cjs'],
     ['Movement, firing and animation pack conflicts',main,'research/responsiveness/compatibility.cjs'],
     ['FireLab simulated launches',main,'research/firing/check-range.cjs'],
     ['Firing policy examples',main,'research/firing/engine/check.cjs'],

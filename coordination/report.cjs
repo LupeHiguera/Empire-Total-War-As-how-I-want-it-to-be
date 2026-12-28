@@ -29,7 +29,8 @@ function page(report,root,models){
     ['17','Gunnery','Compare broadside ranges','local/coordination/broadside.html'],
     ['18','Infantry','Inspect reload and landing cues','local/coordination/musket.html'],
     ['19','Sweden','Compare kneeling and command roles','local/coordination/company.html'],
-    ['20','Morale','Test cavalry pressure and rally checks','local/coordination/morale.html']
+    ['20','Morale','Test cavalry pressure and rally checks','local/coordination/morale.html'],
+    ['21','Recordings','Review ranks and gun decks','research/contact/index.html']
   ];
   const entries=options.map(([number,topic,label,file,base])=>{
     if(file==='local/coordination/broadside.html'&&
@@ -40,6 +41,8 @@ function page(report,root,models){
       !report.results.some(r=>r.name==='Kneeling reload joins and Swedish command roles'&&r.status==='PASS'))return '';
     if(file==='local/coordination/morale.html'&&
       !report.results.some(r=>r.name==='Morale, cavalry contact and recovery'&&r.status==='PASS'))return '';
+    if(file==='research/contact/index.html'&&
+      !report.results.some(r=>r.name==='Local frame review for ranks and decks'&&r.status==='PASS'))return '';
     const link=url(file,base);
     if(!link)return '';
     return '<a class="item" href="'+link+'"><small>'+number+' &nbsp; '+topic+'</small><span>'+label+'</span></a>';

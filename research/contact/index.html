@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Volley review · Empire field studies</title>
+<link rel="stylesheet" href="../company/field.css">
+<style>
+:root{--ochre:#f5c876;--mint:#61dec2;--blue:#a3cfff}
+main{width:min(81rem,94%)}.actions,.pills{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+header a{font-size:.88rem}.actions.tight{gap:.4rem}.actions.tight>*{flex:1 1 auto}
+.toolbar{display:grid;grid-template-columns:1.85fr 1fr;gap:1rem;align-items:start}
+#field{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none;outline-offset:.25rem}
+.plate{border-radius:.38rem;background:#102f2d;overflow:hidden;border:1px solid var(--deep)}
+#bar{margin:.4rem 0 0;flex:1}.range{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.range input{flex:1;min-width:5rem}.range output{font-size:.94rem}
+#time{font-weight:700;text-align:right;min-width:5rem}
+button.primary,.file{background:var(--deep);color:#fff;border-color:var(--deep)}
+button.primary:hover,.file:hover{background:#236a56}
+button:disabled,.file:has(input:disabled){opacity:.55;cursor:not-allowed}
+#halt{color:var(--red);border-color:var(--red)}
+.file{cursor:pointer;padding:.55em .84em;font-weight:600;border-radius:.34rem;display:inline-block;font-size:.94rem;border:1px solid var(--deep);line-height:1.34}
+.file:focus-within{outline:3px solid #d68e14;outline-offset:3px}
+.file input{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
+.controls input[type=number]{width:5.7rem}.setup{display:grid;gap:.65rem}
+.setup h3,.setup p{margin:0}.setup label{justify-content:space-between}
+.setup select{flex:1 0 auto;max-width:66%}
+.numbers{display:grid;grid-template-columns:repeat(2,1fr);gap:.55rem}
+.numbers input,.numbers label{width:100%;display:block}.numbers input{padding:.35rem .5rem;margin-top:.18rem}
+#chart{display:block;width:100%;height:auto;max-height:12.5rem}
+.note{line-height:1.48}#health,#sample,#stepHelp,#measurements{overflow-wrap:anywhere}
+#health{font-weight:600;line-height:1.4}
+.warn{color:var(--red)}.digits{font-variant-numeric:tabular-nums;font-weight:650}
+#cursor{font-size:.83rem;max-width:63ch;margin:.6rem 0}
+button.star{border-color:#9e7331;color:#735120;background:#fff2ce}
+#marks button{font-size:.85rem}
+#marks button[aria-pressed=true]{color:var(--gold)}
+#marks button:before{content:none}
+.pills button{font-size:.85rem;border-radius:1.5rem;padding:.5em .9em}
+.log{display:grid;gap:.75rem;grid-template-columns:1fr 1fr;margin-top:1rem}
+#selected{padding:1rem 1.1rem;background:#e2ece5;border-radius:.32rem;margin:.6rem 0 .75rem}
+#selected p{font-size:.93rem;margin:.25rem 0 .5rem}
+#crop:not([hidden]){display:block;max-width:100%;width:auto;max-height:10rem;min-height:4rem;margin:.5rem auto;border-radius:.3rem;background:#143e37}
+#stills:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.7rem 0}
+#stills figure{display:grid;align-items:center;gap:.2rem;margin:0;text-align:center;color:var(--dim);font-size:.83rem}
+#stills figure:nth-child(2){font-weight:700;color:var(--ink)}
+#stills canvas{width:100%;height:clamp(4rem,14vw,11rem);background:#102f2d;border-radius:.3rem;object-fit:contain;image-rendering:pixelated}
+#stills figure:nth-child(2) canvas{box-shadow:0 0 0 2px #97502c}
+#events{display:flex;flex-wrap:wrap;gap:.4rem;max-height:12rem;overflow:auto;padding:.25rem}
+#events button{font-size:.83rem;padding:.45rem .65rem}
+#events button:before{content:none}
+#events button[aria-current=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+#events .no{color:var(--red);text-decoration:line-through}
+#events .yes{background:var(--deep);color:#fff}
+#events .yes[aria-current=true]{box-shadow:inset 0 0 0 2px var(--gold)}
+#problems{padding-left:1.3rem;max-height:14rem;overflow:auto}
+#problems li{font-size:.86rem}.rule{border-top:1px solid var(--line);margin:.35rem 0}
+.box{padding:1.15rem}.sub{font-size:1.08rem}.mb05{margin-bottom:.5rem}
+#sources{display:flex;flex-wrap:wrap;gap:.7rem .9rem;align-items:center;margin-bottom:.8rem}
+#status{font-size:.86rem;flex:1;min-width:13rem;margin:0}
+#slots button{min-width:6rem}
+#review .row{margin-bottom:.35rem}
+#review h2{margin:0}.tag{color:var(--accent)}
+details summary{color:var(--accent)}footer{align-items:flex-start}
+@media(max-width:1000px){.toolbar,.log{grid-template-columns:1fr}.box{padding:1rem}}
+@media(max-width:640px){header{gap:.45rem}main{width:93%}.file{font-size:.88rem}.box{padding:.85rem}
+#status{flex-basis:100%}.actions button{padding:.55rem .65rem}.setup select{max-width:65%}
+#field{touch-action:none}#selected{padding:.7rem}
+#review h2{margin-bottom:.5rem}.sub{font-size:1rem}.plate{position:relative}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="eyebrow">Empire &nbsp; / &nbsp; Field studies</span>
+<nav><a href="#review">Review</a><a href="#pair">Compare</a><a href="#how">Method</a></nav>
+</header>
+<section id="setup">
+<div class="row mb05"><div><h1>Volley review</h1><span class="eyebrow">Local video · silent playback</span></div>
+<div class="tabs" id="slots" aria-label="Recording slot"><button id="a" aria-pressed="true">A · Control</button><button id="b" aria-pressed="false">B · Trial</button></div></div>
+<p class="sub">Find brief flashes in three ranks or three decks. Review the suggested moments and compare two runs from the same reference point.</p>
+<div class="toolbar">
+<article class="box">
+<div id="sources"><label class="file">Open game clip<input type="file" id="file" accept=".mp4,.webm,video/mp4,video/webm"></label>
+<button id="demo">Try sample</button><p class="note" id="status" role="status"></p></div>
+<div class="plate"><canvas width="720" height="405" id="field" aria-label="Frame with three selectable regions. Numeric adjustments are available under Edit areas."></canvas></div>
+<div class="range"><input aria-label="Review time" id="bar" type="range" min="0" max="0" value="0" step=".001"><output id="time" for="bar">0.000 s</output></div>
+<div class="row mt">
+<div class="actions tight"><button id="back" aria-label="Previous time step">− Step</button><button id="next" aria-label="Next time step">+ Step</button>
+<button id="overlay" aria-pressed="true">Areas</button></div>
+<label>Step<select id="step"><option value="16.667">1/60 s</option><option selected value="33.333">1/30 s</option><option value="50">1/20 s</option><option value="100">0.1 s</option></select></label>
+</div>
+<p id="cursor" class="note">Choose a local MP4 or WebM recording of the game window. A sample uses abstract light pulses.</p>
+<div class="rule"></div>
+<div class="row mt"><span class="tag">Optional timing marks</span><button id="clearMarks">Clear marks</button></div>
+<div class="pills" id="marks"></div><p class="note mt" id="measurements"></p>
+</article>
+<article class="box setup">
+<span class="eyebrow">1 &nbsp; Set the view</span>
+<label>Study<select id="mode"><option value="ranks">Musket ranks</option><option value="decks">Gun decks</option></select></label>
+<label>Active area<select id="zone"></select></label>
+<p class="note">Drag a box around each group of muzzles, leaving a gap between areas. The next area selects automatically. Keep the camera fixed. Changing areas or filters clears this slot’s reviews.</p>
+<div class="actions tight"><button id="redraw">Draw all three</button><button id="reverse">Reverse order</button><button id="copy">Use A’s areas</button></div>
+<details id="edit">
+<summary>Edit areas by percentage</summary>
+<div class="numbers">
+<label>Left<input type="number" step=".1" min="0" max="100" id="x"></label>
+<label>Top<input type="number" step=".1" min="0" max="100" id="y"></label>
+<label>Width<input type="number" step=".1" min=".1" max="100" id="w"></label>
+<label>Height<input type="number" step=".1" min=".1" max="100" id="h"></label>
+</div>
+<div class="actions mt"><button id="apply">Set area</button><button id="defaults">Reset all areas</button></div>
+</details>
+<p class="note" id="areaNote" role="status"></p>
+<div class="rule"></div>
+<span class="eyebrow">2 &nbsp; Choose the interval</span>
+<label>Framing<select id="focus"><option value="full">Full frame</option><option value="detail">Around areas</option></select></label>
+<p class="note" id="resolution"></p>
+<label>Light filter<select id="light"><option value="warm">Warm flashes</option><option value="both">Warm and white</option></select></label>
+<div class="numbers"><label>Start in seconds<input id="start" type="number" min="0" step=".01" value="0"></label>
+<label>Length in seconds<input type="number" id="length" min="1" max="30" step=".5" value="10"></label></div>
+<div class="actions tight"><button id="here">Start here</button><button class="primary" id="scan">Scan clip</button><button id="halt" hidden>Stop scan</button></div>
+<p class="note" id="stepHelp">Up to 30 seconds at half speed. The review stops if the tab is hidden. A new scan replaces this slot’s suggestions.</p>
+<div class="rule"></div>
+<span class="eyebrow">3 &nbsp; Check the suggestions</span>
+<div id="health" aria-live="polite"></div>
+<p class="note">Each dot is a possible flash. Check the image before marking it visible. No dot means the event is unconfirmed.</p>
+</article>
+</div>
+</section>
+<section id="review">
+<div class="row"><h2 id="title">Flash candidates</h2><span class="tag" id="sample"></span></div>
+<div class="box">
+<svg id="chart" role="img" viewBox="0 0 832 158" aria-label="Candidate timeline by area"></svg>
+<p id="empty" class="note"></p>
+<div id="events"></div>
+<div id="selected" hidden>
+<div class="row"><strong id="eventTitle"></strong><span id="interval" class="note"></span></div>
+<div id="stills" hidden></div>
+<canvas id="crop" width="340" height="150" aria-label="Selected area at the current video time"></canvas>
+<p id="tip"></p>
+<div class="actions"><button id="jump">Show frame</button><button class="primary" id="visible">Visible flash</button><button id="exclude">Exclude</button><button id="uncertain">Unsure</button><button id="another">Next unsure</button></div>
+</div>
+<details id="quality" hidden><summary>Check interruptions and rejected signals</summary>
+<p id="rejecting" class="note"></p><ol id="problems"></ol>
+</details>
+</div>
+<div class="log">
+<article class="box"><h3 id="single">First observations</h3>
+<table id="observed"><thead><tr><th>Area</th><th>Suggested</th><th>Visible</th><th id="before">Before contact</th></tr></thead><tbody></tbody></table>
+<p class="note mt" id="relative"></p>
+<p class="note mt" id="spread"></p>
+</article>
+<article class="box" id="pair">
+<h3>Compare marked runs</h3>
+<label>Time relative to<select id="anchor"></select></label>
+<table id="compare"><thead><tr><th>Area</th><th>Control</th><th>Trial</th><th>B − A</th></tr></thead><tbody></tbody></table>
+<p class="note mt" id="comparison"></p>
+</article>
+</div>
+<article class="box mt" id="elapsed" hidden>
+<div class="row"><h3>Time between marks</h3><span id="handSource" class="tag"></span></div>
+<table id="waits"><thead><tr><th>Interval</th><th>Control</th><th>Trial</th><th>B − A</th></tr></thead><tbody></tbody></table>
+<p class="note mt">Negative intervals mean the second event came first. A negative B − A means a shorter wait or an earlier response. Check the order of your marks. These timings are independent of the flash suggestions.</p>
+</article>
+</section>
+<section id="how">
+<div class="row"><h2>Keep the evidence local</h2><button class="primary" id="export">Save timing notes</button></div>
+<p>Use short, game-window-only clips. The page keeps recordings in this tab until you replace a clip or close the tab. Save notes before leaving. The JSON contains times, selected areas, signal quality and review decisions. It omits filenames, images, sound and personal paths.</p>
+<details><summary>How to read a result</summary>
+<p>Warm light has to appear quickly in nearby pixels and fade within 205 ms. Warm and white also admits bright white glints and smoke. Check both runs with the same filter. Widely changing frames and sampling interruptions are marked for inspection. Steady glows, broad changes and nearby repeat candidates can be suppressed.</p>
+<p>Full frame reduces a 4K picture to 768 × 432, which can lose small flashes. Around areas crops a single rectangle around all three boxes before scaling. Compare the dimensions shown in both slots. Keep similar framing and space between boxes.</p>
+<p>Use a side view where all three muzzles are distinguishable. A glint can pass this filter. Cool flashes, smoke, overlapping ranks, ship motion and low frame rates can hide a shot. Check the frame before and after every suggestion. Seek times and manual marks are approximate video times.</p>
+<p>The first 100 accepted candidates in a scan retain small before, signal and faded crops in memory. The sampling windows assume each onset falls between the previous sample and the first bright sample. They exclude camera, mark and playback errors.</p>
+<p>To measure reforming, mark Halt, Line formed and First aim in each run. A negative Line formed → First aim interval means aiming began while the line was still forming. Manual marks work without a scan. First flash never confirms a particular rank.</p>
+<p>Match the units, period, formation, orders, speed, camera and reference event across runs. Save a separate set of notes for each cycle. For ships, compare one side at the same distance. A visible flash is evidence in one region. It cannot establish the training drill, exact shot count or damage.</p>
+</details>
+</section>
+<footer><small>Runs offline. No screen capture, system input or sound playback.</small><a href="#setup">Back to the recording</a></footer>
+</main>
+<script src="signal.js"></script>
+<script src="fixture.js"></script>
+<script src="review.js"></script>
+</body>
+</html>

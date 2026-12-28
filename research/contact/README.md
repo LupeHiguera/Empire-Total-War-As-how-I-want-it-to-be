@@ -1,0 +1,58 @@
+# Volley review
+
+Open [the offline viewer](index.html) in a browser that supports video frame callbacks. The sample shows six artificial light pulses in three rows. The viewer works directly from the checkout. No game files, server, installation or microphone are needed.
+
+The useful question for Österbottens is **which ranks show a flash before the horses make contact, and what happens on the next cycle?** A separate measurement checks whether aiming starts while stragglers are still forming up. The same controls can review naval fire from a single side.
+
+## Try it without a recording
+
+1. In **A · Control**, confirm the first three pulses at 0.400, 0.500 and 0.600 s. The first bright frames span 200 ms. With 50 ms between pictures the possible onset span is roughly 150–250 ms.
+2. Exclude those three and confirm the three at 1.700 s. The samples coincide. The interval could still be as large as 50 ms.
+3. Select **B · Trial** and **Try sample**. Set a **Halt** time on each clip. Confirm one area in each. A positive **B − A** means that the trial's flash came later relative to the selected mark.
+4. Switch to **Gun decks** to see another arrangement. **Warm and white** admits an extra white pulse. A persistent white block is screened out in both samples.
+
+The examples are test signals. No Empire footage was used to tune the detector. Its accuracy on real battles is unknown.
+
+## Compare two recordings
+
+Use existing clips of the game window alone. MP4 and WebM require a compatible decoder, a finite timeline and files up to 1 GiB. Set the camera and keep it still for each interval. Match the game speed, opponent, orders, formation, strength and period. Write down which pack and run correspond to A and B separately.
+
+- **Cavalry.** Use a side view where the three groups of musket barrels can be distinguished. Compare Late Österbottens with Can Skirmish off and on against the same opponent. Mark **In range** when there is a visible cue and **Contact** on the first clear collision. Keep a halted target and a fresh charge in separate runs. Check for kneeling, turning and unsolicited movement. Use a matching infantry comparison over two cycles before expanding the trial.
+- **Reforming.** Use the same turn and frontage in each run. Choose a consistent definition of **Halt**, for example when the body of the line stops. Mark **Line formed** when the last visible stragglers settle and **First aim** when barrels start to level. A negative **Line formed → First aim** means aiming began earlier. Manual timing works even if there is no usable flash. **First flash → Reload end** measures the visible interval you marked. Animation, ammunition and the engine reload timer can differ.
+- **Naval fire.** Use three distinguishable bands on one side. Mark **Order**, **In range**, **First flash**, **First impact** and **Out of range** only where visible. Attribute impacts to a gun group only with separate evidence. Heel, waves and turning can move ports between areas. Leave a missing deck unconfirmed.
+
+### Review a cycle
+
+Choose **Open game clip**. Drag a rectangle over each group of muzzles or use percentages. **Draw all three** lets you place the first box over an old one and cancel before replacing the old layout. **Reverse order** swaps the outer groups. In B, **Use A’s areas** copies percentages. Check registration, especially with different aspect ratios. Separate the rectangles and leave space around them for a background check.
+
+Use **Around areas** for small signals in 4K. It cuts a single rectangle around all three boxes before resizing. The field preview still shows the full recording. If the groups occupy most of the frame, the viewer keeps the original view. Check the dimensions above the scan controls. A closer camera can help if cropping gives little improvement.
+
+Choose the same framing and light filter for both runs. Start at least a few frames before the action and allow time for flashes to fade. Keep each firing cycle in its own scan and save the notes before rescanning. **Scan clip** plays the interval silently at half speed. The tab must stay visible. A cancelled or failed scan keeps the last completed scan on that view.
+
+Select a dot or a time button. Check the sampled crops, then **Show frame** for context. The crop strip preserves the scanner’s pixels, while normal video seeking and step buttons can land on a neighbouring picture. Check for a barrel, brief light and disappearance at the same location. Use **Visible flash**, **Exclude** or **Unsure**, then **Next unsure**. An unsupported sighting can stay unsure. Individual glints, officers’ weapons, enemy fire and overlapping smoke can all mislead the filter.
+
+**Save timing notes** writes a local JSON with relative areas, media times in milliseconds from the start of each recording, manual intervals, sample dimensions, candidates, reviews and gaps. The file omits paths, filenames, pixels and audio. A manual mark never confirms a rank. Changing the areas, filter or framing clears that slot's scan and decisions. Changing study, replacing the recording or loading a sample clears the slot’s marks too. Nothing is uploaded. Keep notes and recordings outside version control.
+
+## Read the timing carefully
+
+- **Suggested** is the earliest candidate still under consideration. **Visible** uses only reviewed confirmations. Missing evidence stays blank or unconfirmed. A mark coinciding with the first bright sample cannot establish that the shot came first.
+- Each confirmed onset is bounded by its preceding sample and first bright sample. The displayed windows only address this time resolution. They assume exact manual marks and do not include missed shots, incorrect identification, variable playback, compression or recording delays. The user’s chosen mark has its own uncertainty.
+- The comparison subtracts the reference time in each clip, then subtracts A from B. Different studies, mixed synthetic and recorded inputs, or unmatched filter or framing choices suppress the flash comparison. Manual intervals are independent of the detector.
+- A moving camera, a sampling interruption or a cut can hide a flash. Check the shaded sections and the list of interruptions. A flash in each box says something about three regions of the picture. It cannot establish how many soldiers fired, which drill was active or whether a projectile did damage.
+
+## Limits and verification
+
+The scanner uses a maximum of 768 × 432 pixels, 30 seconds and 2,000 samples per scan. It rejects widely changing frames, missing callbacks and sample gaps over 125 ms. A bright change must include at least four newly bright pixels with several neighbours, increase the total bright area and fade within 205 ms. Candidates in the same area within 275 ms of an accepted signal are grouped. This deliberately loses detail in long rippling volleys. The first 100 candidates retain three crops up to 160 × 96 pixels in memory each. Later candidates use an approximate seek preview. A shorter scan restores the crop strip.
+
+Run from the project root with Node. The browser test also needs an existing Playwright and Chromium or Chrome installation. It runs in an offline, muted browser and constructs two tiny silent WebM fixtures in memory.
+
+~~~powershell
+node research/contact/check.cjs
+node research/contact/check-browser.cjs --preview
+node coordination/empire.cjs check
+node coordination/check-page.cjs
+~~~
+
+The unit checks include 288 planted pulses, dark and white blocks, travelling light, motion, gaps, ambiguous timing, unequal sample windows and crop coordinates. The browser test checks local decoding, stopping a scan, retaining prior decisions, two layouts, privacy of exported notes and widths from 320 to 3840 pixels. The optional preview writes synthetic screenshots and `local/coordination/contact-resolution.json` locally.
+
+The resolution chart uses solid warm squares at four positions per size without video compression. On the development browser a 3840 × 2160 full frame retained one of four 8-pixel squares and four of four 10-pixel squares. A second chart put three 3-pixel squares close together. The full view found none and a tight native-size crop found all three. These are illustrative sampling tests. Use a recording to evaluate the actual game.
