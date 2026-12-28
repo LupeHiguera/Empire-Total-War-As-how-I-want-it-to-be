@@ -53,6 +53,47 @@ assert.equal(inspect(lanes,first,FILES).state,'blocked');
 assert.equal(inspect(lanes,first+6,FILES).state,'ready');
 assert.equal(inspect(lanes,first+6,2*FILES).state,'blocked');
 assert.equal(simulate({...scenarios.lanes,kneel:false}).count,12);
+// In four seconds, the first rank can fire, kneel and clear the second.
+// The clock-only decision requests one volley and exhausts the opening.
+const close=scenarios.blocked,clear=simulate(close);
+assert.deepEqual(orders(clear),['rank']);
+assert.deepEqual(orders(compare(close)),['volley']);
+assert.deepEqual(Array.from(clear.volleys,v=>[v.at,v.ids.length]),[[11,12],[32,12]]);
+assert.equal(inspect(clear,16,0).state,'spent');
+assert.equal(inspect(clear,17,0).state,'kneeling');
+assert.equal(inspect(clear,17,FILES).state,'ready');
+assert.equal(inspect(compare(close),17,0).state,'spent');
+assert.equal(compare(close).count,12);
+assert.equal(simulate({...close,travel:3}).count,12);
+assert.equal(simulate({...close,travel:6}).count,36);
+assert.equal(simulate({...close,kneel:false}).count,12);
+assert.equal(simulate({...close,stagger:true}).count,36);
+for(const patch of [{order:'volley'},{rank:false},{order:'hold'},{order:'rank'},{volley:false}]){
+  const s={...close,...patch};
+  assert.deepEqual(simulate(s).decisions,compare(s).decisions);
+}
+// A replacement signal can move its own deadline into the future. Avoid
+// two opposing changes, even when the remaining group would still fire.
+const signalling={...scenarios.switch,training:'veteran'};
+assert.deepEqual(orders(simulate(signalling,'clock')),['rank','volley','rank']);
+assert.deepEqual(orders(simulate(signalling)),['rank','volley']);
+// While the horse is stationary no future change of course is visible.
+for(const rule of ['clock','responsive']){
+  const a=simulate({...close,target:'turn'},rule),b=simulate({...close,target:'horse'},rule);
+  assert.deepEqual(a.frames.slice(0,TURN),b.frames.slice(0,TURN));
+}
+const depleted={...close,travel:6,forming:8,loading:3,training:'recruit',officers:2,ncos:4,morale:20};
+const partial=simulate(depleted);
+assert.equal(partial.volleys[0].trigger,'line');
+assert.deepEqual(partial.volleys[0].ids,simulate(depleted,'clock').volleys[0].ids);
+assert.deepEqual(Array.from(partial.volleys,v=>[v.at,v.ids.length]),[[20,7],[51,4]]);
+// Keep a counterexample visible. The earlier release can cost one late gun.
+const trade=scenarios.trade;
+assert.deepEqual([simulate(trade).count,compare(trade).count],[14,15]);
+assert.deepEqual([simulate(trade).volleys.at(-1).at,compare(trade).volleys.at(-1).at],[44,47]);
+assert.equal(inspect(simulate(trade),47,16).state,'missed');
+assert.equal(inspect(compare(trade),47,16).state,'flash');
+assert.equal(simulate(trade).men[16].aim,46);
 const delayed=simulate(scenarios.exchange), patient=compare(scenarios.exchange);
 assert(delayed.volleys[0].at<patient.volleys[0].at);
 assert(delayed.count<patient.count);
@@ -103,10 +144,21 @@ for(let i=0;i<cases;i++){
     assert.equal(run.frames[run.end-BRACE].phase,'brace');
   }
   if(orders(run).includes('withdraw'))assert(patch.retreat&&patch.order==='auto');
+  shots+=audit(run);
+}
+function audit(run){
+  const patch=run.s;
   const seen=new Map();
   for(const event of run.volleys){
     assert(patch[event.mode]);
     assert(event.at>=run.command.signal && event.at>=run.gate);
+    if(event.trigger==='line'){
+      assert.equal(event.rank,1);
+      assert(patch.kneel&&patch.rank&&patch.volley&&patch.order==='auto');
+      assert.equal(seen.size,0);
+      assert(run.men.filter(m=>m.aim<=event.at).length>=Math.ceil(COUNT*run.command.threshold));
+      assert(run.men.filter(m=>m.rank===1&&m.aim<=event.at).length===event.ids.length);
+    }
     if(run.impact!==null)assert(event.at<run.impact-BRACE);
     for(const id of event.ids){
       const m=run.men[id];
@@ -123,6 +175,39 @@ for(let i=0;i<cases;i++){
     }
   }
   assert.equal(seen.size,run.count);
-  shots+=seen.size;
+  return seen.size;
 }
 console.log('Doctrine • scenarios passed, '+cases+' seeded comparisons, '+shots+' modeled discharges audited for readiness, clear lanes and timing.');
+
+// Same 36 men on each side. Exercise the old decision and the new one
+// under identical spacing, command losses, readiness and approach.
+const tally={total:0,more:0,equal:0,fewer:0,earlier:0,later:0,reversed:0,old:0,now:0};
+function paired(patch){
+  const a=simulate(patch,'clock'),b=simulate(patch);
+  tally.total++;
+  tally.old+=audit(a);tally.now+=audit(b);
+  tally[b.count>a.count?'more':b.count<a.count?'fewer':'equal']++;
+  if(orders(a).length>2)tally.reversed++;
+  assert(orders(b).length<=2);
+  if(a.count){
+    assert(b.count>0);
+    const delta=b.volleys[0].at-a.volleys[0].at;
+    if(delta<0)tally.earlier++;
+    if(delta>0)tally.later++;
+  }
+  if(a.count!==b.count&&orders(a).length<=2)assert(patch.kneel&&!patch.stagger);
+}
+const grades=['recruit','trained','veteran'];
+for(const target of ['charge','turn'])for(const stagger of [true,false])for(const kneel of [false,true])
+  for(let travel=2;travel<=12;travel++)for(const training of grades)for(const [forming,loading] of [[0,0],[3,2],[6,4]])
+    paired({target,travel,training,forming,loading,stagger,kneel});
+assert.deepEqual(tally,{total:792,more:31,equal:760,fewer:1,earlier:5,later:0,reversed:3,old:19320,now:19581});
+seed=765;
+for(let i=0;i<2100;i++)paired({
+  target:['turn','charge','rush'][draw(3)],travel:draw(12)+1,forming:draw(13),loading:draw(13),
+  stagger:draw(4)===0,kneel:draw(4)!==0,officers:draw(3),ncos:draw(7),morale:draw(101),training:grades[draw(3)]
+});
+assert.deepEqual(tally,{total:2892,more:304,equal:2570,fewer:18,earlier:88,later:0,reversed:21,old:49550,now:51359});
+console.log('AI comparison • '+tally.total+' paired situations. '+tally.more+' more, '+tally.equal+' equal, '+
+  tally.fewer+' fewer opening shots. '+tally.earlier+' earlier, '+tally.later+' later first discharges. '+
+  tally.reversed+' reversing signals reduced to zero.');

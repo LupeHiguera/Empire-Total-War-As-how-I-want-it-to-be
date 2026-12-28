@@ -10,7 +10,7 @@ async function test(){
   const chrome=process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe';
   const browser=await chromium.launch({
     headless:true,executablePath:fs.existsSync(chrome)?chrome:undefined,
-    args:['--disable-background-networking','--disable-sync','--disable-component-update']
+    args:['--disable-background-networking','--disable-sync','--disable-component-update','--mute-audio']
   });
   try{
     const url=pathToFileURL(path.join(__dirname,'index.html')).href;
@@ -43,6 +43,32 @@ async function test(){
     await preset('lanes');await count(36,12);
     await page.uncheck('#kneel');await count(12,12);
     await page.check('#stagger');await count(36,12);
+    await preset('blocked');await count(24,12);
+    assert.equal(await page.inputValue('#compare'),'clock');
+    assert.match(await page.textContent('#summary'),/standing volley/);
+    assert.equal(await page.textContent('#clock'),'3.2 s');
+    assert.match(await page.textContent('#selected'),/Rank II/);
+    assert.equal(await page.locator('#field0 .kneeling').count(),12);
+    assert.equal(await page.locator('#field1 .kneeling').count(),0);
+    await page.click('#field0 button.man');
+    assert.match(await page.textContent('#detail'),/Kneels at 1.7 s/);
+    await range('seek',0);
+    assert.match(await page.textContent('#why0'),/time to kneel/);
+    await range('travel',3);await count(12,12);
+    await range('travel',6);await count(36,36);
+    await range('travel',4);await count(24,12);
+    await page.uncheck('#kneel');await count(12,12);
+    await page.check('#kneel');await count(24,12);
+    await page.click('label:has(input[value="volley"])');await count(12,12);
+    assert.match(await page.textContent('#summary'),/manual order/);
+    await page.click('label:has(input[value="rank"])');await count(24,24);
+    await page.click('label:has(input[value="hold"])');await count(0,0);
+    await preset('trade');await count(14,15);
+    assert.equal(await page.textContent('#clock'),'4.7 s');
+    assert.match(await page.textContent('#selected'),/Rank II, file 5/);
+    assert.match(await page.textContent('#detail'),/Missed 4.4 s/);
+    await page.locator('#field1 button.man').nth(16).click();
+    assert.match(await page.textContent('#detail'),/Shot at 4.7 s/);
     await preset('shaken');await count(26,0);
     await page.check('#retreat');await count(0,0);
     assert.match(await page.textContent('#phase0'),/Withdrawal/);
@@ -62,12 +88,22 @@ async function test(){
     await page.click('#play');
     await page.waitForFunction(()=>Number(document.querySelector('#seek').value)>=2);await page.click('#play');
     assert.equal(await page.textContent('#play'),'Play');
-    for(const width of [320,375,768,960,1011,1180,1340,1440,2194]){
-      await page.setViewportSize({width,height:910});
+    await page.goto(url+'#blocked');
+    await page.waitForFunction(()=>document.querySelector('#count0').textContent==='24');
+    await count(24,12);
+    const out=path.resolve(__dirname,'../../local/coordination');
+    const widths=[320,375,390,768,960,1011,1180,1340,1440,2194,3840];
+    for(const width of widths){
+      await page.setViewportSize({width,height:1050});
       const actual=await page.evaluate(()=>document.documentElement.scrollWidth);
       assert.equal(actual,width);
+      if(process.argv.includes('--preview')&&[390,1440].includes(width)){
+        fs.mkdirSync(out,{recursive:true});
+        await page.evaluate(()=>window.scrollTo(0,0));
+        await page.screenshot({path:path.join(out,'doctrine-'+width+'.png')});
+      }
     }
-    console.log('Interaction, keyboard, presets, overrides, timing, playback and nine responsive widths passed.');
+    console.log('Interaction, keyboard, presets, lane choice, manual orders, timing, playback and '+widths.length+' responsive widths passed.');
     assert.deepEqual(errors,[]);
   } finally {
     await browser.close();
