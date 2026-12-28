@@ -53,6 +53,16 @@ async function main(){
     await select('B Opening pattern',1);await say(/disagree/);
     await select('B Opening pattern',3);await select('B Swedish movement',3);await say(/Withdrawal/);
     await select('B Swedish movement',1);await select('A Swedish movement',1);
+    await select('B Skirmish button',1);await say(/order unknown/);
+    await select('B Skirmish button',2);await say(/held position with skirmishing off/);
+    await select('B Skirmish button',3);await say(/active skirmish order/);
+    await select('B Skirmish button',2);
+    await select('B Swedish movement',0);await say(/Movement unconfirmed/);
+    assert.doesNotMatch(await get('verdict').textContent(),/skirmishing off/);
+    await select('B Swedish movement',1);await select('B Opening pattern',0);
+    await click('B, Opening, Front only');
+    assert.doesNotMatch(await get('verdict').textContent(),/skirmishing off/);
+    await click('B, Opening, All three');await say(/held position with skirmishing off/);
     await select('A First aim',2);await say(/before the line/);
     await select('B Second cycle',5);await say(/cut short/);
     await t.reload();await say(/A 1 \/ B 3/);
@@ -65,6 +75,7 @@ async function main(){
     assert.equal(report.source,'Manual observations only');assert.equal(report.pairs.length,3);
     assert.equal(report.pairs[0].cards[0].ranks[0].Middle,'Did not fire');
     assert.equal(report.pairs[0].cards[1].ranks[0].Rear,'Fired');
+    assert.equal(report.pairs[0].cards[1].notes['Skirmish button'],'Visible and off');
     assert.equal(report.pairs[2].cards[1].notes.Approach,'Charged from outside');
     assert(!JSON.stringify(report).includes('file:'));
     await get('clear').click();await say(/A 1 \/ B 3/);

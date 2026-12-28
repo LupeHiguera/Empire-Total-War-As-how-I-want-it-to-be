@@ -94,6 +94,7 @@ function sessionTests(root,m,sourceRevision=m.revision){
 async function main(){
   const m=build();
   tampering();verifySetups(m);
+  require('./skirmish.cjs').check();
   const prior=path.resolve(__dirname,'../firing/packs/FireLab_OsterVolley.pack');
   if(fs.existsSync(prior)){
     const record=internal('unit_stats_land');

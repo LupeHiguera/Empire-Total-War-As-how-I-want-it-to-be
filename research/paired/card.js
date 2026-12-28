@@ -66,6 +66,9 @@ function status(){
     return cycleNames[i]+' ranks firing · A '+count(row)+' / B '+count(b.fire[i])+'.';
   });
   if([a,b].some(x=>x.fields[2]===0))parts.push('Movement unconfirmed.');
+  if(selected!==2&&b.fields[3]===1)parts.push('B’s button was out of view. Skirmish order unknown.');
+  if(selected!==2&&b.fields[3]===2&&b.fields[2]===1&&b.fire[0].slice(1).includes(1))
+    parts.push('B held position with skirmishing off and fired from behind the front rank.');
   if(selected!==0&&[a,b].some(x=>![1,2].includes(x.fields[5])))parts.push('Confirm both approaches.');
   if([a,b].some(x=>x.fields[6]===2))parts.push('Aim began before the line finished forming.');
   say(parts.join(' '));

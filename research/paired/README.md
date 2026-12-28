@@ -37,6 +37,28 @@ The shared launcher uses the existing borderless wrapper, verified DarthMod list
 
 The scorecard is manual. Start unknown, mark a rank only when visible and use **Front only** or **All three** only if the entire formation was observable. Use **No time before contact** for an interrupted second cycle. Mark withdrawal separately. Notes persist in the browser when local storage is available. Export before resetting. The [clip tool](../contact/index.html) can help resolve timing. Smoke, posture and sampling in the same video frame cannot establish perfect synchronization.
 
+## Does card B start skirmishing?
+
+The prediction for a settled Swedish line is that B can involve more shooters while skirmishing stays off. **Watch for retreat independently.** A missing button leaves the order unknown. Record “Visible and off” only if you can check the order. An active order, a turn or a withdrawal makes the stationary comparison unreliable.
+
+| Path checked in the supported build | Effect on a line regiment |
+|---|---|
+| Volley selection | Can Skirmish in land field 53 broadens the shooter list. Each soldier can still fail other checks. |
+| Mode reset | The path that starts with skirmishing on requires horse artillery and additional conditions. Infantry starts this reset with the order off. |
+| Automatic order | The class check accepts irregular, light and skirmisher infantry. It skips line infantry even when the flag is enabled. |
+| Orders from the HUD and scenario controller | The two inputs request a change to the active order. The setter can decline and does not write the volley flag. The skirmish interrupt checks the active order. |
+
+All twelve national candidates use the line class and line drill. Of 184 flagged land records in this installation, 115 meet the automatic class filter before further checks. Three flagged records have line drill and a different class. Two have line class and light drill. Filtering by drill alone would conflate these cases.
+
+The HUD script maps the skirmish action to `Current_Selection_Enable_Skirmish`. The generic button slots do not establish that Empire will display a button for B. Likewise, the scenario binding does not establish that custom or campaign battles expose a controller. These checks cannot rule out routing, AI orders or other movement paths. They do not establish a live rank-fire switch.
+
+Run the first check with the local game data. The second reads the fingerprinted Empire executable with Python 3 and Capstone 5. It accepts the executable path as an optional argument. Neither starts Empire.
+
+```powershell
+node research/paired/skirmish.cjs
+python -B research/firing/engine/skirmish.py
+```
+
 ## What gets checked
 
 The launcher accepts only a pinned pack and either six known disposable setups or none. A supported Dry header in an existing classic preset supplies the map settings. The builder checks its digest, takes only the settings before either player, supplies neutral seat labels and writes one unit per army. The two setups of each pair differ only by a twelve-character unit ID. Without that exact header the manual selection path still works. All build products stay in the ignored local folder.
