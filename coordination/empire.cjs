@@ -141,6 +141,7 @@ function checks(){
     ['Threat-aware infantry decisions',main,'research/doctrine/check.cjs'],
     ['Animation transitions',main,'research/animation/check.cjs'],
     ['Private walk and charge settings',main,'research/animation/check-transition.cjs'],
+    ['Movement, firing and animation pack conflicts',main,'research/responsiveness/compatibility.cjs'],
     ['FireLab simulated launches',main,'research/firing/check-range.cjs'],
     ['Firing policy examples',main,'research/firing/engine/check.cjs'],
     ['Reserves and replay analysis',main,'research/reserves/check.cjs'],
@@ -150,7 +151,8 @@ function checks(){
   ];
   const models=modelRoots.length===1?modelRoots[0]:null;
   tests.push(['Uppland display helper',models,'display/uppland.cjs','check'],
-    ['Uppland menu, names and portraits',models,'models/euro_line_infantry_sweden/check-menu.cjs']);
+    ['Uppland menu, names and portraits',models,'models/euro_line_infantry_sweden/check-menu.cjs'],
+    ['Uppland localization conflicts',models,'models/euro_line_infantry_sweden/check-card-names.cjs']);
   const results=[];
   for(const [name,root,...args] of tests){
     const begin=Date.now();

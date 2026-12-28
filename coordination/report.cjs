@@ -21,7 +21,11 @@ function page(report,root,models){
     ['09','Voice review','Compare the second cast','Sound/Revoice/Listen.html'],
     ['10','Animation','Review casualty motion','local/animation/casualties/Review.html'],
     ['11','Naval','Explore the fleet','local/naval/Fleet.html'],
-    ['12','Regiments','Browse unit records','Roster.html']
+    ['12','Regiments','Browse unit records','Roster.html'],
+    ['13','Artwork','Compare historical cards','local/swedish-line/mixed/plates-preview.png',models||null],
+    ['14','Compatibility','Inspect pack conflicts','local/responsiveness/conflicts.json'],
+    ['15','Training','Compare firing drills','research/firing/engine/range.html'],
+    ['16','Navigation','Browse naval records','local/naval/catalogue.html']
   ];
   const entries=options.map(([number,topic,label,file,base])=>{
     const link=url(file,base);

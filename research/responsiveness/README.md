@@ -10,6 +10,8 @@ From the project root run `node research/responsiveness/build.cjs` on the matchi
 
 ## Movement and melee
 
+Run `node research/animation/check-transition.cjs` and `node research/responsiveness/compatibility.cjs` after building. The local conflict report compares paths and complete land row keys across the available trials. It includes only the isolated casualty pair if the separate casualty project is present. A change to the animation table and a change to firing eligibility can still replace the same regiment record. Keep the packs separate even if their filenames differ. A missing conflict does not prove compatibility.
+
 Three hundred Österbottens infantry in Late on flat terrain start facing the same opponent. Keep formation depth, difficulty, speed, frame rate, angle, range, fatigue, officer complement and orders fixed. Start a fresh battle for each recording. Separate a short advance and halt into firing range from an explicit infantry bayonet charge. Keep the cavalry target test separate too.
 
 | Trial | Only intervention | Comparison |
