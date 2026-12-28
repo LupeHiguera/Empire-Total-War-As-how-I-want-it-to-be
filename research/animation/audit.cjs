@@ -12,7 +12,7 @@ const distinct=a=>[...new Set(a)];
 const tablePrefix='animations\\animation_tables\\';
 const fragmentPrefix='animations\\battleconfiguration\\';
 
-function catalog(api,root,packs,handles) {
+function catalog(api,root,packs,handles,select) {
   const records=[];
   for(const pack of packs){
     const fd=fs.openSync(path.join(root,pack+'.pack'),'r');
@@ -28,7 +28,7 @@ function catalog(api,root,packs,handles) {
     // Reuse the builder's PFH0 checks. Seek past all unrelated files.
     for(const {name,size} of api.entries(pack,root,true)){
       const key=normalize(name), offset=at;
-      if(key.startsWith('animations\\') && /\.(txt|anim)$/.test(key)){
+      if(select?select(key,pack):key.startsWith('animations\\') && /\.(txt|anim)$/.test(key)){
         records.push({pack,key,read:()=>read(offset,size)});
       }
       at+=size;
@@ -247,4 +247,4 @@ function audit({includeMenu=true}={}){
     };
   } finally {for(const fd of handles)fs.closeSync(fd);}
 }
-module.exports={audit,actions,tables};
+module.exports={audit,actions,tables,catalog};

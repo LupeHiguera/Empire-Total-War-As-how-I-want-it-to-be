@@ -97,4 +97,4 @@ function idleMotion(b){
   }
   return {hz,seconds,frames,hipY:summarise(hip),lowerFootY:summarise(foot)};
 }
-module.exports={header,idleMotion,markers};
+module.exports={header,idleMotion,markers,mul,rotate};

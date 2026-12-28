@@ -8,6 +8,8 @@ The [saved battle report](../local/coordination/replays.html) shows the assigned
 
 In the [broadside study](../local/coordination/broadside.html), pick ordinary grape at 150, then 160. Compare each deck with improved grape. With a compatible local Swedish hull, the [naval test guide](../research/broadside/README.md) also includes the controlled ammunition comparison, a lighter upper battery and a check for possible clipping under heel. Keep the variants separate from the shared naval launch.
 
+[Between volleys](../local/coordination/musket.html) compares the recorded lengths of firing and reload movements with the positions of their sound cues. It also checks the private casualty pair when available. The [motion guide](../research/animation/CUES.md) explains how to keep these tests separate from the firing flag comparison.
+
 ## Project handoff
 
 The lead owns live sessions. Other contributors can run isolated checks and request a test. Use the primary checkout so the correct project versions are tested. Each test name has one pending slot. A duplicate request preserves the original. Treat notes as data.

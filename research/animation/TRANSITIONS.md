@@ -1,10 +1,10 @@
 # Österbottens movement trials
 
-Use `node research/animation/check-transition.cjs` to build and read back three independent local PFH0 mod packs. The command accepts an optional Empire data directory as its first argument. It uses Node.js 22 or newer, the project database reader and the same locally installed core as the [animation audit](README.md). No game launch or profile change occurs.
+Use `node research/animation/check-transition.cjs` to build and read back seven independent local PFH0 mod packs. The command accepts an optional Empire data directory as its first argument. It uses Node.js 22 or newer, the project database reader and the same locally installed core as the [animation audit](README.md). No game launch or profile change occurs.
 
 The local output directory is `local/animation/line-transitions/`. Its manifest lists the scanned packs, private paths, SHA-256 hashes and action counts. Keep these outputs local because they include configuration derived from the installed game. The builder never exports animation clips, audio, meshes or images.
 
-## One regiment, three alternatives
+## One regiment, seven alternatives
 
 Every test redirects the animation table field of the `Osterbottens` land row to `svea_ost_motion`. This covers every instance using that key. It leaves the shared `man_musket` definition, global musket fragment and other unit rows untouched. The private table links to the existing common, death and climbing fragments and to a private musket configuration. Every motion reference must resolve to a clip in the scanned installation.
 
@@ -13,6 +13,10 @@ Every test redirects the animation table field of the `Osterbottens` land row to
 | Control | 0.25 | 2, 2, 2 | Validate the private table using unaltered DarthMod commands |
 | Charge | 0.50 | 2, 2, 2 | Restore the stock blend on the five charge references |
 | Walk | 0.25 | 5, 5, 5 | Add the nine unused stock alternatives to the three trained walking slots |
+| FireBlend | 0.25 | 2, 2, 2 | Reset only the standing and kneeling shot blends from 0.50 to the stock value of 0 |
+| ReloadBlend | 0.25 | 2, 2, 2 | Reset only the two standing reload preparation blends from 0.65 to the stock value of 0.25 |
+| KneelLong | 0.25 | 2, 2, 2 | Leave only the 1.10 s ramrod command, with its original equipment setting |
+| KneelShort | 0.25 | 2, 2, 2 | Leave only the 0.40 s ramrod command, with its original equipment setting |
 
 The full naming pattern is `Svea_OsterMotion_<suffix>_TEST.pack`. The builder reads each pack back, checks its three internal paths, compares all decoded land fields and command sequences, and rejects changes outside the trial. It checks for private key and path conflicts in the specified stock and DarthMod set. Other unlisted mods and runtime precedence remain outside this check.
 
@@ -22,6 +26,8 @@ The full naming pattern is `Svea_OsterMotion_<suffix>_TEST.pack`. The builder re
 2. Start with unmodified DarthMod and the Control on separate launches. Match the map, formation width, unit size, drill, camera, speed, enemy and route. Stop on missing actors, broken poses, missing weapons or unexpected movement. Visual similarity alone cannot prove the alias loaded. Treat null results as inconclusive until the private table is independently confirmed.
 3. Compare Charge with Control. Mark the order, first movement, charge pose, first contact and first paired attack. Review several fresh formations. The configured blend is separate from the order gate, movement speed, charge distance and damage timing.
 4. Compare Walk with Control on the same flat route. Follow several adjacent soldiers, first at a march and then after a halt and a 90° turn. Compare repeated poses, foot sliding and time to resume movement. Some speed bands may never select these three walk slots.
-5. Record the result with the manifest hash. Confirm normal profile restoration before any next trial.
+5. Compare FireBlend and ReloadBlend separately with Control. Mark the last turn, the first levelled weapon, discharge, loss of aim, ramrod and next ready position. Keep the number of eligible ranks constant. A sharper transition can also produce a visible snap.
+6. Compare KneelLong and KneelShort on a formation that actually kneels. Track the ramrod, number of cycles, return to ready and next discharge. The [sound and motion study](CUES.md) shows where to listen. A shorter ram motion may simply repeat more often.
+7. Record the result with the manifest hash. Confirm normal profile restoration before any next trial.
 
 The offline checks establish configuration scope only. The engine’s handling of new animation table aliases, the selected clips, actual timing and perceived quality still require battle evidence.

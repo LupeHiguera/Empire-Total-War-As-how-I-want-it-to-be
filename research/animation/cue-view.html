@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Between volleys · Empire</title>
+<style>
+:root{font-size:clamp(16px,1.14vw,26px);--ink:#1d3330;--faded:#4e625e;--paper:#f2f0e7;--cream:#fffef9;--rule:#d1d6cb;--forest:#20554b;--brick:#993e24;--gold:#e9bf73}
+*{box-sizing:border-box}body{background:var(--paper);color:var(--ink);margin:0;line-height:1.5;font-family:"Segoe UI",Arial,sans-serif}
+main{width:min(75rem,93%);margin:auto;padding-bottom:3rem}
+header,footer,.line,nav,.tabs,.key,summary,.shelf{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
+header{border-bottom:1px solid var(--rule);padding:1.03rem 0}nav,.tabs,.key,summary{justify-content:flex-start}nav svg{color:var(--forest);width:1.9rem;height:1.9rem}
+.tabs{gap:.45rem}header a,footer,.key,small,button,select{font-size:.86rem}
+a{color:var(--forest);text-underline-offset:.23rem}a:hover{color:var(--brick)}
+.label{font-size:.73rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+h1,h2,h3,.digit{line-height:1.12;margin:0;font-family:Georgia,serif;letter-spacing:-.025em;font-weight:500}
+h1{font-size:clamp(2.7rem,5.5vw,4.4rem)}h2{font-size:2rem}h3{font-size:1.46rem}
+p{font-size:.95rem;max-width:72ch;line-height:1.5;color:var(--faded);margin:.52rem 0 0}
+.lead{padding:1.6rem 0 1.3rem}.lead p{font-size:1.07rem;max-width:66ch}
+.panel,details{background:var(--cream);border:1px solid var(--rule);padding:1.3rem;border-radius:.68rem}
+.feature{background:#153c37;color:#fffef7;padding:1.42rem;border-radius:.65rem .65rem 0 0}
+.feature .label{color:#bcd8cb}.feature h2{margin-top:.25rem}.feature p,.feature .key{color:#d9e7de}
+.feature .key{gap:1.1rem;font-size:.8rem}.key>span{display:inline-flex;gap:.4rem;align-items:center}
+.key i{width:.64rem;height:.64rem;background:var(--gold);border-radius:50%}.key i.late{background:#ffa884;transform:rotate(45deg);border-radius:.05rem}.key i.end{background:#fffcf1;width:2px;height:.82rem;border-radius:0}
+nav{gap:.64rem}.ruler{margin:1.52rem 0 .86rem;position:relative;padding:0 .5rem}
+.lane{position:relative;height:2.75rem;background:repeating-linear-gradient(133deg,#6c453e 0,#6c453e 4px,#794f45 4px,#794f45 8px);border-radius:.35rem}
+.time{height:100%;background:#36796a;border-radius:.35rem 0 0 .35rem;border-right:2px solid #fffef7}
+.dot{padding:0;border-radius:50%;background:var(--gold);border:.16rem solid #153c37;position:absolute;top:50%;width:1.15rem;height:1.15rem;transform:translate(-50%,-50%)}
+.dot.over{border-radius:2px;transform:translate(-50%,-50%) rotate(45deg);background:#ffad88;border-color:#613c30}
+.dot:hover,.dot[aria-pressed=true]{outline:2px solid white;outline-offset:2px}
+.feature select{max-width:100%;background:#fffef8}
+.scale{display:flex;position:relative;justify-content:space-between;color:#cce2dc;margin-top:.43rem;font-size:.79rem}
+#end{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.shelf{align-items:flex-end}.shelf>div,.shelf label{max-width:100%;min-width:0}
+.shelf label{width:min(100%,19rem)}
+select,button{cursor:pointer;color:var(--ink);background:var(--cream);border:1px solid var(--rule);border-radius:.4rem;padding:.58rem .8rem;font-family:inherit;font-weight:600;line-height:1.4}
+select{width:100%;max-width:100%;display:block;margin-top:.27rem}
+button:hover{border-color:var(--forest)}button[aria-pressed=true]:not(.dot){background:var(--forest);color:white;border-color:var(--forest)}
+:focus-visible{outline:3px solid #cb8616;outline-offset:3px}
+.scope,.twocol,.tiers{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1rem}
+.twocol{grid-template-columns:1fr 1fr}.scope{border-radius:0 0 .68rem .68rem;align-items:start}
+.numbers{display:flex;flex-wrap:wrap;gap:1.3rem}.digit{display:block;font-size:2.13rem;color:#ffdc9f;margin:.15rem 0}
+#current{margin-top:1rem;padding-top:.88rem;border-top:1px solid #426b5f;color:#fffdf3;font-size:1.03rem}
+.explain{padding-left:1rem;border-left:1px solid var(--rule)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.91rem;margin-top:.62rem}
+td,th{border-bottom:1px solid var(--rule);padding:.52rem .3rem;text-align:right}
+td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}
+th{font-size:.78rem;color:var(--faded);font-weight:600}td.over,.bad{color:var(--brick);font-weight:600}
+td.good,.green{color:var(--forest);font-weight:650}.chosen{background:#f8f1d9}
+section{margin-top:1.5rem}.caption{margin:.5rem 0 .86rem}.caps{margin-top:1.05rem}
+.help{font-size:.8rem;color:var(--faded);max-width:84ch}.help a{font-weight:600}
+code{font: .84em Consolas,monospace;overflow-wrap:anywhere}
+details{margin:.64rem 0;padding:.87rem 1.12rem}summary{cursor:pointer;font-weight:600;list-style:none}
+summary::before{content:"+";color:var(--forest);font-size:1.23rem}details[open] summary::before{content:"−"}summary::-webkit-details-marker{display:none}
+aside{border-left:3px solid #c39a54;padding-left:.9rem;margin-top:1.1rem}
+small{color:var(--faded)}.tag{font-size:.77rem;border:1px solid var(--rule);color:var(--forest);padding:.28rem .68rem;border-radius:1rem}
+#barTags button{font-size:.81rem;padding:.46rem .6rem}.tiers{align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:1rem}
+#sensitivity{font-size:1.05rem;color:var(--forest);font-weight:600}
+#threshold{margin-top:.8rem}
+footer{margin-top:1.45rem;border-top:1px solid var(--rule);padding-top:1rem}
+#bounds{max-width:24rem}#nearTable td small{display:block;font-size:.76rem}
+[hidden]{display:none!important}
+@media(max-width:820px){.scope,.twocol,.tiers{grid-template-columns:minmax(0,1fr)}.explain{padding:0;border-left:none}.feature,.panel,details{padding:1.05rem}h2{font-size:1.75rem}.tiers{gap:.7rem}.shelf label{width:100%}.digit{font-size:1.85rem}.shelf{gap:1rem}}
+@media(max-width:520px){.lead{padding:1rem 0}.lead p{font-size:.97rem}.scope,.feature,.panel,details{padding:.82rem}.caption h2{font-size:1.5rem}.line,.tabs,.key{gap:.42rem}nav{gap:.35rem}header .label{letter-spacing:.07em;font-size:.67rem}header a{font-size:.77rem}.feature .key{font-size:.73rem;gap:.42rem .64rem}.feature .label{font-size:.67rem;letter-spacing:.08em}.label{font-size:.68rem}button,select{font-size:.8rem;padding:.51rem .58rem}td,th{font-size:.76rem;padding:.5rem .15rem;overflow-wrap:anywhere}th{font-size:.72rem}.help,small{font-size:.77rem}.feature p,p{font-size:.89rem}#current{font-size:.92rem}.numbers{gap:1rem}.dot{width:.98rem;height:.98rem}.digit{font-size:1.58rem}.scale{font-size:.69rem}.tag{font-size:.71rem}#nearTable td small{font-size:.7rem}#nearTable{table-layout:fixed}#nearTable th:first-child{width:22%}}
+summary{flex-wrap:nowrap}
+@media(max-width:520px){#barTags{display:grid;grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<nav>
+<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="15.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 2H25M20 2V6M30 10L34 6M20 11v11l7 4M8 22H11M29 22H32M20 31V34" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+<strong class="label">Empire &nbsp; / &nbsp; Infantry</strong>
+</nav>
+<a href="index.html">← Field report</a>
+</header>
+<div class="lead">
+<h1>Between volleys</h1>
+<p>A soldier can be ready to shoot while his unit waits for an order. The pose, the sound cues and the reload countdown answer different questions. Pick a movement to compare them.</p>
+</div>
+<div class="feature">
+<div class="shelf">
+<div><span class="label">Musket drill &nbsp; / &nbsp; One clip</span><h2 id="name">Reload preparation</h2></div>
+<label><span class="label">Movement</span><select id="slot"></select></label>
+</div>
+<div class="numbers caps">
+<div><span class="label">Clip length</span><span class="digit" id="duration"></span></div>
+<div><span class="label">Sound cues</span><span class="digit" id="total"></span></div>
+<div><span class="label">Past the end</span><span class="digit" id="late"></span></div>
+</div>
+<div class="ruler">
+<div class="lane" id="lane"><div class="time" id="time"></div></div>
+<div class="scale"><span>0 s</span><span id="end"></span><span id="extent"></span></div>
+</div>
+<div class="key">
+<span><i></i>Within clip</span><span><i class="late"></i>Later cue</span><span><i class="end"></i>Clip end</span>
+</div>
+<p id="current" aria-live="polite"></p>
+</div>
+<div class="panel scope">
+<div>
+<div class="line"><h3>Sound markers</h3><span class="tag" id="origin"></span></div>
+<table id="markers">
+<thead><tr><th>Marker</th><th>Time</th><th>Relative to end</th></tr></thead>
+<tbody id="markerRows"></tbody>
+</table>
+<p id="empty" hidden>No individual marker was found for this clip in the sources checked. A separate game action can still play sound.</p>
+<p class="help">Select a marker on the strip or use the movement menu. Times start at the first frame. A later timestamp does not tell us whether a sound plays in battle.</p>
+</div>
+<div class="explain">
+<h3>What to listen for</h3>
+<p id="interpret"></p>
+<p id="mix"></p>
+<p id="what" class="help"></p>
+<div class="tabs caps" id="barTags">
+<button data-go="FIRE">Standing shot</button><button data-go="KNEEL_FIRE">Kneeling shot</button>
+<button data-go="COMBAT_READY_TO_RELOAD_1">Preparation 1</button><button data-go="KNEEL_RELOAD">Kneeling ramrod</button>
+</div>
+</div>
+</div>
+<section>
+<div class="line caption"><h2>Four isolated tests</h2><span class="tag">Österbottens only</span></div>
+<div class="twocol">
+<div class="panel"><h3>Blending into the shot</h3>
+<p><strong>FireBlend</strong> changes both shot blends from 0.50 to 0. <strong>ReloadBlend</strong> changes only the two standing reload preparations from 0.65 to 0.25.</p>
+<p>Watch the first aim after a turn and the motion after firing. Neither trial changes who may fire or the reload countdown.</p></div>
+<div class="panel"><h3>Two ramrod motions</h3>
+<p><strong>KneelLong</strong> keeps the 1.10 s entry with a ramrod cue at 202 ms. <strong>KneelShort</strong> keeps the 0.40 s alternative without a matching cue file.</p>
+<p>Compare each separately with the private motion Control. Check for a visible ramrod, a repeated cycle or a sudden pose change.</p></div>
+</div>
+<p class="help" id="packs"></p>
+</section>
+<section id="paired" hidden>
+<div class="line caption"><h2>When the body settles</h2><span class="tag">Private casualty pair</span></div>
+<div class="panel">
+<p>Compare each heavy landing cue with the first sample where both hips and upper spine are low. The animation samples are 50 ms apart. A negative gap means the pose came first.</p>
+<div class="tiers">
+<div>
+<div class="tabs" id="threshold" role="group" aria-label="Pose height threshold">
+<button data-level="0">Lower</button><button data-level="1">Middle</button><button data-level="2">Higher</button>
+</div>
+<p id="sensitivity" role="status"></p>
+<p id="heights" class="help"></p>
+<aside><p id="sweep"></p></aside>
+<p class="help" id="audio"></p>
+<p class="help" id="reel"></p>
+</div>
+<table><thead><tr><th>Motion</th><th>Cue</th><th>Control gap</th><th>Trial gap</th></tr></thead><tbody id="contactRows"></tbody></table>
+</div>
+</div>
+<div class="panel caps">
+<div class="shelf">
+<div><span class="label">Space in the line</span><h3>Look for close passes</h3></div>
+<label id="bounds"><span class="label">Casualty motion</span><select id="case"></select></label>
+</div>
+<p>Measure the nearest approach to the eight surrounding positions during the fall. Change the assumed forward speed of the neighbours. Adjacent ranks start 2 units apart.</p>
+<div class="tabs caps" role="group" aria-label="Neighbour speed">
+<button data-speed="0">Stationary</button><button data-speed="1.8">1.8 units/s</button><button data-speed="4.1">4.1 units/s</button>
+</div>
+<table id="nearTable"><thead><tr><th>Motion</th><th>File pitch</th><th>Body · nearest</th><th>Musket · nearest</th></tr></thead><tbody id="nearRows"></tbody></table>
+<p class="help">Each neighbour is a vertical line at a file and rank position. The numbers are minimum distances in clip units. Body segments and a simple musket line stand in for the moving soldier. This approximation excludes clothing, slope and actual pathfinding. Changing the spacing here never combines game packs.</p>
+</div>
+</section>
+<section>
+<div class="line caption"><h2>Evidence and limits</h2><a href="musket.json">Local measurements</a></div>
+<details><summary id="summary">Clip coverage</summary>
+<p id="coverage"></p><p id="omitted"></p>
+<p>Two running entries have a first footstep at exactly 0 s. The reader accepts whole seconds, milliseconds and combined timestamps.</p>
+</details>
+<details><summary>Markers beyond the last frame</summary>
+<table><thead><tr><th>Action</th><th>Duration</th><th>Later cues</th><th>Largest gap</th></tr></thead><tbody id="issues"></tbody></table>
+<p class="help">A sound may be queued independently or run on a longer timeline. The reader cannot establish the game’s event scheduling.</p>
+</details>
+<details><summary>The three waits before a shot</summary>
+<p>An outstanding movement order can hold the whole formation while turning. A rank action can wait for just the active rank. An ordinary volley can pass over an individual who is still busy. None of these measurements tells us which step a given unit reached.</p>
+<p><a href="../../research/responsiveness/formation.html">Try the formation study</a></p>
+</details>
+</section>
+<footer><span>Offline analysis · No audio played</span><a href="../../research/animation/CUES.md">Read the comparison guide</a></footer>
+</main>
+<script type="application/json" id="data">{{data}}</script>
+<script>{{view}}</script>
+</body>
+</html>

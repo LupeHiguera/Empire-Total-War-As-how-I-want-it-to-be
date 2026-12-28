@@ -36,7 +36,9 @@ assert.equal(movement.core,expected);
 assert.equal(poses.core,expected);
 assert.equal(movement.packs.length,19,'Rebuild the local alternatives with node research/responsiveness/build.cjs');
 assert.equal(movement.packs.filter(p=>p.spacing).length,1);
-assert.equal(poses.trials.length,3);
+assert.deepEqual(poses.trials.map(t=>t.file).sort(),
+  ['Control','Charge','Walk','FireBlend','ReloadBlend','KneelLong','KneelShort']
+    .map(mode=>'Svea_OsterMotion_'+mode+'_TEST.pack').sort());
 for(const item of movement.packs)inspect(response,'movement',item);
 for(const item of poses.trials)inspect(motion,'motion',item);
 const casualty=path.join(local,'animation/casualties');

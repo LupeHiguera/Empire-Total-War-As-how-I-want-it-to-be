@@ -1,0 +1,44 @@
+# Between volleys
+
+Open the [local motion study](../../local/coordination/musket.html) after the offline checks. Pick **Standing preparation 1**, then **Standing shot** and **Kneeling ramrod**. The yellow circles and orange diamonds are sound cues attached to a motion. The white line marks its nominal end. Select any marker to see its position in milliseconds. No audio plays.
+
+## The reload question
+
+A shot has several independent requirements. The unit must have a valid order and a firing group. The soldier must be able to take part and finish reloading. Empire also chooses a motion, blends into it and may play sound cues. A short pose can repeat. A long sound schedule can extend into another action. A shorter animation therefore cannot promise an earlier shot.
+
+- The standing and kneeling firing clips have muzzle positions and an equipment rattle. Neither has a fire time tag. The rattle cannot establish when a projectile left the weapon.
+- One standing preparation lasts 4.90 seconds. The cartridge tear at 5.412, powder pour at 6.509 and last clothing sound at 10.936 all have timestamps after that clip ends. The other standing preparation lasts 6.50 seconds and has no matching sound-event file in this lookup. Check which movement plays before judging any of those sounds.
+- DarthMod lists two kneeling ramrod clips under one command. The 1.10 second entry has a ramrod marker at 202 ms. The 0.40 second entry has no matching trigger file here. Both use the ramrod equipment directive. The installed data cannot tell us which one the engine chooses or how many times it repeats.
+
+The [private trials](TRANSITIONS.md) keep the firing flag, weapon, training, movement fields and ammunition unchanged. Test the original unit and private motion Control separately first. Compare one blend change at a time. Compare the two kneeling entries only if the unit visibly kneels. Never combine a motion test with a firing flag, alternate entity, spacing or casualty pack. Each can replace the same regiment record even if their archive paths differ.
+
+Useful observations are the order, the turn, the first soldier aiming, first muzzle flash, start of reloading, ramrod appearances, return to ready and next discharge. A gap before the first aim calls for the [formation comparison](../responsiveness/FORMATION.md). A visible snap after the first shot suggests checking the blend. A silent ramrod needs the motion and audio compared together. Save the outcome with build identity. Leave a missing or unobservable phase unscored.
+
+## What the reader checks
+
+The tool resolves the matching core and unit-pack musket fragment, the common death fragment, the base animation files, marker text and base or patch triggers. It reads only the named installation sources. It uses the patch copy in a comparison when one exists and checks the base timing independently. Runtime priority remains unverified.
+
+The supported build contains 577 command references to 557 distinct clips in these fragments. Of those paths, 404 have binary sound events and 151 have neither individual markers nor event files. Two have marker text without a matching trigger file. The trained standing death numbered 3 has one unnamed marker among ten, and the left half-turn has three unnamed markers. The tool does not guess missing sounds. The parser retains whole-second markers, including the initial footsteps at zero in two running clips.
+
+All 2,570 timed events match the corresponding text timestamps. Across 231 paths with both base and patch files, 682 event numbers differ. The event identifiers alone cannot establish which sample was heard. The study flags eight timestamps after the nominal end of six clips. Five are more than a 50 ms sample past the end. Retiming them without a live comparison could interrupt a longer sequence.
+
+## Optional private casualty comparison
+
+If the separate local casualty project is present, the study compares its paired Control and Trial directly. It verifies both hashes, the two authorized unit rows, the private table, all 102 action references, the nine changed clips and their private sound-event files. The clips must preserve their rig, exact entry pose, duration and impact information. All 48 trigger entries on those clips must match the patch bytes. This comparison uses no individual shared-path overrides.
+
+The landing study samples joint positions at 20 Hz and records the earliest time both the hips and upper spine pass below two chosen heights. It subtracts the heavy body cue time. Negative values mean the pose came first. The three threshold pairs test whether a result depends on the definition of settling. The first such pose is a measurement convention. It cannot determine audible synchronization, true ground contact or wound selection.
+
+The close-pass study measures body and musket centre lines against eight vertical lines of height 1.8 around the original position. It compares a file pitch of 0.85 with 1.10, keeping rank spacing at 2. The musket line extends from −0.38 to 1.14 along the first weapon root's local X axis. The neighbouring lines can stand still or move in positive Z at a constant 1.8 or 4.1 clip units per second. These are sensitivity tests. The engine can steer, stop, blend or transform root motion. A close pass identifies a view to inspect for clipping. It does not prove physical contact.
+
+## Local reproduction
+
+Run with Node 22 or newer from the project root. Each of the first two commands accepts the Empire data directory as an optional first argument. The combined test desk also runs both in order.
+
+```powershell
+node research/animation/check-transition.cjs
+node research/animation/check-cues.cjs
+node research/responsiveness/compatibility.cjs
+node coordination/empire.cjs check
+```
+
+The optional browser test is `node research/animation/check-cue-browser.cjs` with Playwright and Chrome already available. The reports remain under `local/coordination/`. The reader exports measurements only and does not stage files, launch Empire, play sounds or change the profile.

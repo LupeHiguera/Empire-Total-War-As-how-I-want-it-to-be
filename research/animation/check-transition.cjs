@@ -1,4 +1,4 @@
-// Build three alternative local mod packs. Neither installation nor launch is part
+// Build seven alternative local mod packs. Neither installation nor launch is part
 // of this command. No animation bytes or other media are read into the builder.
 'use strict';
 const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict');
@@ -13,7 +13,10 @@ const tablePath=tableDir+alias+'.txt',fragPath=fragDir+fragment+'.txt';
 const dbPath='db\\unit_stats_land_tables\\000_'+alias;
 const oldFragment=fragDir+'musket_fragment.txt';
 const internal=[tablePath,fragPath,dbPath];
-const modes=['Control','Charge','Walk'];
+const modes=['Control','Charge','Walk','FireBlend','ReloadBlend','KneelLong','KneelShort'];
+const fireSlots=['FIRE','KNEEL_FIRE'];
+const reloadSlots=['COMBAT_READY_TO_RELOAD_1','COMBAT_READY_TO_RELOAD_2'];
+const kneel='KNEEL_RELOAD';
 const walkSlots=['WALK_TRAINED_1','WALK_TRAINED_2','WALK_TRAINED_3'];
 const normalized=s=>s.toLowerCase().replaceAll('/','\\');
 const samePath=(a,b)=>!path.relative(path.resolve(a),path.resolve(b));
@@ -116,7 +119,18 @@ function changes({base,stock}){
   const restored=added.reduce((text,line)=>text.replace('\r\n'+line,''),walk);
   assert(restored===base,'Unexpected edits outside added walks');
   assert(charge.replace(/^([\t ]*CHARGE[\t ]+.*?blend_in_time[\t ]*=[\t ]*)0\.5([\t ]*)$/gm,(_,before,after)=>before+'0.25'+after)===base,'Unexpected edit outside charge');
-  return {Control:base,Charge:charge,Walk:walk};
+  // Change only the numeric blend in the two named commands. Compare with
+  // the stock action independently when reading the complete pack back.
+  const fire=base.replace(/^([\t ]*(?:FIRE|KNEEL_FIRE)[\t ]+.*?blend_in_time[\t ]*=[\t ]*)0\.5([\t ]*)$/gm,
+    (_,before,after)=>before+'0'+after);
+  const reload=base.replace(/^([\t ]*COMBAT_READY_TO_RELOAD_[12][\t ]+.*?blend_in_time[\t ]*=[\t ]*)0\.65([\t ]*)$/gm,
+    (_,before,after)=>before+'0.25'+after);
+  const pair=base.match(/^[\t ]*KNEEL_RELOAD[\t ]+filename[^\r\n]*\r\n/gm);
+  assert.equal(pair?.length,2);
+  assert.equal(new Set(pair).size,2);
+  assert(pair.every(line=>/\bspecial\s*=\s*musket_ramrod\s*$/.test(line)));
+  const long=base.replace(pair[1],''),short=base.replace(pair[0],'');
+  return {Control:base,Charge:charge,Walk:walk,FireBlend:fire,ReloadBlend:reload,KneelLong:long,KneelShort:short};
 }
 
 function assemble({table,db},body){
@@ -128,7 +142,9 @@ function assemble({table,db},body){
 function verifyCommands(mode,src,text){
   const old=actions(src.base),stock=actions(src.stock),next=actions(text);
   assert.equal(old.length,475);
-  assert.equal(next.length,mode==='Walk'?484:475);
+  assert(modes.includes(mode));
+  const single=mode==='KneelLong'||mode==='KneelShort';
+  assert.equal(next.length,mode==='Walk'?484:single?474:475);
   assert(!next.some(r=>!r.clip||!src.paths.has(r.clip)),'Missing or invalid clip reference');
   const selected=(rows,key)=>rows.filter(a=>a.slot===key);
   const charge=selected(next,'CHARGE');
@@ -145,9 +161,30 @@ function verifyCommands(mode,src,text){
     assert.equal(new Set(refs.map(a=>a.clip)).size,mode==='Walk'?5:2);
     assert(refs.every(a=>a.blend===.25));
   }
-  const unchanged=r=>!(mode==='Charge'&&r.slot==='CHARGE')&&!(mode==='Walk'&&walkSlots.includes(r.slot));
+  for(const [keys,version,original,restored] of [[fireSlots,'FireBlend',.5,0],[reloadSlots,'ReloadBlend',.65,.25]]){
+    for(const key of keys){
+      const a=selected(old,key),b=selected(stock,key),c=selected(next,key);
+      assert.deepEqual([a.length,b.length,c.length],[1,1,1]);
+      assert.equal(a[0].blend,original);
+      assert.equal(b[0].blend,restored);
+      assert.equal(a[0].clip,b[0].clip);
+      assert.deepEqual(c[0],mode===version?b[0]:a[0]);
+    }
+  }
+  const both=selected(old,kneel),choice=selected(next,kneel);
+  assert.equal(both.length,2);
+  assert.deepEqual(selected(stock,kneel),[both[0]]);
+  assert(both[1].clip.endsWith('\\mus_kreload_fast.anim'));
+  assert(both.every(r=>/\bspecial\s*=\s*musket_ramrod$/.test(r.signature)));
+  assert.deepEqual(choice,single?[both[Number(mode==='KneelShort')]]:both);
+  if(single)assert.deepEqual(next,old.filter(r=>r!==both[Number(mode==='KneelLong')]));
+  const unchanged=r=>!(mode==='Charge'&&r.slot==='CHARGE')&&!(mode==='Walk'&&walkSlots.includes(r.slot))&&
+    !(mode==='FireBlend'&&fireSlots.includes(r.slot))&&!(mode==='ReloadBlend'&&reloadSlots.includes(r.slot))&&
+    !(single&&r.slot===kneel);
   assert.deepEqual(next.filter(unchanged).map(a=>a.signature),old.filter(unchanged).map(a=>a.signature));
-  return {directives:next.length,chargeBlend:charge[0].blend,walkVariants:walkSlots.map(k=>selected(next,k).length)};
+  return {directives:next.length,chargeBlend:charge[0].blend,walkVariants:walkSlots.map(k=>selected(next,k).length),
+    fireBlend:selected(next,'FIRE')[0].blend,reloadBlend:selected(next,reloadSlots[0])[0].blend,
+    kneelOptions:choice.map(a=>a.clip===both[0].clip?'long':'short')};
 }
 
 function verifyPack(src,mode,body,bytes){
@@ -187,6 +224,10 @@ function build(){
   assert.throws(()=>verifyCommands('Charge',src,configs.Walk));
   assert.throws(()=>verifyCommands('Walk',src,configs.Walk.replace(/^WALK_TRAINED_1[^\r\n]*/m,'')));
   assert.throws(()=>verifyCommands('Charge',src,configs.Charge.replace(/^FIRE[\t ]/m,'MISSING ')));
+  assert.throws(()=>verifyCommands('FireBlend',src,configs.ReloadBlend));
+  assert.throws(()=>verifyCommands('KneelLong',src,configs.KneelShort));
+  assert.throws(()=>verifyCommands('KneelShort',src,configs.KneelShort.replaceAll('musket_ramrod','wrong_equipment')));
+  assert.throws(()=>verifyCommands('ReloadBlend',src,configs.ReloadBlend.replace('blend_in_time = 0.25','blend_in_time = 5.25')));
   fs.mkdirSync(out,{recursive:true});
   const save=(name,bytes)=>{
     const file=path.join(out,name);
@@ -207,8 +248,9 @@ function build(){
     scanned:src.checked,internal,trials,scope:'Single regiment, every instance of its row. One trial at a time. Effective priority and playback require in-game verification.'};
   assert.equal(new Set(trials.map(t=>t.sha256)).size,modes.length);
   save('manifest.json',Buffer.from(JSON.stringify(manifest,null,2)+'\n'));
-  console.log('Österbottens • three uninstalled private configurations passed readback. Only land field 9 redirects to a private table.');
-  for(const t of trials)console.log(t.file+' | '+t.directives+' commands | charge blend '+t.chargeBlend+' | trained walks '+t.walkVariants.join('/'));
+  console.log('Österbottens • seven uninstalled private configurations passed readback. Only land field 9 redirects to a private table.');
+  for(const t of trials)console.log(t.file+' | '+t.directives+' commands | charge '+t.chargeBlend+' | walks '+t.walkVariants.join('/')+
+    ' | fire '+t.fireBlend+' | ready to reload '+t.reloadBlend+' | kneel '+t.kneelOptions.join('/'));
   console.log('Local outputs in local/animation/line-transitions. No runtime behavior tested.');
 }
 if(require.main===module)build();

@@ -23,7 +23,7 @@ Start with Österbottens on flat ground. Keep the map, unit scale, terrain, dril
 | Officer idle, turn and halt | Character and command slot, both boots, torso and terrain, start and end of movement | Is the movement in one idle loop or at a transition? |
 | Uppland wall | Guard and adjacent soldier standing, wall activation, first thrust | Does the same character jump outside wall mode? |
 
-For a controlled follow-up, change only the musician slot on a copy of card 692. Keep the captain and colours identical. Separate trials could compare trained walk variety and charge blend while keeping the movement database fixed. This tool makes no changes to the game.
+For a controlled follow-up, change only the musician slot on a copy of card 692. Keep the captain and colours identical. The [private motion trials](TRANSITIONS.md) compare walk variety, charge and shot blends and the two kneeling reload references. The [cue study](CUES.md) checks which sound markers fit within those clips. These offline studies leave the game unchanged.
 
 ## Method and limits
 
