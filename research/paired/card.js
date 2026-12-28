@@ -129,7 +129,16 @@ function draw(){
   if(KIT.last){
     const item=KIT.last.pairs.find(g=>g.id===selected+1);
     const text=item?item.status:KIT.last.pairs.length?'This matchup was not present.':KIT.last.status;
-    last.append(new Date(KIT.last.at).toLocaleString()+' · '+text+'. Roster only. Manual marks are separate.');
+    last.append(new Date(KIT.last.at).toLocaleString()+' · '+text+'. Manual marks are separate.');
+    if(item?.orderReview?.length){
+      const box=document.createElement('div');box.className='requests';
+      const strong=document.createElement('b');strong.textContent='Recorded requests';box.append(strong);
+      for(const line of item.orderReview){
+        const p=document.createElement('p');p.textContent=line;box.append(p);
+      }
+      box.append('The markers are end-of-phase commands. Counts do not identify the shooter, prove movement or confirm skirmish mode.');
+      last.append(box);
+    }
   }else last.append('No paired launch recorded here. '+(KIT.dry?'Six presets built offline.':'Set up these armies manually.')+' Save A and B separately, then refresh after exit.');
   status();resetButton();
 }

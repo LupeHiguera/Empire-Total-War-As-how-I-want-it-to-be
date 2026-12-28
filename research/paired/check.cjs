@@ -124,7 +124,12 @@ async function main(){
       evidence:{status:'fixture',groups:[{id:1,status:'confirmed',match:true,extra:'omit'}]}};
     assert.equal(last(),null);write(1234567890123,result);write(1234567890124,{event:'checks'});
     assert.deepEqual(last(),{at:result.at,status:'fixture',pairs:[{id:1,status:'confirmed',match:true}]});
-    write(1234567890125,{...result,clean:false});assert.match(last().status,/interrupted/);
+    result.evidence.groups[0].orderReview=['A · No tactical requests','B · Between markers'];
+    write(1234567890125,result);
+    assert.deepEqual(last().pairs[0].orderReview,result.evidence.groups[0].orderReview);
+    result.evidence.groups[0].orderReview=[{private:true}];write(1234567890126,result);
+    assert(!('orderReview' in last().pairs[0]));
+    write(1234567890127,{...result,clean:false});assert.match(last().status,/interrupted/);
   }finally{
     const here=fs.realpathSync(root);
     assert.equal(path.dirname(here),tmp);assert.match(path.basename(here),/^svea-pair-[a-zA-Z0-9]{6}$/);

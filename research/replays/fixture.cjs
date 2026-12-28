@@ -9,7 +9,7 @@ const defaults=[
 ];
 const defaultMap='example_1v1';
 function fixture({sides=defaults,map=defaultMap,terrain='flat',label=player,
-  seatMismatch=false,extraShip=false,version=1,repeated=false,invalidList=false}={}){
+  seatMismatch=false,extraShip=false,version=1,repeated=false,invalidList=false,history}={}){
   const b=Buffer.alloc(64*1024),tags=[],marks={};
   let at=0;
   function u8(n){at=b.writeUInt8(n,at);}
@@ -29,6 +29,32 @@ function fixture({sides=defaults,map=defaultMap,terrain='flat',label=player,
       u32(items.length+(invalidList&&name==='UNIT_LIST'?1:0));
       items.forEach((item,i)=>section(()=>emit(item,i)));
     },true);
+  }
+  // Optional synthetic records for the order reader, kept deliberately
+  // unrelated to any actual scenario or playable recording.
+  function tickList(){
+    if(!history)return;
+    str(label);
+    let frames=0;
+    tag('SAVED_TICK',1,()=>{
+      u32(history.length);
+      history.forEach((t,i)=>section(()=>{
+        marks['tick'+i]=at;
+        u8(6);u8(t.repeat||0);u8(6);u8(t.rate??100);
+        frames+=t.repeat||1;
+        if(t.repeat)return;
+        bool(!!t.queues);
+        if(t.queues)list('QUEUES',t.queues,(packets,k)=>{
+          u8(70);section(()=>{
+            for(const [j,data] of packets.entries()){
+              marks['packet'+i+'_'+k+'_'+j]=at;
+              data.copy(b,at);at+=data.length;
+            }
+          });
+        });
+      }));
+    },true);
+    marks.tail=at;u8(72);section(()=>{for(let n=0;n<=frames;n++)u32(0);});
   }
   function unit(u){
     tag('BATTLE_SETUP_UNIT',2,()=>{
@@ -50,7 +76,7 @@ function fixture({sides=defaults,map=defaultMap,terrain='flat',label=player,
   }
   u32(0xabce);u32(0);u32(0);u32(0);
   tag('root',0,()=>tag('BATTLE_REPLAY',version,()=>{
-    tag('EMPIRE_REPLAY',1,()=>{});
+    tag('EMPIRE_REPLAY',1,tickList);
     if(repeated)tag('EMPIRE_REPLAY',1,()=>{});
     tag('BATTLE_SETUP',1,()=>{
       tag('BATTLE_SETUP_INFO',7,()=>{

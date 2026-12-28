@@ -67,6 +67,8 @@ The launcher reserves the shared profile. It refuses conflicting packs, setup na
 
 The fresh replay check allows one to six new supported recordings in a clean session. It identifies the six exact rosters by faction, seat, terrain, map and key. It requires the expected strengths, both Swedish rank assignments, the flag off then on, a consistent opponent and a matching Bavarian drill. It normalizes only the trial card key and applies the [standard measured-field comparison](../replays/README.md). Duplicate, ambiguous or unrelated recordings invalidate the batch. Missing partners stay incomplete. Weather, period, orders, facing, approach and firing sequence must be checked separately. Setup matches do not identify the drill at discharge.
 
+**Check the recorded requests too.** After exit the scorecard lists supported requests for each card. A difference in recorded orders or clock counts gets a separate warning even when the two starting rosters match. Look for an attack, a move, a change to Fire at Will or a Skirmish request. The two phase markers describe file order. Check the video before treating a move between them as movement under fire. The [reader guide](../replays/README.md#which-orders-were-recorded) explains coverage and unknowns. A match, a missing command or an unavailable queue never sets a manual mark.
+
 For independent review, pass one file per planned lineup, in either order. This reads existing files only.
 
 ```powershell

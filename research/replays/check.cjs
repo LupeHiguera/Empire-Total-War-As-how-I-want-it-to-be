@@ -7,6 +7,7 @@ const {compare}=require('./compare.cjs');
 const {page}=require('./report.cjs');
 const {observe,describe}=require('./session.cjs');
 const {fixture,preference,defaults,player}=require('./fixture.cjs');
+require('./check-orders.cjs').test();
 const clone=()=>structuredClone(defaults);
 const change=(a={},b={})=>{
   const sides=clone();

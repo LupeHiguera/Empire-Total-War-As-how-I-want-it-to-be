@@ -112,7 +112,7 @@ function replay(b){
   const root=expect(node(16,limit),'root',0);
   assert(root.end===limit,'Trailing root data');
   const battle=one(root,'BATTLE_REPLAY',1);
-  one(battle,'EMPIRE_REPLAY',1);
+  const history=one(battle,'EMPIRE_REPLAY',1);
   const setup=one(battle,'BATTLE_SETUP',1),info=one(setup,'BATTLE_SETUP_INFO',7);
   const terrain=text(fields(info)[0],/^BattleTerrain\/Presets\/[A-Za-z0-9_-]+\/$/);
   const map=text(fields(info).at(-1),/^[a-z0-9_]{1,120}_1v1$/i);
@@ -162,7 +162,9 @@ function replay(b){
     return {human,faction,units};
   });
   assert(sides.filter(s=>s.human).length===1,'Expected one human and one AI');
-  return {map,terrain,sides};
+  // A different order layout must never be scored as an empty queue.
+  const orders=require('./orders.cjs').readOrders(b,history,node,expect);
+  return {map,terrain,sides,orders};
 }
 
 // Only saved composition. A preset may be old or reused without its timestamp changing.

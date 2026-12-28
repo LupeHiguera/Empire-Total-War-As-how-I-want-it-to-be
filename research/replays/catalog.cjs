@@ -4,6 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {randomUUID}=require('node:crypto');
 const {readStable,flagSlot,preset,replay,shape}=require('./reader.cjs');
 const {compare}=require('./compare.cjs');
+const {describeOrders}=require('./orders.cjs');
 const key=x=>JSON.stringify(shape(x));
 const subject='Osterbottens';
 function seat(side){
@@ -17,10 +18,11 @@ function seat(side){
 }
 function comparisonStates(group){
   const states=[...group.states.values()];
-  const trials=states.map(({game,recordings},i)=>{
+  const trials=states.map(({game,recordings,patterns},i)=>{
     const units=game.sides.flatMap(s=>s.units).filter(u=>u.id===subject);
     const flag=units.length===1?units[0].flag:null;
-    return {number:i+1,recordings,flag,seats:game.sides.map(seat)};
+    const orders=Array.from(patterns,([note,count])=>({note,count}));
+    return {number:i+1,recordings,flag,seats:game.sides.map(seat),orders};
   });
   const pairs=[];
   for(const control of trials.filter(t=>t.flag===0))for(const trial of trials.filter(t=>t.flag===1)){
@@ -72,7 +74,9 @@ function analyze(recordings,presets,land){
     group.recordings++;
     const sig=JSON.stringify([game.terrain,game.sides.map(s=>s.units.map(u=>
       [u.initial,u.drill,u.flag,u.statsRest,u.capabilities,u.unitSettings]))]);
-    const state=group.states.get(sig)||{game,recordings:0};
+    const state=group.states.get(sig)||{game,recordings:0,patterns:new Map()};
+    const note=describeOrders(game.orders);
+    state.patterns.set(note,(state.patterns.get(note)||0)+1);
     state.recordings++;group.states.set(sig,state);
     groups.set(signature,group);
     for(const side of game.sides)for(const u of side.units){
@@ -101,6 +105,8 @@ function analyze(recordings,presets,land){
     notes:[
       'Starting states cover terrain, ordered unit keys, strengths, saved land stats, drills, capabilities and numeric unit settings.',
       'Assigned drills describe the setup. The engine can select a different action against cavalry.',
+      'Order counts cover saved requests across the recording. Two end-of-phase markers divide the queue. They do not identify combat start, a particular army, execution or automatic movement.',
+      'Counts exclude phase, time and quit controls. An unclassified entry requires review. A missing Skirmish request leaves the active mode unknown.',
       'Preset matches compare map, player side, factions and ordered unit IDs. No timestamp links a preset to a specific replay.',
       'A difference from the installed core can be intentional. A saved flag does not count ranks, prove a charge or show which mod supplied a value.',
       'The supported layouts exclude other modes or versions. Unsupported and deferred files are unscored.'
@@ -123,6 +129,7 @@ function summary(r){
   for(const group of r.groups.slice(0,6)){
     out.push(group.trials[0].seats.map(s=>s.faction+' ('+s.units.reduce((n,u)=>n+u.count,0)+')').join(' vs ')+' • '+group.recordings+
       (group.recordings===1?' replay, ':' replays, ')+group.distinctStartingStates+(group.distinctStartingStates===1?' distinct starting state.':' distinct starting states.'));
+    for(const row of group.trials[0].orders.slice(0,5))out.push('  Saved orders • '+row.count+' × '+row.note);
     for(const s of group.trials[0].seats){
       const drills=new Map();
       for(const u of s.units)drills.set(u.drill,(drills.get(u.drill)||0)+u.count);

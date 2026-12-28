@@ -24,11 +24,17 @@ function comparison(pair){
     (matched?'Only the measured flag differs. '+(pair.drillBefore==='rank_fire'?'Both saved rank fire.':'The saved assignment was '+label(pair.drillBefore)+'.'):
       'Check this pair. '+h(pair.status)+(fields.length?' • '+fields.map(([k,title])=>title+' ('+pair[k]+')').join(', '):''))+'</p>';
 }
+function requests(rows){
+  if(!rows?.length)return '';
+  return '<div class="orders"><b>Recorded requests</b><ul>'+rows.map(({count,note})=>
+    '<li>'+countLabel(count,'recording')+' &nbsp; · &nbsp; '+h(note)+'</li>').join('')+
+    '</ul><p>The markers are end-of-phase commands. Totals do not identify an army. Check the footage for actual movement.</p></div>';
+}
 function page(data){
   const groups=data.groups.map(g=>'<article><h2>'+label(g.map)+'</h2>'+
     g.pairs.map(comparison).join('')+
     g.trials.map(t=>'<details'+(t.number===1?' open':'')+'><summary>Setup '+t.number+' &nbsp; · &nbsp; '+
-      t.recordings+(t.recordings===1?' recording':' recordings')+'</summary><div class="armies">'+t.seats.map(army).join('')+
+      t.recordings+(t.recordings===1?' recording':' recordings')+'</summary>'+requests(t.orders)+'<div class="armies">'+t.seats.map(army).join('')+
       '</div></details>').join('')+'</article>').join('');
   const pairs=data.groups.flatMap(g=>g.pairs);
   const matched=pairs.filter(p=>p.status==='target flag went from off to on').length;

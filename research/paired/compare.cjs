@@ -4,6 +4,7 @@
 const {isDeepStrictEqual:equal}=require('node:util');
 const {readStable,replay,shape}=require('../replays/reader.cjs');
 const {compare}=require('../replays/compare.cjs');
+const {describeOrders}=require('../replays/orders.cjs');
 const {observeNew}=require('../replays/session.cjs');
 const {presets,sets,original,trial,terrain}=require('./plan.cjs');
 function identify(setup){
@@ -18,7 +19,8 @@ function identify(setup){
   if(a.drill!=='rank_fire')issues.push('no Swedish rank assignment');
   if(b.flag!==0)issues.push('unexpected opposing flag');
   if(set.id===1&&b.drill!=='rank_fire')issues.push('no Bavarian rank assignment');
-  return {set:set.id,name,letter:card.letter,issues,swedish:[a.initial,a.drill,a.flag],opposing:[b.initial,b.drill,b.flag]};
+  return {set:set.id,name,letter:card.letter,issues,orders:describeOrders(setup.orders),
+    swedish:[a.initial,a.drill,a.flag],opposing:[b.initial,b.drill,b.flag]};
 }
 function normalizeB(setup){
   // Only called for an exact B preset, after checking every identifier.
@@ -46,6 +48,14 @@ function summarize(recordings){
       group.comparison=delta;
       if(delta.status!=='target flag went from off to on')issues.push(delta.status);
     }
+    // The roster verdict must remain independent of requests and observations.
+    group.orderReview=group.entries.map(e=>e.letter+' · '+e.orders);
+    if(a&&b&&a.setup.orders&&b.setup.orders){
+      if(!equal(a.setup.orders.segments,b.setup.orders.segments))
+        group.orderReview.unshift('Recorded orders differ. Check the approach and deployment before comparing fire.');
+      if(a.setup.orders.clock!==b.setup.orders.clock)
+        group.orderReview.push('Time control counts differ. Review playback speed before timing clips.');
+    }
     group.match=!issues.length;
     group.status=group.match?'matched flag and rank assignments':issues.join(', ');
     groups.push(group);
@@ -58,6 +68,7 @@ function describe(result){
   const lines=['Saved setup review • '+result.status+'.'];
   for(const g of result.groups||[]){
     lines.push('  '+sets.find(s=>s.id===g.id).key+' • '+g.status);
+    for(const note of g.orderReview||[])lines.push('    '+note);
     for(const e of g.entries)lines.push('    '+e.letter+' Sweden '+e.swedish.join(' / ')+' • opponent '+e.opposing.join(' / '));
   }
   lines.push('Check period, movement and rank discharges separately. No proof of a live drill switch.');

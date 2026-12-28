@@ -83,10 +83,17 @@ async function main(){
     await switchTo(2);await say(/approaches differ/);
     const m=JSON.parse(fs.readFileSync(path.join(folder,'paired/manifest.json')));
     const fake={at:'2026-01-01T00:00:00.000Z',status:'<script>throw 1</script>',pairs:[{id:1,status:'fixture match',match:true}]};
+    fake.pairs[0].orderReview=['Recorded orders differ.','A · No tactical requests','B · Between markers · move × 13.','<script>throw 2</script>'];
     await t.goto('about:blank');
     await t.setContent(page(m,fake));
     assert.match(await get('last').textContent(),/fixture match/);
+    assert.match(await get('last').textContent(),/Recorded orders differ/);
+    assert.match(await get('last').textContent(),/move × 13/);
+    assert.equal(await get('last').locator('script').count(),0);
+    await t.setViewportSize({width:320,height:700});
+    assert(await t.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await switchTo(2);assert.match(await get('last').textContent(),/not present/);
+    assert.doesNotMatch(await get('last').textContent(),/Recorded orders differ/);
     assert.deepEqual(errors,[]);
     console.log('Scorecard • '+widths.length+' widths × three opponents, visibility, incomplete evidence, reset, retention, export and local links passed.');
   }finally{await browser.close();}

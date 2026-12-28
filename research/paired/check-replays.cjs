@@ -17,6 +17,21 @@ function input(entry,mutate=()=>{}){
 function test(root){
   const buffers=presets.map(p=>input(p)),all=buffers.map(replay);
   assert.equal(summarize(all).matched,3);
+  const {history,toggle,move}=require('../replays/check-orders.cjs');
+  const saved=(i,h)=>replay(input(presets[i],p=>p.history=h));
+  const a=saved(0,history()),b=saved(1,history([move(),toggle(1)]));
+  const flagged=summarize([b,a]);
+  assert.equal(flagged.matched,1);
+  assert.match(describe(flagged),/orders differ/);
+  assert.match(describe(flagged),/skirmish on request/);
+  assert(!describe(flagged).includes(player));
+  const same=summarize([a,saved(1,history())]);
+  assert.doesNotMatch(describe(same),/orders differ/);
+  const partial=summarize([a,all[1]]);
+  assert.match(describe(partial),/Order check unavailable/);
+  assert.doesNotMatch(describe(partial),/orders differ/);
+  const altered=saved(1,history());altered.orders.clock++;
+  assert.match(describe(summarize([a,altered])),/Time control counts/);
   assert(!JSON.stringify(summarize(all)).includes(player));
   assert.equal(summarize([all[1],all[0]]).matched,1);
   assert.equal(summarize([all[3],all[0]]).groups.length,2);

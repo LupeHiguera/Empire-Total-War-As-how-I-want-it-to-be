@@ -30,6 +30,8 @@ article+article .seal{background:#f5d890;color:#5c390a}article+article .identity
 select{margin-top:.35rem;display:block;width:100%;min-width:0;font-size:.9rem;font-weight:400;padding:.48rem .4rem}
 .summary{padding:1.25rem 0;line-height:1.45}.summary>div:first-child{max-width:46rem}.summary p+p{margin-top:.28rem}#verdict.warn{color:#87350f}.buttons{gap:.5rem;flex-shrink:0;font-size:.91rem}
 aside{border-top:1px solid var(--edge);padding-top:1rem;font-size:.9rem;color:var(--quiet)}aside b{color:var(--ink)}
+.requests{margin-top:.65rem;border-left:3px solid #477267;padding:.45rem .9rem;overflow-wrap:anywhere}
+.requests p{margin:.35rem 0;color:var(--ink)}
 footer{font-size:.8rem;color:var(--quiet);padding:.9rem 0 2.5rem}
 @media(min-width:2250px){html{font-size:21px}body{font-size:1rem}}
 @media(min-width:816px) and (max-height:1200px){

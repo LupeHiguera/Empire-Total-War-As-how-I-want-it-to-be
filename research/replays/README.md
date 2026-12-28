@@ -21,6 +21,19 @@ An assigned drill, a saved flag and a saved army list answer different questions
 - **Can Skirmish** is field 27 of the saved land stats, matching field 53 of the land table. Both indices start at zero. This setting can affect who is considered during a volley. It does not establish that a skirmish order was given.
 - **Preset hint** comes from a separate preferences file. The same list can be reused, left over from an earlier session or saved under a different period. Matching the map and ordered roster never assigns a date or period to a replay.
 
+## Which orders were recorded?
+
+Expand a setup in the [local report](../../local/coordination/replays.html). Identical armies can have different order counts. Each line groups recordings with the same totals. Three recordings with no tactical requests and two recordings with moves can all share one starting state.
+
+The reader separates commands by their position in the file before, between and after two end-of-phase markers. A move between markers may be a deployment adjustment. The markers alone cannot locate combat start. Two queues in a single tick can appear one after another in the file. The report gives no time interval for those commands.
+
+- Check movement, direction, formation, halt, attack and withdrawal counts independently of the roster match. One request can involve several units. Counts cover the entire recording. They do not establish who sent the order, which soldiers received it or how the AI reacted.
+- Skirmish, Guard and Melee requests have explicit on and off values. Fire at Will uses a different encoding. The controller and selection handler support 0 for on and 1 for off. The HUD can also send 2. Its effect is unverified.
+- A missing request says nothing about the default mode. A saved request can be rejected. Matching totals can hide different targets, timing, order sequence or distances. Use a side view for movement and actual shots.
+- Clock adjustments and quit commands stay outside the tactical totals. Unrecognized command types appear as unclassified. A damaged or unfamiliar queue gets an unavailable result and the roster is still checked independently.
+
+The decoder uses the observed version 1 saved ticks, version 0 queue lists and a trailing word count. It limits each recording to 65,536 tick records and 65,536 commands. It checks all list boundaries, bounded command lengths and the typed selection fields for the four mode requests. The local check `python -B research/replays/verify_orders.py` uses Python 3 and Capstone 5 to validate the 24 identifiers and mode encodings against the supported executable. The Node fixtures include synthetic requests in both directions. A new live recording is still needed to confirm mode changes in play.
+
 ## Compare an experiment
 
 1. Use two fresh, separate custom battles in Late. Keep the same map, weather, difficulty, deployment, formations, opponent, experience and orders. Use one Österbottens regiment. Record once with the normal profile and again with just its flag change. Keep experimental animations and movement settings out of this comparison.
@@ -38,7 +51,7 @@ Exit 0 means the target’s flag changed from off to on with the same map, terra
 
 ## Format and limitations
 
-The reader supports the observed ABCE v1 battle replay layout with a preset terrain, two alliances, one human, one AI, one land army per alliance and no ships or reinforcements. Setup and results must agree on factions, unit counts and initial strengths. The parser requires version 2 of the land statistics and version 1 of unit capabilities. It follows record boundaries, checks primitive types and skips command payloads. It accepts classic 1v1 army preferences in Early or Late. Other layouts are unscored.
+The reader supports the observed ABCE v1 battle replay layout with a preset terrain, two alliances, one human, one AI, one land army per alliance and no ships or reinforcements. Setup and results must agree on factions, unit counts and initial strengths. The parser requires version 2 of the land statistics and version 1 of unit capabilities. It follows record boundaries, checks primitive types and counts selected command types separately from the setup. It accepts classic 1v1 army preferences in Early or Late. Other layouts are unscored.
 
 The inventory reads up to 48 replay files of up to 16 MiB each within a 32 MiB total and up to 64 preset files of at most 64 KiB each. It checks the newest files first. A changing, unreadable or malformed input is unscored. Supported files with new settings may differ from the core intentionally. The matching boolean indices are a cross-check against the current installation and can disappear when a mod deliberately changes a flag. A single-state sample cannot distinguish the indices.
 
@@ -48,4 +61,4 @@ The optional schema check needs Python and Capstone 5. It reads a known local Em
 python research/replays/verify_schema.py
 ```
 
-No command here launches the game, edits a replay, stages a pack or writes to an Empire profile. The inventory keeps the measurements under the ignored `local/coordination` folder. Player names, battle titles, file names, commands and original files remain outside the inventory. Keep the folder and recordings private.
+No command here launches the game, edits a replay, stages a pack or writes to an Empire profile. Measurements stay under the ignored `local/coordination` folder. The inventory keeps aggregate order counts. Names of players, battle titles, file names, command bytes, selected IDs and targets are excluded. Keep the folder and recordings private.

@@ -15,7 +15,10 @@ function lastRun(dir){
       const pairs=sets.flatMap(({id})=>{
         const g=r.evidence?.groups?.find(t=>t.id===id);
         if(!g)return [];
-        return [{id,status:String(g.status).slice(0,180),match:g.match===true}];
+        const item={id,status:String(g.status).slice(0,180),match:g.match===true};
+        if(Array.isArray(g.orderReview)&&g.orderReview.length<=4&&g.orderReview.every(s=>typeof s==='string'&&s.length<=3200))
+          item.orderReview=g.orderReview;
+        return [item];
       });
       return {at,status:String(r.evidence?.status||'No replay evidence').slice(0,160),pairs};
     }catch{/* Other kinds of history entry can be unreadable. */}
