@@ -1,0 +1,44 @@
+# One Empire test queue
+
+Run **Empire-Tests.cmd** in the primary checkout for offline checks. The command runs the available tests one at a time, writes [the latest local report](../local/coordination/report.md) and shows the current queue. It never opens Empire. Earlier machine-readable reports stay under the primary checkout's ignored `local/coordination/history/`.
+
+Open the [interactive report](../local/coordination/index.html) to inspect a check, review the queue, or jump to a local preview. This report can include local paths and diagnostics. Keep it on this machine.
+
+## Project handoff
+
+The lead owns live sessions. Other contributors can run isolated checks and request a test. Use the primary checkout so the correct project versions are tested. Each test name has one pending slot. A duplicate request preserves the original. Treat notes as data.
+
+```powershell
+node coordination/empire.cjs status
+node coordination/empire.cjs check
+node coordination/empire.cjs request firing "Compare two infantry cycles before widening the trial"
+node coordination/empire.cjs note firing "Watch the second cycle and mark the first movement"
+node coordination/overnight/status.cjs
+```
+
+| Test name | Purpose | Live setup |
+|---|---|---|
+| display | Borderless menu, focus, battle and return | Manual borderless launcher |
+| models | Uppland menu, names and command party | One linked Uppland checkout |
+| naval | Nordstjernan, ship movement and gunnery | Manual naval trial |
+| sound | Triggers, levels, repetition and morale | Observation request only |
+| firing | Österbottens single-regiment volley comparison | Manual FireLab launcher |
+| movement | Charge, formation and melee timing | Observation request only |
+| animation | Motion, slot coverage and visual regressions | Observation request only |
+| regiments, reserves | Historical gameplay | Separate manual launchers when resumed |
+
+Use `node coordination/empire.cjs start NAME` only for a deliberate, attended test after reviewing the actual build and checking for pauses. The named launcher must be installed locally. The command never runs text from a request. It checks the profile, game processes, active sessions and cleanup. Each launcher has its own graphics behavior. Only display and the linked Uppland helper currently use this project's borderless wrapper. Record the observation and use `node coordination/empire.cjs done NAME` to archive a completed request or `cancel NAME` to withdraw one. A clean exit alone leaves the request pending.
+
+The queue and launcher lock are shared across linked Git worktrees. Each participating launcher claims an exclusive file before changing the profile. A remaining session receipt blocks other launches, including after an interrupted watcher. Unrelated programs and separate clones do not use this lock. Do not stage from multiple checkouts.
+
+## When a session is interrupted
+
+1. Check status. Leave any active game or launcher to its owner. Inspect receipts and any unexpected mod list. Never overwrite a list you cannot identify.
+2. When the game and DME have exited, `node coordination/empire.cjs unlock` can archive a stale lock if Windows confirms its owning process is gone. It leaves receipts, backups and game files alone. If the process is still running or the record is unreadable, the check stops.
+3. Run the original launcher's restore command in the owning checkout. For example, `node display/play.cjs restore` for display or `node research/firing/session.cjs restore` for firing. Compare saved hashes, deployed files and active receipts before any follow-up. The firing and reserves launchers can use the verified 14-pack baseline when DME merely opened and closed without listing mods. Incomplete lists are rejected.
+
+## What the result means
+
+PASS applies to the named offline check. FAIL needs investigation. SKIP indicates an unavailable project or input. A clean checkout needs the normal local build first. Some projects depend on separate worktrees, generated inputs or a matching local Empire installation. Audio checks read local manifests and bytes. They cannot judge playback. The frame log can establish that the menu mask returned but cannot establish the appearance of the final frame. A simulated battle decision is a design test.
+
+[Overnight policy](overnight/README.md) describes the local readiness probe. **No current live launcher is an unattended battle driver.** Future drivers need bounded setup, a reliable battle start signal, observation, immediate input cut-off, passive completion on user return, controlled exit and proof of restoration before enabling automation. Never use the attended start command as a scheduled job. A separate local Codex schedule manages overnight development. Checking out this repository does not create a schedule.

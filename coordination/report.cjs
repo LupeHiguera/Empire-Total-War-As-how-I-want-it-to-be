@@ -1,0 +1,45 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
+const h=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+function page(report,root,models){
+  const folder=path.join(root,'local/coordination');
+  const url=(relative,base=root)=>{
+    if(!base)return '';
+    const file=path.join(base,relative);
+    if(!fs.existsSync(file))return '';
+    return h(base===root?path.relative(folder,file).split(path.sep).map(encodeURIComponent).join('/'):pathToFileURL(file).href);
+  };
+  const options=[
+    ['01','Infantry','Try the cavalry response','research/doctrine/index.html'],
+    ['02','Animation','Watch the fall study','local/animation/Svea_Fall_01.mp4'],
+    ['03','Models','Inspect the Uppland lineup','local/swedish-line/mixed/index.html',models||null],
+    ['04','Sound','Listen to company calls','Sound/Brothers/Listen.html'],
+    ['05','Naval','Rotate Nordstjernan','local/naval/Sweden/Nordstjernan.html'],
+    ['06','Gameplay','Compare reload timing','research/firing/logs/Reload.html'],
+    ['07','History','Read the Swedish field guide','Sweden/Field-guide.md'],
+    ['08','Evidence','Read the motion audit','local/animation/line-audit/report.md'],
+    ['09','Voice review','Compare the second cast','Sound/Revoice/Listen.html'],
+    ['10','Animation','Review casualty motion','local/animation/casualties/Review.html'],
+    ['11','Naval','Explore the fleet','local/naval/Fleet.html'],
+    ['12','Regiments','Browse unit records','Roster.html']
+  ];
+  const entries=options.map(([number,topic,label,file,base])=>{
+    const link=url(file,base);
+    if(!link)return '';
+    return '<a class="item" href="'+link+'"><small>'+number+' &nbsp; '+topic+'</small><span>'+label+'</span></a>';
+  }).join('');
+  const count=type=>report.results.filter(r=>r.status===type).length;
+  const top=count('FAIL')?'Needs review':count('SKIP')?'Partial coverage':'All checks passed';
+  const rows=report.results.map(r=>'<details><summary><em class="'+r.status+'">'+r.status+'</em><span>'+h(r.name)+'</span><time>'+
+    (r.ms==null?'':h((r.ms/1000).toFixed(2))+' s')+'</time></summary><pre>'+h(r.detail)+'</pre></details>').join('');
+  const queue=(report.readiness?.rows||report.queue).map(item=>{
+    const note=report.queue.find(q=>q.name===item.name)?.note;
+    return '<li><b>'+h(item.name)+'</b><p>'+h(note||'Awaiting lead review')+'</p></li>';
+  }).join('');
+  const ship=url('local/naval/Sweden/Nordstjernan-Baltic.png');
+  const tokens={title:top,when:h(new Date(report.at).toLocaleString()),passed:count('PASS'),failed:count('FAIL'),skipped:count('SKIP'),
+    img:ship?'<img alt="Nordstjernan model" src="'+ship+'">':'',summary:h(report.summary||'Offline only'),
+    entries,rows,queue:queue||'<li>No open requests</li>',pending:report.queue.length};
+  return fs.readFileSync(path.join(__dirname,'report.html'),'utf8').replace(/\{\{(\w+)\}\}/g,(_,k)=>tokens[k]);
+}
+module.exports={page};

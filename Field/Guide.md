@@ -1,8 +1,32 @@
 # Field tests • Displays, forts and infantry
 
-All items are optional. Start with one change at a time. The game has not been launched for validation. Back up important saves and use a new campaign for campaign-level changes.
+All items are optional. Start with one change at a time. Back up important saves and use a new campaign for campaign-level changes.
 
 ## Displays
+
+### Borderless DarthMod on the test PC
+
+Close Empire and the DarthMod launcher, then open [Empire-Borderless.cmd](../Empire-Borderless.cmd). Leave the console open until you exit Empire. If interrupted, close Empire and reopen the shortcut to recover the previous settings.
+
+The launcher uses the 14 DarthMod packs from the last verified baseline. It skips firing and reserve experiments. Use the same mod list when loading saved battles. The unit keys for Österbottens in `Test` and the Bavarian line in `r12` are absent from the base game's unit tables.
+
+The helper measures the primary display in physical and scaled pixels. It switches only Empire's existing Windows scaling override for startup, restores that override once the game starts and removes the window frame. It leaves both monitors at their desktop resolutions. The original game preferences and mod list return after exit. In-game options changed during this session are temporary. The helper writes session information to `local/display`.
+
+When a battle ends, the helper waits for the game window to settle. If the previously fitted window stays at twice the render dimensions for four seconds, it retries the fit. It leaves unrelated sizes alone and continues checking.
+
+Empire can leave the last battlefield visible outside the centred main menu. The helper checks a few colours on Empire's visible blue and gold menu trim. A click-through black frame covers the unused margins while the trim is visible. It hides as soon as the helper stops recognizing the menu. This is a visual workaround. A window-only recording of Empire can still contain the old pixels. The helper stores no screenshots.
+
+Use `node display/play.cjs check` for the offline Windows tests. During a live check, `local/display/borderless.log` records when the margins are covered or released, the window size and whether the game is minimized.
+
+This launcher assumes the local Steam path, the installed DarthMod packs, Node.js and the Windows .NET Framework compiler. It checks for this PC's original Empire-specific `HIGHDPIAWARE` setting. It stops if the setting differs or a mod list is already active.
+
+### Performance observations
+
+While the borderless helper is running it samples only Empire's process every five seconds. The next session archives the previous log under the same directory's history folder. The shared report shows peak private memory, working set, handle count and average CPU use in logical cores. A sample can include loading or menus. These numbers cannot tell us the frame rate.
+
+Use `node display/resources.cjs log local/display/borderless.log` to summarize one run. If measured frame intervals are available separately as a JSON array of positive milliseconds, `node display/resources.cjs frames local/frames.json` gives mean FPS, median, 95th and 99th percentile frame time, and slow-frame counts. Record like-for-like clips from the same camera, scale, weather and battle phase.
+
+### Regular display profiles
 
 Open [Display-and-forts.cmd](../Display-and-forts.cmd) from the extracted folder, with Empire closed. The menu uses Node.js 22 or newer. The menu previews edits and asks before applying them. Select **6** to restore the previous display settings before changing profiles.
 
@@ -12,8 +36,11 @@ Open [Display-and-forts.cmd](../Display-and-forts.cmd) from the extracted folder
 | 2 • Fullscreen | 3840 × 2160 for detail. Test text, tooltip size, click alignment and switching applications. |
 | 3 • Smaller window | 2560 × 1440 if the large window clips or battles slow down. |
 | 4 • Compact | 1920 × 1080 if Windows scaling makes the game see only about 2194 × 1234 logical pixels. |
+| 8 • Easy Alt+Tab | Movable 1920 × 1080 window with room for the title bar and taskbar on this scaled desktop. Keeps graphics quality and camera controls. |
 
-The test PC reported 3840 × 2160 on the primary monitor and 2160 × 3840 on the left. The saved game configuration used 1920 × 1080 fullscreen, 8× antialiasing, ambient occlusion and the lowest unit scale. These trials turn off antialiasing, SSAO and depth of field. Windowed modes allow movement and disable edge panning. No monitor settings, GPU configuration, unit counts or thread settings change. Window coordinates are requests, and Empire may reinterpret them under DPI scaling. These are ordinary windows. Cursor capture, focus behavior and true borderless mode need separate checks.
+**For easier switching between apps**, use option 8 and launch Empire as usual. Press Alt+Tab to switch and Alt+Tab again to return. Use option 6 with Empire closed to restore the old display settings. If Empire saved a new position after you dragged the window, the restore keeps the new position.
+
+The test PC reported 3840 × 2160 on the primary monitor and 2160 × 3840 on the left. The saved game configuration used 1920 × 1080 fullscreen, 8× antialiasing, ambient occlusion and the lowest unit scale. Options 1–4 turn off antialiasing, SSAO and depth of field. Options 1, 3 and 4 disable edge panning. No monitor settings, GPU configuration, unit counts or thread settings change. Window coordinates are requests, and Empire may reinterpret them under DPI scaling. These are ordinary windows. Cursor capture, focus behavior and true borderless mode need separate checks.
 
 Compare the same 60-second battle segment with the same camera, effects, weather and unit scale. Watch for tiny text, cursor mismatch, panning when crossing monitors, flashing or stutter. Try one larger font step in the DarthMod launcher if needed. Check diplomacy and unit cards for clipping. [Empire Modern UI](https://www.nexusmods.com/empiretotalwar/mods/29) advertises scaled UI and borderless support. It is an external candidate with unverified compatibility with this setup and is excluded from this kit.
 

@@ -1,0 +1,249 @@
+'use strict';
+const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict');
+const {spawnSync,execFileSync}=require('node:child_process');
+const {createHash,randomUUID}=require('node:crypto');
+const {worktrees,coordinator}=require('./lock.cjs');
+const roots=worktrees(), main=roots[0], guard=coordinator(roots);
+const queue=path.join(guard.folder,'requests'), history=path.join(guard.folder,'history');
+const modelRoots=roots.filter(r=>fs.existsSync(path.join(r,'display/uppland.cjs')));
+const scripts=path.join(process.env.APPDATA||'.','The Creative Assembly','Empire','scripts');
+const script=path.join(scripts,'user.empire_script.txt');
+const prefs=path.join(scripts,'preferences.empire_script.txt');
+const digest=b=>createHash('sha256').update(b).digest('hex');
+const stamp=f=>fs.existsSync(f)?digest(fs.readFileSync(f)):null;
+const read=f=>fs.readFileSync(f,'utf8');
+const jobs={
+  display:['Check menu margins during another borderless battle','display/play.cjs','play'],
+  firing:['Late, Österbottens vs Bavarian line, check drill and movement','research/firing/session.cjs','volley-custom'],
+  animation:['Observe animation transitions and the Fall 01 infantry study'],
+  movement:['Isolate Österbottens charge, reforming and melee transitions'],
+  models:['Uppland cards, uniforms and officers','display/uppland.cjs','play'],
+  naval:['Swedish ship appearance and gun positions','research/naval/sea-trial.cjs','run'],
+  sound:['Verify event triggers, morale detection and voice levels'],
+  regiments:['Verify 26 units and halt / release in r12','research/reserves/session.cjs','trial','regiments'],
+  reserves:['Compare reserve placements using r12','research/reserves/session.cjs','trial','baseline']
+};
+function job(name){
+  assert(Object.hasOwn(jobs,name),'Choose '+Object.keys(jobs).join(', '));
+  return path.join(queue,name+'.json');
+}
+function write(file,data) {
+  fs.mkdirSync(path.dirname(file),{recursive:true});
+  fs.writeFileSync(file,JSON.stringify(data,null,2)+'\n',{flag:'wx'});
+}
+function record(data){
+  write(path.join(history,Date.now()+'-'+randomUUID()+'.json'),{at:new Date().toISOString(),...data});
+}
+function request(name,note=''){
+  const file=job(name);
+  try { write(file,{name,requested:new Date().toISOString(),note:note.replace(/[\x00-\x1f]/g,' ').slice(0,320)}); }
+  catch(e){ if(e.code!=='EEXIST')throw e; return false; }
+  return true;
+}
+function pending(){
+  return Object.keys(jobs).filter(n=>fs.existsSync(job(n))).map(n=>{
+    const r=JSON.parse(read(job(n)));
+    assert(r.name===n && typeof r.requested==='string' && typeof r.note==='string');
+    return r;
+  }).sort((a,b)=>a.requested.localeCompare(b.requested));
+}
+function archive(name,reason){
+  assert(['done','cancel'].includes(reason));
+  const file=job(name);
+  fs.mkdirSync(history,{recursive:true});
+  fs.renameSync(file,path.join(history,Date.now()+'-'+name+'-'+reason+'-'+randomUUID()+'.json'));
+}
+function annotate(name,text){
+  const file=job(name), temp=path.join(queue,randomUUID()+'.tmp');
+  const row=JSON.parse(read(file));
+  assert(row.name===name && typeof row.note==='string' && text.trim(),'Invalid request update.');
+  const note=text.replace(/[\x00-\x1f]/g,' ').slice(0,320);
+  if(row.note===note)return;
+  write(temp,{...row,note,prior:[...(row.prior||[]),{at:new Date().toISOString(),note:row.note}]});
+  fs.renameSync(temp,file);
+}
+function displayEvidence(text){
+  let released=false, covered=false, confined=false, recovered=false, resized=false, stopped=false, fitted=false;
+  for(const line of text.split(/\r?\n/)){
+    if(line.includes('Menu margins released') && covered){released=true;covered=false;}
+    if(line.includes('Menu margins covered')){
+      if(released && fitted)recovered=true;
+      covered=true;
+    }
+    if(line.includes('fitted=')){
+      fitted=line.includes('fitted=True');
+      if(released && line.includes('cursorBounds=0,0 3840x2160'))confined=true;
+      if(line.includes('4388x2468'))resized=true;
+    }
+    if(/Stopping|Leaving its window alone|Window check stopped/.test(line))stopped=true;
+  }
+  return {covered,released,confined,resized,fitted,recovered,stopped};
+}
+function displayReport(print=true){
+  const logs=[];
+  for(const root of roots)for(const dir of ['display','display-uppland']){
+    const local=path.join(root,'local',dir),log=path.join(local,'borderless.log');
+    if(!fs.existsSync(log))continue;
+    const text=read(log),e=displayEvidence(text);
+    const stats=require('../display/resources.cjs').resources(text);
+    const active=fs.existsSync(path.join(local,'active.json'));
+    const evidence=e.stopped?'helper stopped':e.recovered?'menu frame returned, scene unverified by log alone':
+      e.confined?'waiting for menu return':e.released?'frame released, battle not confirmed':
+      e.covered?'menu frame detected':'no frame detection yet';
+    if(print)console.log('  '+dir+' / '+(active?'active':'last run')+' / '+evidence);
+    logs.push({dir,active,evidence,stats,updated:fs.statSync(log).mtime.toISOString(),...e});
+  }
+  return logs;
+}
+function processes(){
+  const list=execFileSync('tasklist.exe',['/FO','CSV','/NH'],{encoding:'utf8',windowsHide:true,stdio:'pipe',timeout:10000});
+  assert(/^"[^"]+","\d+"/m.test(list),'Cannot verify Windows processes');
+  return [...list.matchAll(/^"(Empire|DME Platinum|DME_launcher)\.exe","(\d+)"/gim)].map(m=>m[1]);
+}
+function status(){
+  const sessions=guard.active(),owner=guard.owner();
+  console.log('EMPIRE  /  SHARED TEST DESK');
+  console.log('Profile    '+(sessions.map(s=>s.name).join(', ')||owner?.name||(fs.existsSync(script)?'external mod list':'no staged test')));
+  try {console.log('Running    '+(processes().join(', ')||'no game or DME launcher'));}
+  catch{console.log('Running    process check unavailable, launch requires a fresh check');}
+  displayReport();
+  const overnight=require('./overnight/status.cjs');
+  console.log(overnight.summary(overnight.snapshot()));
+  console.log('\nRequests   No automatic launches');
+  const rows=pending();
+  if(!rows.length)console.log('  No open requests');
+  for(const row of rows)console.log('  '+row.name.padEnd(12)+(row.note||jobs[row.name][0]));
+  const last=path.join(guard.folder,'checks.json');
+  if(fs.existsSync(last)){
+    const report=JSON.parse(read(last));
+    console.log('\nLast offline checks   '+report.at);
+    for(const t of report.results)console.log('  '+t.status+'  '+t.name);
+  }
+}
+function run(root,args,timeout=120000){
+  return spawnSync(process.execPath,args,{cwd:root,encoding:'utf8',windowsHide:true,timeout,maxBuffer:2**20});
+}
+function checks(){
+  // Run tests one at a time, at below-normal priority where the OS permits.
+  const os=require('node:os');
+  try {os.setPriority(0,os.constants.priority.PRIORITY_BELOW_NORMAL);} catch {}
+  const started=Date.now();
+  const snapshot=()=>[stamp(prefs),stamp(script)];
+  const before=snapshot();
+  const tests=[
+    ['Shared lock and queue',main,'coordination/check.cjs'],
+    ['Overnight safety and rotation',main,'coordination/overnight/check.cjs'],
+    ['Interrupted overnight recovery',main,'coordination/overnight/check-attempts.cjs'],
+    ['Display and transitions',main,'display/play.cjs','check'],
+    ['Process and frame timing analysis',main,'display/resources.cjs','check'],
+    ['Profile rollback and packs',main,'check.cjs'],
+    ['Infantry movement and national firing trials',main,'research/responsiveness/check.cjs'],
+    ['Threat-aware infantry decisions',main,'research/doctrine/check.cjs'],
+    ['Animation transitions',main,'research/animation/check.cjs'],
+    ['Private walk and charge settings',main,'research/animation/check-transition.cjs'],
+    ['FireLab simulated launches',main,'research/firing/check-range.cjs'],
+    ['Firing policy examples',main,'research/firing/engine/check.cjs'],
+    ['Reserves and replay analysis',main,'research/reserves/check.cjs'],
+    ['Nordstjernan model',main,'research/naval/check-nord.cjs'],
+    ['Naval launch and rollback simulation',main,'research/naval/check-trial.cjs'],
+    ['Sound cue integrity',main,'coordination/check-audio.cjs']
+  ];
+  const models=modelRoots.length===1?modelRoots[0]:null;
+  tests.push(['Uppland display helper',models,'display/uppland.cjs','check'],
+    ['Uppland menu, names and portraits',models,'models/euro_line_infantry_sweden/check-menu.cjs']);
+  const results=[];
+  for(const [name,root,...args] of tests){
+    const begin=Date.now();
+    const absent=!root || !fs.existsSync(path.join(root,args[0])) ||
+      (args[0]==='coordination/check-audio.cjs' && !fs.existsSync(path.join(root,'Sound/Brothers')));
+    const r=absent?null:run(root,args);
+    const status=!r?'SKIP':r.status===0?'PASS':'FAIL';
+    const detail=!r?'Missing project or local inputs, or multiple model worktrees.':
+      [r.stdout,r.stderr,r.error?.message].filter(Boolean).join('\n').trim().slice(-2200);
+    console.log(status+'  '+name);
+    if(status==='FAIL')console.error(detail);
+    results.push({name,status,detail,ms:Date.now()-begin});
+  }
+  const unchanged=JSON.stringify(before)===JSON.stringify(snapshot());
+  results.push({name:'Preferences and mod list unchanged during checks',status:unchanged?'PASS':'FAIL',detail:
+    unchanged?'Same file presence and hashes at both snapshots.':'Profile changed during checks. Investigate before launching.'});
+  const overnight=require('./overnight/status.cjs');
+  const readiness=overnight.snapshot();
+  const report={at:new Date().toISOString(),ms:Date.now()-started,results,logs:displayReport(false),queue:pending(),readiness,
+    summary:overnight.summary(readiness)};
+  record({event:'checks',...report});
+  const temp=path.join(guard.folder,randomUUID()+'.json');
+  write(temp,report);
+  fs.renameSync(temp,path.join(guard.folder,'checks.json'));
+  const file=path.join(guard.folder,'report.md');
+  fs.writeFileSync(file,render(report));
+  fs.writeFileSync(path.join(guard.folder,'index.html'),require('./report.cjs').page(report,main,models));
+  console.log(file);
+  if(results.some(t=>t.status==='FAIL'))process.exitCode=1;
+}
+function render(report) {
+  const passed=report.results.filter(t=>t.status==='PASS').length;
+  const lines=['# Empire • night review','',new Date(report.at).toLocaleString()+' local time • '+(report.ms/1000).toFixed(1)+' seconds',
+    '',passed+' of '+report.results.length+' offline checks passed. No game was launched by these checks.',
+    '',report.summary||'','', '## Requests at check time',''];
+  if(!report.queue.length)lines.push('No pending tests.');
+  for(const row of report.queue)lines.push('- **'+row.name+'**  '+(row.note||jobs[row.name][0]).replace(/[<>\[\]*_]/g,'\\$&'));
+  lines.push('','## Display observations','');
+  for(const l of report.logs){
+    lines.push('- '+l.dir+' • '+l.updated+' • '+l.evidence);
+    if(l.stats)lines.push('  '+require('../display/resources.cjs').describe(l.stats));
+  }
+  lines.push('','## Offline checks','');
+  for(const t of report.results)lines.push('### '+t.status+' • '+t.name+(t.ms==null?'':' • '+t.ms+' ms'),'',
+    ...t.detail.split(/\r?\n/).map(s=>'    '+s),'');
+  return lines.join('\n');
+}
+function start(name){
+  // Only an explicit, named run can start one session. Queue text is never a command.
+  assert(fs.existsSync(job(name)),'No pending request for this test.');
+  const [, ...args]=jobs[name];
+  assert(args.length,'Observation request only. No approved standalone launcher for '+name);
+  if(name==='models')assert(modelRoots.length===1,'Choose one Uppland checkout first.');
+  const root=name==='models'?modelRoots[0]:main;
+  const launcher=path.join(root,args[0]);
+  assert(fs.existsSync(launcher),'That project launcher is unavailable in this checkout.');
+  assert(read(launcher).includes('lock.cjs'),'Launcher has no shared reservation support.');
+  const checks={
+    models:['models/euro_line_infantry_sweden/check-menu.cjs'],
+    naval:['research/naval/check-nord.cjs'],
+    firing:['research/firing/check-range.cjs'],
+    regiments:['research/reserves/check.cjs'],
+    reserves:['research/reserves/check.cjs'],
+    display:['display/play.cjs','check']
+  };
+  const verified=run(root,checks[name]);
+  assert(verified.status===0,'The fresh '+name+' check failed. Request kept. '+(verified.stderr||verified.error||''));
+  assert(!guard.owner() && !guard.active().length && !fs.existsSync(script) && processes().length===0,
+    'Another test, profile or process is in use. Request kept in queue.');
+  const original=stamp(prefs);
+  assert(original,'Preferences unavailable');
+  const r=spawnSync(process.execPath,args,{cwd:root,stdio:'inherit',windowsHide:true});
+  const clean=stamp(prefs)===original && !fs.existsSync(script) && !guard.active().length && !guard.owner() && !processes().length;
+  const logs=displayReport();
+  record({name,event:'run',code:r.status,clean,logs,unattended:false});
+  assert(clean && r.status===0,'Check session and cleanup history. No follow-up launch.');
+  console.log('Session closed and profile restored. Record the outcome separately before retiring the request.');
+}
+module.exports={jobs,displayEvidence,request,pending,archive,annotate,guard,render,processes};
+if(require.main===module){
+  const [action='status',name,...detail]=process.argv.slice(2);
+  try {
+    if(action==='request')console.log(request(name,detail.join(' '))?'Queued. No launch.':'Already queued.');
+    else if(action==='note')annotate(name,detail.join(' '));
+    else if(action==='done'||action==='cancel')archive(name,action);
+    else if(action==='status')status();
+    else if(action==='check')checks();
+    else if(action==='unlock'){
+      assert(!processes().length,'Close game and DME before inspecting the abandoned lock.');
+      guard.unlock();
+      console.log('Archived the abandoned lock. Session receipts remain in force.');
+    }
+    else if(action==='start')start(name);
+    else throw Error('Use status, check, request, note, start, done, cancel or unlock.');
+  } catch(e){console.error(e.message);process.exitCode=1;}
+}

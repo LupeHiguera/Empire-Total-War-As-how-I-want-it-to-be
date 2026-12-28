@@ -4,6 +4,12 @@ Experimental add-ons for Empire: Total War with DarthMod Empire Platinum. The pr
 
 [Regimental models](models/README.md) · [Firing research](research/firing/README.md) · [Displays, forts and field tests](Field/Guide.md) · [Backlog](BACKLOG.md)
 
+## Testing across projects
+
+[Shared test queue](coordination/README.md) · [Infantry response trials](research/responsiveness/README.md) · [Drill decisions](research/doctrine/README.md) · [Animation study](research/animation/README.md)
+
+Use **Empire-Tests.cmd** on Windows for an offline check and a local report. The queue keeps models, ships, sound and battle experiments separate. Adding a request never starts the game.
+
 ## Build from source
 
 Use Node.js 22 or newer on Windows with a local copy of Empire and the matching DarthMod installation. The builders check the core pack hash and expect the active DarthMod packs in the game's data directory. No npm dependencies are required.

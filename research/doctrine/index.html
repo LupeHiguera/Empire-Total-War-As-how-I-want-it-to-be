@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Svea • When should the line fire?</title>
+<style>
+:root{--paper:#f6f3ea;--ink:#132f37;--muted:#536268;--edge:#d4cebc;--navy:#143841;--deep:#0f2932;--gold:#fac969;--celadon:#91d1bc;--red:#b34930;--rule:#436169}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:1460px;margin:auto;padding:20px clamp(14px,3.8vw,62px) 36px}
+h1,h2,h3,p,fieldset{margin:0}
+h1,h2,h3,strong{font-family:Georgia,serif;font-weight:normal;line-height:1.14}
+h1{font-size:clamp(34px,3.7vw,57px);letter-spacing:-.045em}
+h2{font-size:25px}h3{font-size:21px}
+header,.strip,.across,.choice,.numbers,.legend,.events{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.across{justify-content:space-between}
+header{border-bottom:1px solid var(--edge);padding-bottom:10px;margin-bottom:18px}
+.brand,.eyebrow,summary{font-size:11px;letter-spacing:.115em;text-transform:uppercase;font-weight:700}
+.brand{letter-spacing:.15em;display:flex;align-items:center;gap:10px}
+.brand svg{width:35px;height:37px}
+header a,p.note,.minor,.aside p{color:var(--muted);font-size:13px}
+header a{text-underline-offset:4px}
+.intro{margin:6px 0 16px;color:var(--muted)}
+button,select,input{font:inherit;color:inherit;accent-color:var(--navy);cursor:pointer}
+button,select,.orders span{border:1px solid #b3b7ae;background:transparent;padding:7px 11px;border-radius:5px;font-weight:600;font-size:14px}
+button:hover,.orders label:hover span{background:#e4e6db}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,.orders input:focus-visible+span{outline:3px solid #d87828;outline-offset:3px}
+.strip{margin:0 0 19px;gap:7px}
+.strip .eyebrow{color:var(--muted);margin-right:6px}
+button[aria-pressed=true],.orders input:checked+span{background:var(--ink);color:white;border-color:var(--ink)}
+.layout{display:grid;grid-template-columns:minmax(260px,.31fr) minmax(0,1fr);gap:clamp(14px,2.4vw,36px);align-items:start}
+.aside{padding:4px 0}
+.aside h2{margin-bottom:12px}
+fieldset{border:0;padding:0;min-width:0}
+legend,.line{font-size:14px;font-weight:600;display:block;width:100%;margin-bottom:12px}
+legend{padding:0;margin-bottom:5px}
+select{display:block;width:100%;margin-top:4px;padding:7px;font-weight:400;background:#fffef8}
+input[type=range]{margin:6px 0 0;width:100%;display:block}
+.line:has(:disabled){opacity:.54}
+output{font-variant-numeric:tabular-nums;font-weight:500;color:#526062}
+input[type=checkbox]{width:16px;height:16px;flex:none;margin:0}
+.choice{font-size:14px;gap:8px;flex-wrap:nowrap;margin-bottom:7px}
+.orders{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:14px}
+.orders span{font-size:13px;padding:7px 0;display:block;text-align:center;cursor:pointer}
+.orders input{position:absolute;opacity:0;pointer-events:none}
+summary{cursor:pointer;padding:12px 0}
+details{border-top:1px solid var(--edge);margin-top:8px}
+details p{margin:8px 0}
+.status{border-left:3px solid var(--red);padding-left:15px;margin:1px 0 14px}
+.status p{font-size:14px;color:var(--muted);margin-top:5px}
+.desk{padding:16px 20px 13px;background:var(--deep);color:#f6f3e8;border-radius:8px;box-shadow:0 8px 16px -14px #171b1e}
+.desk button{color:inherit;border-color:var(--rule)}
+.desk button:hover{background:var(--rule)}
+.threat{display:flex;align-items:center;gap:7px;font-weight:500}
+.threat svg{width:26px;color:var(--gold)}
+#clock{color:var(--gold);font-variant-numeric:tabular-nums}
+#play{min-width:68px;font-size:13px;padding:5px 9px;background:#225260}
+.timeline{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.timeline input{margin:0;accent-color:var(--gold);min-width:0}
+.timeline label,.desk .minor,.legend{font-size:12px;color:#bcd0d2}
+.readout{display:flex;gap:12px;font-size:13px;align-items:center;color:#fff3d8}
+.readout b{font-variant-numeric:tabular-nums}
+.boards{display:grid;grid-template-columns:1fr 1fr;margin:14px -6px 12px}
+.panel{padding:0 12px;min-width:0}
+.panel + .panel{border-left:1px solid var(--rule)}
+.panel .eyebrow{color:var(--gold)}
+.panel + .panel .eyebrow{color:#c3d4d5}
+.numbers{justify-content:space-between;font-size:13px;gap:5px;align-items:end;margin-top:4px}
+.numbers strong{font-size:35px;font-variant-numeric:tabular-nums;color:#fff}
+.numbers p:last-child{text-align:right}
+.numbers b{font-variant-numeric:tabular-nums}
+.field{margin:10px 0;background-color:var(--navy);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:9px 13px 9px 6px;border-radius:2px}
+.row{display:grid;grid-template-columns:24px repeat(12,1fr);align-items:center;gap:0}
+.row>span{text-align:left;color:#aec2c4;font:13px Georgia,serif}
+.offset .row:first-child .man{transform:translateX(-33.3%)}
+.offset .row:last-child .man{transform:translateX(33.3%)}
+.desk button.man{display:grid;place-content:center;background:none;padding:0;border:0;aspect-ratio:1;min-height:21px;min-width:0;border-radius:50%;position:relative}
+.man span,.key{display:inline-grid;place-content:center;font-size:clamp(11px,1.08vw,15px);font-weight:bold;width:1.18em;height:1.18em;line-height:1;text-align:center}
+.field .man:focus-visible{outline:2px solid var(--gold);outline-offset:0}
+.man[aria-current=true] span,.man:hover span{outline:1px dashed white;outline-offset:2px;border-radius:50%}
+.ready,.aim{color:var(--celadon)}.flash,.spent{color:var(--gold)}
+.flash{background:#ffe9a6;border-radius:50%;color:#53291a;box-shadow:0 0 8px #dfa451}
+.blocked,.excluded,.missed{color:#ffa78e}.forming,.loading,.hold,.brace,.melee,.withdraw{color:#d7e3de}
+.legend{justify-content:center;gap:6px 14px;border-top:1px solid var(--rule);padding-top:10px}
+.legend>span{display:inline-flex;align-items:center;gap:3px}
+.legend .key{font-size:13px}
+.phase{font-size:14px;font-weight:600}
+.why{font-size:13px;color:#c4d7d8;margin-top:3px;min-height:3em}
+.focus{margin:11px 0 13px;background:#e7e8dd;display:flex;align-items:center;gap:12px;padding:11px 15px;border-radius:5px;font-size:13px}
+.focus strong{font-size:18px;white-space:nowrap}
+.record{margin-top:12px}
+.record h3{margin-bottom:7px}
+.events{gap:6px;min-height:32px}
+.events button{font-size:12px;font-weight:500;padding:5px 8px;background:#fffef8}
+.events button:hover{border-color:var(--ink)}
+.events b{font-variant-numeric:tabular-nums}
+.event-row{display:grid;grid-template-columns:110px 1fr;align-items:center;padding:5px 0;border-top:1px solid var(--edge)}
+.event-row>span{font-size:13px;font-weight:600}
+.foot{border-top:1px solid var(--edge);margin-top:20px;padding-top:15px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.foot p{margin:7px 0;max-width:78ch;color:var(--muted);font-size:14px}
+.foot h3{font-size:19px}
+@media(min-width:1500px){body{font-size:17px}.panel{padding:0 20px}.field{padding:13px 10px}.why,.choice,.line,.phase{font-size:15px}}
+@media(max-width:1010px){.boards{grid-template-columns:1fr}.panel + .panel{border-left:0;border-top:1px solid var(--rule);padding-top:14px;margin-top:14px}.field{padding:6px 12px}.desk button.man{aspect-ratio:auto;height:28px}.man span{font-size:15px}.why{min-height:0}}
+@media(max-width:760px){main{padding-top:12px}.layout{display:flex;flex-direction:column;gap:18px}article,.aside{width:100%}.aside{order:2}.aside h2,.foot h3{font-size:23px}.foot{grid-template-columns:auto;gap:14px}.desk{padding:12px}.panel{padding:0 6px}.focus{display:block}.focus strong{display:block;margin-bottom:5px}.event-row{grid-template-columns:85px 1fr}.strip .eyebrow{display:none}.strip button{font-size:13px;padding:5px 7px}.timeline{gap:8px}.timeline label{display:none}.timeline{grid-template-columns:auto 1fr}.strip a{display:inline}}
+@media(min-width:761px){.strip a{display:none}}
+</style>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 38 40" aria-hidden="true">
+      <path d="M1 1H37V20Q37 33 19 39Q1 33 1 20Z" fill="#16465b"/>
+      <path d="M6 8l4 3 2-5 2 5 4-3-1 7H7ZM20 8l4 3 2-5 2 5 4-3-1 7H21ZM13 21l4 3 2-5 2 5 4-3-1 7H14Z" fill="#f7c668"/>
+    </svg>
+    Svea &nbsp; / &nbsp; Infantry trials
+  </div>
+  <a href="#evidence">Offline simulation · Evidence &amp; limits</a>
+</header>
+<h1>When should the line fire?</h1>
+<p class="intro">Test one opening cycle with 36 muskets. Both sides face the same threat with the same late arrivals and slow loaders.</p>
+<nav class="strip" aria-label="Example situations">
+  <span class="eyebrow">Try a situation</span>
+  <button data-case="charge">Cavalry charge</button><button data-case="exchange">Slow reloads</button>
+  <button data-case="switch">Sudden charge</button><button data-case="lanes">Straight files</button>
+  <button data-case="shaken">Officer losses</button> <a href="#controls">Adjust orders</a>
+</nav>
+<div class="layout">
+  <section class="aside" id="controls">
+    <h2>Orders &amp; conditions</h2>
+    <fieldset><legend>Player order</legend><div class="orders">
+      <label><input name="order" type="radio" value="auto"><span>AI</span></label>
+      <label><input name="order" type="radio" value="rank"><span>Ranks</span></label>
+      <label><input name="order" type="radio" value="volley"><span>Volley</span></label>
+      <label><input name="order" type="radio" value="hold"><span>Hold</span></label>
+    </div></fieldset>
+    <label class="line">Threat
+      <select id="target"><option value="charge">Charging cavalry</option><option value="horse">Halted cavalry</option><option value="turn">Cavalry charge after 3 s</option>
+      <option value="foot">Stationary infantry</option><option value="rush">Charging infantry</option></select>
+    </label>
+    <label class="line"><span class="across">Travel to contact <output for="travel"></output></span><input id="travel" type="range" min="1" max="12"></label>
+    <label class="line">Compare with
+      <select id="compare"><option value="formed">Wait for every man to form</option><option value="loaded">Wait for every reload</option><option value="front">Front rank only vs horse</option></select>
+    </label>
+    <label class="line"><span class="across">Still forming <output for="forming"></output></span><input id="forming" type="range" min="0" max="12"></label>
+    <label class="line"><span class="across">Still loading <output for="loading"></output></span><input id="loading" type="range" min="0" max="12"></label>
+    <label class="choice"><input type="checkbox" id="stagger">Stagger the files</label>
+    <label class="choice"><input type="checkbox" id="kneel">Kneeling opens a lane after firing</label>
+    <details id="staff" open><summary>Training &amp; command</summary>
+      <label class="line">Training<select id="training"><option value="recruit">Recruits</option><option value="trained">Trained regulars</option><option value="veteran">Veterans</option></select></label>
+      <label class="line"><span class="across">Morale <output for="morale"></output></span><input id="morale" type="range" min="0" max="100" step="5"></label>
+      <label class="line"><span class="across">Officers lost <output for="officers"></output></span><input id="officers" type="range" min="0" max="2"></label>
+      <label class="line"><span class="across">NCOs lost <output for="ncos"></output></span><input id="ncos" type="range" min="0" max="6"></label>
+      <label class="choice"><input id="retreat" type="checkbox">Allow the AI to withdraw</label>
+      <p id="command"></p>
+    </details>
+    <details><summary>Research &amp; variants</summary>
+      <label class="choice"><input id="rank" type="checkbox">Rank fire learned</label>
+      <label class="choice"><input id="volley" type="checkbox">Coordinated volley learned</label>
+      <p>Test a restricted doctrine. Orders use the available drill if a requested one is missing. Hold always takes priority.</p>
+    </details>
+  </section>
+  <article>
+    <div class="status" aria-live="polite"><h2 id="outcome"></h2><p id="summary"></p></div>
+    <div class="desk">
+      <div class="across">
+        <span class="threat"><svg viewBox="0 0 30 18" aria-hidden="true"><path d="M2 2l13 6 13-6M2 9l13 6 13-6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="threat"></span></span>
+        <div class="readout"><b id="clock"></b><span id="until"></span></div>
+      </div>
+      <div class="boards" id="boards"></div>
+      <div class="legend" id="legend"></div>
+      <div class="timeline">
+        <button id="play">Play</button><input id="seek" aria-label="Simulation time" type="range" min="0" step="1">
+        <label for="seek">Scrub time</label>
+      </div>
+    </div>
+    <div class="focus"><strong id="selected"></strong><span id="detail"></span></div>
+    <section class="record">
+      <div class="across"><h3>Opening cycle</h3><span class="minor">Select an event to inspect it.</span></div>
+      <div class="event-row"><span>Responsive</span><div id="events0" class="events"></div></div>
+      <div class="event-row"><span>Reference</span><div id="events1" class="events"></div></div>
+      <p class="note">Totals show the whole cycle. The formations show the selected instant. Select any man to see his timing and lane.</p>
+    </section>
+  </article>
+</div>
+<footer class="foot" id="evidence">
+  <section><h3>What happened in Empire</h3>
+    <p>In two Late custom battle openings, Österbottens faced the Russian Regiment of Horse with <b>Can Skirmish</b> enabled. The player saw all three ranks discharge before contact. Earlier openings against horse showed only the front rank firing.</p>
+    <p>Those observations leave the exact drill, simultaneous timing, shot count and effect on later cycles unresolved.</p>
+  </section>
+  <section><h3>What this exercise assumes</h3>
+    <p>All clocks, signal delays, staffing, skipped shots and AI choices are hypothetical. A man needs a clear lane, a loaded musket and time to aim. Staggering opens lanes in this simplified plan view. Kneeling can clear a lane 0.6 seconds after a rank fires.</p>
+    <p>No connection to the game. The reference rules isolate individual behaviors. No casualties, hit chances, retreat success or second volleys are predicted.</p>
+  </section>
+</footer>
+</main>
+<noscript>This local comparison needs JavaScript enabled.</noscript>
+<script id="doctrine">
+// Pure simulation. One tick represents a tenth of a hypothetical second.
+// All timings, thresholds and lane rules are design choices.
+const Drill = (() => {
+  'use strict';
+  const FILES=12, COUNT=3*FILES, BRACE=6, TURN=30;
+  const defaults=Object.freeze({
+    target:'charge', travel:4, order:'auto', compare:'formed',
+    forming:3, loading:2, training:'trained', morale:80, officers:0, ncos:0,
+    stagger:true, kneel:false, retreat:false, rank:true, volley:true
+  });
+  const scenarios={
+    charge:{},
+    exchange:{target:'foot',forming:0,loading:7,compare:'loaded'},
+    switch:{target:'turn',travel:2,forming:0,loading:0,compare:'front'},
+    lanes:{target:'horse',order:'rank',forming:0,loading:0,stagger:false,kneel:true,compare:'front'},
+    shaken:{target:'charge',travel:5,forming:6,loading:4,training:'recruit',morale:20,officers:2,ncos:4}
+  };
+  const settings=patch=>{
+    const s={...defaults,...patch};
+    for (const key in s) if(!Object.hasOwn(defaults,key))throw Error('Unknown setting '+key);
+    for(const [key,options] of Object.entries({
+      target:['charge','horse','foot','rush','turn'],order:['auto','rank','volley','hold'],
+      compare:['formed','loaded','front'],training:['recruit','trained','veteran']
+    })) if(!options.includes(s[key]))throw Error('Invalid '+key);
+    for(const [key,min,max] of [['travel',1,12],['forming',0,12],['loading',0,12],['morale',0,100],['officers',0,2],['ncos',0,6]]){
+      if(!Number.isInteger(s[key]) || s[key]<min || s[key]>max)throw Error('Invalid '+key);
+    }
+    for(const key of ['stagger','kneel','retreat','rank','volley']){
+      if(typeof s[key]!=='boolean')throw Error('Invalid '+key);
+    }
+    return s;
+  };
+  function staff(s){
+    const training={recruit:.2,trained:.65,veteran:1}[s.training];
+    const cohesion=.35*training+.25*s.morale/100+.2*(1-s.officers/2)+.2*(1-s.ncos/6);
+    const friction=1-cohesion;
+    return {cohesion,
+      signal:8+Math.round(15*friction), aim:6+Math.round(8*friction),
+      cadence:18+Math.round(16*friction), grace:7+Math.round(12*friction),
+      threshold:.6+.3*cohesion};
+  }
+  function muster(s,staff){
+    // Two disjoint, repeatable samples. A delayed soldier occupies his lane
+    // throughout, even while he is moving. This errs on the side of holding.
+    return Array.from({length:COUNT},(_,id)=>{
+      const rank=1+Math.floor(id/FILES), file=1+id%FILES;
+      const slot=(id*13+7)%COUNT;
+      const formed=slot<s.forming?42+(slot%6)*7:0;
+      const loaded=slot>=COUNT-s.loading?39+(slot%7)*6:0;
+      const aim=Math.max(formed,loaded)+staff.aim+id%3;
+      const x=(file-1)*.85+(s.stagger?(rank-2)*.85/3:0);
+      return {id,rank,file,x,formed,loaded,aim};
+    });
+  }
+  // Parallel shots aimed straight ahead. Each standing body is represented by
+  // a .182-unit radius. Kneeling is an optional clearance assumption.
+  function blocker(men,m,kneelAt,t){
+    return men.find(f=>f.rank<m.rank && Math.abs(m.x-f.x)<=.182 && !(kneelAt[f.id]<=t));
+  }
+  function contact(s){
+    if(s.target==='horse'||s.target==='foot')return null;
+    return s.travel*10+(s.target==='turn'?TURN:0);
+  }
+  // An approaching threat is evaluated from the present tick. The AI cannot
+  // see a future change of course while the riders are stationary.
+  function eta(s,t){
+    if(s.target==='turn'&&t<TURN)return Infinity;
+    const impact=contact(s);
+    return impact===null?Infinity:impact-t;
+  }
+  function order(s,staff,t,due,groups,current){
+    if(s.order==='hold')return ['hold','Player ordered a ceasefire.'];
+    if(!s.rank&&!s.volley)return ['hold','Neither drill has been learned.'];
+    if(s.order!=='auto'){
+      if(s[s.order])return [s.order,'Player selected the drill.'];
+      return [s.rank?'rank':'volley','Requested drill unavailable. Use the learned drill.'];
+    }
+    const time=eta(s,t);
+    if(s.retreat && staff.cohesion<.4 && s.morale<30 && time>staff.signal+15 && time<=80)
+      return ['withdraw','Shaken line with room to retire. Withdrawal permitted.'];
+    if(!s.rank || !s.volley)return [s.rank?'rank':'volley','Only one drill learned.'];
+    const finish=Math.max(0,due-t)+(groups-1)*staff.cadence;
+    // Preserve an existing rank signal if a replacement could never arrive.
+    if(current==='rank' && time<=staff.signal+BRACE && time<=finish+BRACE)
+      return ['rank','A new signal would arrive too late. Keep the current order.'];
+    return time<=finish+BRACE ?
+      ['volley','Rank sequence would run into the time reserved for melee.'] :
+      ['rank',time===Infinity?'No closing threat. Keep the ranks in sequence.':'Time remains for the rank sequence.'];
+  }
+  function simulate(patch={},rule='responsive'){
+    if(!['responsive','formed','loaded','front'].includes(rule))throw Error('Unknown comparison');
+    const s=settings(patch), command=staff(s), men=muster(s,command);
+    const impact=contact(s), end=impact??130;
+    const mounted=['horse','charge','turn'].includes(s.target);
+    const frontOnly=rule==='front'&&mounted;
+    const waiting=new Set(men.filter(m=>!frontOnly||m.rank===1).map(m=>m.id));
+    const fired=men.map(()=>null), crouch=men.map(()=>Infinity), decisions=[],frames=[];
+    const gate=rule==='formed'?Math.max(...men.map(m=>m.formed)):
+      rule==='loaded'?Math.max(...men.map(m=>m.loaded)):0;
+    let mode=null, reason='',due=command.signal, phase='',scope=[],withdrawn=false;
+    const event=(at,kind,detail={})=>decisions.push({at,kind,mode,...detail});
+    for(let t=0;t<=end;t++){
+      const time=eta(s,t);
+      const pending=men.filter(m=>waiting.has(m.id));
+      const ranks=[...new Set(pending.map(m=>m.rank))];
+      const group=()=>mode==='rank'?pending.filter(m=>m.rank===ranks[0]):pending;
+      let sent=0, need=0, ready=0;
+      scope=[];
+      if(withdrawn)phase='withdraw';
+      else if(time<=0){
+        phase='melee';
+        event(t,phase);
+      }else if(time<=BRACE){
+        phase='brace';
+        if(time===BRACE)event(t,phase);
+      }else if(!pending.length)phase='complete';
+      else{
+        const [next,why]=order(s,command,t,due,ranks.length,mode);
+        reason=why;
+        if(mode!==next){
+          mode=next;
+          due=t+command.signal;
+          event(t,'order',{reason});
+        }
+        if(mode==='hold')phase='hold';
+        else if(mode==='withdraw'){
+          phase='withdraw';
+          withdrawn=true;
+        }else{
+          const candidates=group();
+          scope=candidates.map(m=>m.id);
+          const prepared=candidates.filter(m=>m.aim<=t);
+          ready=prepared.length;
+          need=Math.ceil(candidates.length*command.threshold);
+          const allowed=prepared.filter(m=>!blocker(men,m,crouch,t));
+          const depleted=t>=due+command.grace;
+          const urgent=time<=BRACE+3;
+          const enough=ready>=need;
+          const skip=mode==='rank'&&depleted&&ranks.length>1&&
+            pending.some(m=>m.rank>ranks[0]&&m.aim<=t);
+          if(t<due)phase='signal';
+          else if(t<gate)phase=rule;
+          else if(!enough&&!depleted&&!urgent)phase='gather';
+          else if(!allowed.length&&!skip)phase=prepared.length?'blocked':'gather';
+          else{
+            for(const m of candidates)waiting.delete(m.id);
+            for(const m of allowed){
+              fired[m.id]=t;
+              if(s.kneel&&mode==='rank'&&m.rank<3)crouch[m.id]=t+6;
+            }
+            sent=allowed.length;
+            phase=sent?'fire':'skip';
+            event(t,phase,{ids:allowed.map(m=>m.id),scope,ready,need,
+              rank:mode==='rank'?ranks[0]:null,trigger:enough?'quorum':urgent?'urgency':'wait limit'});
+            due=t+command.cadence;
+          }
+        }
+      }
+      frames.push({phase,mode,reason,due,ready,need,sent,scope});
+    }
+    const volleys=decisions.filter(e=>e.kind==='fire');
+    const count=fired.filter(t=>t!==null).length;
+    return {s,rule,men,command,frontOnly,impact,end,gate,fired,crouch,frames,decisions,volleys,count};
+  }
+  function inspect(run,t,id){
+    if(!Number.isInteger(t)||t<0||t>run.end||!Number.isInteger(id)||id<0||id>=COUNT)throw Error('Invalid selection');
+    const m=run.men[id], frame=run.frames[t], shot=run.fired[id];
+    const hit=blocker(run.men,m,run.crouch,t);
+    let state;
+    if(shot!==null&&shot<=t)state=t-shot<4?'flash':'spent';
+    else if(['brace','melee','withdraw','hold'].includes(frame.phase))state=frame.phase;
+    else if(run.frontOnly&&m.rank>1)state='excluded';
+    else if(run.decisions.some(e=>e.at<=t&&e.scope?.includes(id)))state='missed';
+    else if(t<m.formed)state='forming';
+    else if(t<m.loaded)state='loading';
+    else if(t<m.aim)state='aim';
+    else if(hit)state='blocked';
+    else state='ready';
+    return {state,blocker:hit?.id};
+  }
+  return {settings,defaults,scenarios,simulate,inspect,order,staff,eta,contact,blocker,FILES,COUNT,BRACE,TURN};
+})();
+</script>
+<script id="interface">
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const format=t=>(t/10).toFixed(1)+' s';
+  const label=id=>'Rank '+['I','II','III'][Math.floor(id/Drill.FILES)]+', file '+(1+id%Drill.FILES);
+  const orders={rank:'Rank fire',volley:'Volley',hold:'Hold',withdraw:'Withdraw'};
+  const states={
+    forming:['◌','Forming'],loading:['↻','Loading'],aim:['↑','Aiming'],ready:['●','Ready'],
+    blocked:['×','Blocked'],flash:['✴','Firing'],spent:['◆','Fired'],
+    missed:['–','Missed release'],excluded:['–','Front only'],hold:['–','Holding'],
+    brace:['∧','Bracing'],melee:['+','In melee'],withdraw:['↓','Retiring']
+  };
+  const comparison={formed:'Wait for alignment',loaded:'Wait for reloads',front:'Front vs horse'};
+  const description={
+    formed:'The reference holds until the last man is in position.',
+    loaded:'The reference holds until the last musket is loaded.',
+    front:'The reference admits only the front rank against mounted targets.'
+  };
+  const fields=Object.keys(Drill.defaults).filter(k=>k!=='order');
+  const presets=[...document.querySelectorAll('[data-case]')];
+  const radios=[...document.querySelectorAll('input[name="order"]')];
+  const boards=[[],[]];
+  let runs,selected=0,person=0,playing=null;
+  for(const side of [0,1]){
+    const panel=document.createElement('section');
+    panel.className='panel';
+    panel.innerHTML='<div class="eyebrow" id="name'+side+'"></div>'+
+      '<div class="numbers"><p><strong id="count'+side+'"></strong> / 36 fired</p><p class="minor" id="first'+side+'"></p></div>'+
+      '<div class="field" id="field'+side+'"></div><div class="phase" id="phase'+side+'"></div><div class="why" id="why'+side+'"></div>';
+    $('boards').append(panel);
+    for(let r=0;r<3;r++){
+      const row=document.createElement('div');
+      row.className='row';
+      row.innerHTML='<span>'+['I','II','III'][r]+'</span>';
+      for(let f=0;f<Drill.FILES;f++){
+        const id=r*Drill.FILES+f, man=document.createElement('button');
+        man.className='man';
+        man.innerHTML='<span></span>';
+        man.addEventListener('click',()=>{pause();person=id;selected=side;draw();});
+        man.addEventListener('keydown',event=>{
+          const delta={ArrowRight:1,ArrowLeft:-1,ArrowUp:-Drill.FILES,ArrowDown:Drill.FILES}[event.key];
+          if(!delta)return;
+          event.preventDefault();
+          const next=boards[side][id+delta];
+          if(next){next.click();next.focus();}
+        });
+        row.append(man);
+        boards[side].push(man);
+      }
+      $('field'+side).append(row);
+    }
+  }
+  for(const state of ['forming','loading','aim','ready','blocked','flash','spent','missed']){
+    const key=document.createElement('span');
+    key.innerHTML='<span class="key '+state+'">'+states[state][0]+'</span>'+states[state][1];
+    $('legend').append(key);
+  }
+  function setExample(key){
+    const opts=Drill.settings(Drill.scenarios[key]);
+    for(const k of fields){
+      if(typeof opts[k]==='boolean')$(k).checked=opts[k];
+      else $(k).value=opts[k];
+    }
+    for(const r of radios)r.checked=r.value===opts.order;
+    person=0;selected=0;
+    if(key==='shaken')$('staff').open=true;
+    render(key);
+  }
+  function read(){
+    const o={order:radios.find(r=>r.checked).value};
+    for(const k of fields){
+      const el=$(k);
+      o[k]=el.type==='checkbox'?el.checked:el.type==='range'?Number(el.value):el.value;
+    }
+    return o;
+  }
+  function eventLabel(e){
+    if(e.kind==='order')return orders[e.mode];
+    if(e.kind==='fire')return (e.rank?'Rank '+e.rank:'Volley')+' · '+e.ids.length;
+    return {skip:'Rank '+e.rank+' held',brace:'Brace',melee:'Contact'}[e.kind];
+  }
+  function report(run,side){
+    $('field'+side).classList.toggle('offset',run.s.stagger);
+    $('name'+side).textContent=side?comparison[run.rule]:'Responsive line';
+    $('count'+side).textContent=run.count;
+    const first=run.volleys[0];
+    $('first'+side).textContent=first?'First shot '+format(first.at):'No discharge';
+    const row=$('events'+side);
+    row.replaceChildren();
+    for(const e of run.decisions){
+      const button=document.createElement('button');
+      button.innerHTML='<b>'+format(e.at)+'</b> '+eventLabel(e);
+      if(e.reason)button.title=e.reason;
+      button.onclick=()=>{
+        pause();selected=side;
+        person=e.ids?.[0]??e.scope?.[0]??person;
+        $('seek').value=e.at;
+        draw();
+      };
+      row.append(button);
+    }
+  }
+  function render(key){
+    pause();
+    const s=read();
+    for(const p of presets)p.setAttribute('aria-pressed',String(p.dataset.case===key));
+    const a=Drill.simulate(s), b=Drill.simulate(s,s.compare);
+    runs=[a,b];
+    $('travel').disabled=a.impact===null;
+    const units={travel:' s',forming:' / 36',loading:' / 36',officers:' / 2',ncos:' / 6',morale:' / 100'};
+    for(const k in units){
+      document.querySelector('output[for="'+k+'"]').value=$(k).disabled?'No contact':s[k]+units[k];
+    }
+    const c=a.command;
+    $('command').textContent='Signal delay '+format(c.signal)+' · Rank interval '+format(c.cadence)+
+      ' · Initial readiness target '+Math.ceil(c.threshold*36)+' of 36 or '+Math.ceil(c.threshold*12)+' of 12.';
+    const end=a.impact===null?'over 13 seconds':'before contact';
+    const withdrew=a.frames.at(-1).phase==='withdraw';
+    $('outcome').textContent=withdrew?'The AI calls for withdrawal.':
+      a.count===0?'The responsive line holds its fire '+end+'.':a.count+' of 36 muskets fire '+end+'.';
+    const t1=a.volleys[0]?.at, t2=b.volleys[0]?.at;
+    let diff='The reference fires '+b.count+' of 36.';
+    if(t1!==undefined&&t2!==undefined&&t1!==t2)diff+=' Its first shot is '+format(Math.abs(t1-t2))+(t2>t1?' later.':' earlier.');
+    $('summary').textContent=diff+' '+(s.compare==='front'&&!b.frontOnly?
+      'Both rules include every rank against infantry.':description[s.compare]);
+    $('seek').max=a.end;
+    $('seek').value=key==='switch'?a.volleys.at(-1)?.at??0:t1??t2??a.end;
+    if(key==='charge')person=a.men.find(m=>m.formed>0).id;
+    if(key==='exchange')person=a.men.find(m=>m.loaded>0).id;
+    if(key==='lanes'||key==='switch')person=Drill.FILES;
+    runs.forEach(report);
+    draw();
+  }
+  function draw(){
+    const t=Number($('seek').value), base=runs[0];
+    const time=Drill.eta(base.s,t);
+    $('clock').textContent=format(t);
+    $('seek').setAttribute('aria-valuetext',format(t));
+    const foot=['foot','rush'].includes(base.s.target);
+    $('threat').textContent=(foot?'Infantry':'Cavalry')+(time===Infinity?' halted':time===0?' at the line':' closing');
+    $('until').textContent=time===Infinity?'No approach':time===0?'Contact':format(time)+' to contact';
+    for(const [side,run] of runs.entries()){
+      const frame=run.frames[t], name=orders[frame.mode];
+      const title={formed:'Waiting for alignment',loaded:'Waiting for reloads',hold:'Holding fire',
+        signal:'Awaiting the signal',gather:'Gathering the line',blocked:'Lane obstructed',
+        fire:frame.sent+' muskets discharge',skip:'No clear shot',complete:'Cycle complete',
+        brace:'Prepare for melee',melee:'Melee',withdraw:'Withdrawal ordered'};
+      const fired=run.decisions.find(e=>e.at===t&&e.kind==='fire');
+      const release={quorum:'Readiness target met.',urgency:'Contact is imminent.','wait limit':'Waiting time expired.'};
+      const why={formed:'Last man due in place at '+format(run.gate)+'.',
+        loaded:'Last reload due at '+format(run.gate)+'.',
+        gather:frame.ready+' aimed, seeking '+frame.need+'. Waiting is limited once a clear shot is available.',
+        blocked:'A standing man ahead blocks every prepared musket in this group.',
+        complete:'All groups had their turn. Men who missed the release wait for the next cycle.',
+        fire:fired?frame.ready+' aimed. '+(frame.ready-frame.sent)+' blocked. '+release[fired.trigger]:'',
+        skip:'This rank has no safe, aimed muskets. Give the next rank its turn.',
+        brace:'No more releases. The last 0.6 seconds are reserved for contact.',
+        melee:'Fire control passes to melee. No damage is estimated.',
+        withdraw:'Withdrawal is permitted. The exercise stops issuing orders here.'};
+      $('phase'+side).textContent=(frame.mode&& !['hold','withdraw','brace','melee'].includes(frame.phase)?name+' · ':'')+title[frame.phase];
+      $('why'+side).textContent=why[frame.phase]||frame.reason;
+      for(const [id,button] of boards[side].entries()){
+        const {state}=Drill.inspect(run,t,id);
+        const [symbol,text]=states[state], active=id===person&&side===selected;
+        if(button.firstChild.className!==state){
+          button.firstChild.className=state;
+          button.firstChild.textContent=symbol;
+          button.title=label(id)+' · '+text;
+          button.setAttribute('aria-label',$('name'+side).textContent+' · '+button.title);
+        }
+        button.setAttribute('aria-current',String(active));
+        button.tabIndex=id===person?0:-1;
+      }
+    }
+    const r=runs[selected], m=r.men[person], info=Drill.inspect(r,t,person);
+    const details=[states[info.state][1]];
+    if(m.formed)details.push('Due in position at '+format(m.formed));
+    if(m.loaded)details.push('Reload due at '+format(m.loaded));
+    details.push('Earliest aim at '+format(m.aim));
+    if(info.blocker!==undefined)details.push('Lane blocked by '+label(info.blocker).toLowerCase());
+    const released=r.decisions.find(e=>e.scope?.includes(person));
+    if(r.fired[person]!==null)details.push('Shot at '+format(r.fired[person]));
+    else if(released)details.push('Missed '+format(released.at)+' release'+(released.at<m.aim?' while unready':' with lane blocked'));
+    else details.push('No shot this cycle');
+    $('selected').textContent=(selected?'Reference':'Responsive')+' · '+label(person);
+    $('detail').textContent=details.join(' · ');
+  }
+  function pause(){
+    if(playing!==null)clearInterval(playing);
+    playing=null;$('play').textContent='Play';
+  }
+  $('play').onclick=()=>{
+    if(playing!==null)return pause();
+    if(Number($('seek').value)>=runs[0].end)$('seek').value=0;
+    $('play').textContent='Pause';
+    draw();
+    playing=setInterval(()=>{
+      $('seek').stepUp();draw();
+      if(Number($('seek').value)>=runs[0].end)pause();
+    },100);
+  };
+  $('seek').oninput=()=>{pause();draw();};
+  $('controls').oninput=()=>render();
+  for(const p of presets)p.onclick=()=>setExample(p.dataset.case);
+  setExample('charge');
+})();
+</script>
+</body>
+</html>

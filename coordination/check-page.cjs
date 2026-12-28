@@ -1,0 +1,39 @@
+'use strict';
+// Optional rendering check with existing Playwright and Chrome.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {pathToFileURL,fileURLToPath}=require('node:url');
+const {chromium}=require('playwright');
+const {page}=require('./report.cjs');
+const root=path.resolve(__dirname,'..');
+const folder=path.join(root,'local/coordination');
+const example={queue:[{name:'test',note:'<script>bad</script>'}],at:new Date(),results:[]};
+assert(!page(example,root).includes('<script>'));
+async function test(){
+  const chrome=process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe';
+  const browser=await chromium.launch({headless:true,executablePath:fs.existsSync(chrome)?chrome:undefined,
+    args:['--disable-background-networking','--disable-sync','--disable-component-update']});
+  try {
+    const tab=await browser.newPage({offline:true});
+    const errors=[];
+    tab.on('pageerror',e=>errors.push(e.message));
+    tab.on('requestfailed',req=>errors.push(req.url()));
+    await tab.goto(pathToFileURL(path.join(folder,'index.html')).href);
+    const links=await tab.locator('a').evaluateAll(nodes=>nodes.map(n=>n.href));
+    for(const link of links)assert(fs.existsSync(fileURLToPath(link)),link);
+    assert(links.length>=3);
+    const json=JSON.parse(fs.readFileSync(path.join(folder,'checks.json')));
+    assert.equal(await tab.locator('details').count(),json.results.length);
+    await tab.locator('summary').first().click();
+    assert(await tab.locator('pre').first().isVisible());
+    await tab.locator('summary').first().click();
+    for(const width of [320,390,768,1024,1400,2194,3840]){
+      await tab.setViewportSize({width,height:900});
+      assert(await tab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' overflow');
+      if(width===1400&&process.argv.includes('--preview'))
+        await tab.screenshot({path:path.join(folder,'preview.png')});
+    }
+    assert.deepEqual(errors,[]);
+    console.log('Report passed seven layout widths, safe text rendering, '+links.length+' local links and expandable results.');
+  } finally {await browser.close();}
+}
+test().catch(e=>{console.error(e.message);process.exitCode=1;});

@@ -1,0 +1,171 @@
+// Single-session display launcher. The saved DME selection is local to this installation.
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const {execFileSync, spawn} = require('node:child_process');
+const {createHash} = require('node:crypto');
+const {setTimeout: delay} = require('node:timers/promises');
+const root = path.resolve(__dirname, '..');
+const local = path.join(root, 'local', 'display');
+const helper = path.join(local, 'EmpireBorderless.exe');
+const source = path.join(__dirname, 'EmpireBorderless.cs');
+const steamDir = path.join(process.env['ProgramFiles(x86)'] || '', 'Steam');
+const steam = path.join(steamDir, 'Steam.exe');
+const game = path.join(steamDir, 'steamapps', 'common', 'Empire Total War');
+const exe = path.join(game, 'Empire.exe');
+const data = path.join(game, 'data');
+const scripts = path.join(process.env.APPDATA || '', 'The Creative Assembly', 'Empire', 'scripts');
+const prefs = path.join(scripts, 'preferences.empire_script.txt');
+const user = path.join(scripts, 'user.empire_script.txt');
+const receipt = path.join(local, 'active.json');
+const before = path.join(local, 'preferences.before');
+const during = path.join(local, 'preferences.during');
+const layerKey = 'HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers';
+const read = fs.readFileSync;
+const hash = b => createHash('sha256').update(b).digest('hex');
+const run = (tool, args) => execFileSync(tool, args, {encoding:'utf8',windowsHide:true}).trim();
+const oldLayer = 'HIGHDPIAWARE', newLayer = '~ DPIUNAWARE';
+const dmeHash = '10f400bba723d8a0f1844e7744dd6fb810a45a0532eab69d65f72fe639d4b02c';
+
+function currentLayer() {
+  const result = run('reg.exe', ['query',layerKey,'/v',exe]);
+  const match = result.match(/\sREG_SZ\s+([^\r\n]+)$/);
+  assert(match, 'Unexpected Windows compatibility value for Empire.');
+  return match[1].trim();
+}
+function changeLayer(from, to) {
+  assert.equal(currentLayer(), from, 'Empire compatibility value changed. Leaving it alone.');
+  run('reg.exe', ['add',layerKey,'/v',exe,'/t','REG_SZ','/d',to,'/f']);
+  assert.equal(currentLayer(), to);
+}
+function running(name) {
+  return run('tasklist.exe', ['/FI','IMAGENAME eq '+name,'/FO','CSV','/NH'])
+    .toLowerCase().includes('"'+name.toLowerCase()+'"');
+}
+function closed() {
+  for (const name of ['Empire.exe','DME Platinum.exe','DME_launcher.exe'])
+    assert(!running(name), 'Close '+name+' first.');
+  for (const file of ['research/firing/session/receipt.json','local/reserves/active.json'])
+    assert(!fs.existsSync(path.join(root,file)), 'A battle test is active.');
+}
+function build(test=false) {
+  fs.mkdirSync(local,{recursive:true});
+  const target = test ? path.join(local,'CheckDisplay.exe') : helper;
+  if (test || !fs.existsSync(helper) || fs.statSync(helper).mtimeMs < fs.statSync(source).mtimeMs) {
+    const compiler = path.join(process.env.SystemRoot,'Microsoft.NET','Framework64','v4.0.30319','csc.exe');
+    const args = ['/nologo','/target:exe','/optimize+','/out:'+target,source];
+    if (test) args.push('/main:CheckDisplay',path.join(__dirname,'CheckDisplay.cs'));
+    run(compiler,args);
+  }
+  if (test) console.log(run(target,[]));
+}
+function modList() {
+  // A known-good DME-only list, checked against an earlier baseline launch.
+  const names = ['campaign','BSM_ON','Navy','Forts_OFF','darthmod','Custom','SkinPack','UnitsPack',
+    'AUM','HUDTRANS','DFMGEN','Sounds','Music_ON','Fonts1step'].map(n=>'DME_'+n+'.pack');
+  const list = Buffer.from(names.map(n=>'mod '+n+';\r\n').join(''),'utf16le');
+  assert.equal(hash(list), dmeHash, 'The saved DME selection changed. Use the DarthMod launcher.');
+  for (const name of names) assert(fs.statSync(path.join(data,name)).size > 1, 'Inactive pack '+name);
+  return list;
+}
+function settings(buf, geometry) {
+  const [x_res,y_res,width,height,dpi] = geometry;
+  assert(geometry.length===5 && geometry.every(Number.isSafeInteger));
+  assert(x_res>=1024 && y_res>=720 && dpi>=96 && dpi<=384);
+  assert(Math.abs(x_res*dpi/96-width)<=1 && Math.abs(y_res*dpi/96-height)<=1,'Check primary monitor scaling.');
+  let text = buf.toString('utf16le');
+  assert(text.startsWith('\uFEFF') && Buffer.from(text,'utf16le').equals(buf));
+  for (const [k,v] of Object.entries({x_res,y_res,x_pos:0,y_pos:0,gfx_fullscreen:false,
+    fix_window_pos:false,fix_res:true,write_preferences_at_exit:false})) {
+    const re = new RegExp('^([\\uFEFF \\t]*'+k+'[ \\t]+)[^;\\r\\n]+;', 'gm');
+    assert.equal(text.match(re)?.length,1,'Unexpected setting '+k);
+    text = text.replace(re,(_,prefix)=>prefix+v+';');
+  }
+  return Buffer.from(text,'utf16le');
+}
+function plan() {
+  closed();
+  assert(fs.existsSync(steam) && fs.existsSync(exe));
+  assert(!fs.existsSync(receipt),'Interrupted session. Run restore first.');
+  assert(!fs.existsSync(user),'A mod list already exists. Leaving it alone.');
+  assert.equal(currentLayer(),oldLayer,'Expected the original Empire-specific Windows scaling preference.');
+  build();
+  const geometry = run(helper,['geometry',exe]).split(/\s+/).map(Number);
+  const original = read(prefs), scaled = settings(original, geometry), mods = modList();
+  console.log('DarthMod only. Empire will render at '+geometry[0]+' x '+geometry[1]+
+    ' on a '+geometry[2]+' x '+geometry[3]+' desktop. Windows scaling '+Math.round(100*geometry[4]/96)+'%.');
+  console.log('This session restores preferences on exit. Changes made in game options will be temporary.');
+  return {original,scaled,mods};
+}
+function resetScaling() {
+  if (currentLayer()===newLayer) changeLayer(newLayer,oldLayer);
+  assert.equal(currentLayer(),oldLayer,'Windows scaling preference changed during the session.');
+}
+function restore() {
+  if (!fs.existsSync(receipt)) return;
+  closed();
+  const r = JSON.parse(read(receipt,'utf8'));
+  assert(r.exe===exe && r.prefs===prefs && r.mods===dmeHash);
+  if (r.layerPending!==false) resetScaling();
+  assert.equal(hash(read(before)),r.original);
+  assert.equal(hash(read(during)),r.scaled);
+  if (fs.existsSync(user)) {
+    assert.equal(hash(read(user)),r.mods,'Mod list changed. Leaving it alone.');
+    fs.unlinkSync(user);
+  }
+  const current = read(prefs);
+  if (hash(current)!==r.original) {
+    if (hash(current)!==r.scaled) fs.writeFileSync(path.join(local,'preferences.after-'+Date.now()),current,{flag:'wx'});
+    assert(read(prefs).equals(current));
+    fs.writeFileSync(prefs,read(before));
+  }
+  assert.equal(hash(read(prefs)),r.original);
+  fs.renameSync(receipt,path.join(local,'closed-'+Date.now()+'.json'));
+  console.log('Restored and checked the original preferences, Windows scaling override and mod list.');
+}
+async function play() {
+  const {original,scaled,mods} = plan();
+  fs.writeFileSync(before,original);
+  fs.writeFileSync(during,scaled);
+  const session = {exe,prefs,original:hash(original),scaled:hash(scaled),mods:hash(mods),layerPending:true};
+  fs.writeFileSync(receipt,JSON.stringify(session),{flag:'wx'});
+  try {
+    assert(read(prefs).equals(original));
+    fs.writeFileSync(user,mods,{flag:'wx'});
+    fs.writeFileSync(prefs,scaled);
+    assert(read(prefs).equals(scaled) && read(user).equals(mods));
+    changeLayer(oldLayer,newLayer);
+    const launch = spawn(steam,['-applaunch','10500'],{stdio:'ignore'});
+    await require('node:events').once(launch,'spawn');
+    launch.unref();
+    const end = Date.now()+120000;
+    while (!running('Empire.exe') && Date.now()<end) await delay(1000);
+    assert(running('Empire.exe'),'Steam launch timed out.');
+    const watcher = spawn(helper,['watch',exe],{windowsHide:true,stdio:'inherit'});
+    const result = require('node:events').once(watcher,'exit').catch(e=>[e.message]);
+    await delay(6500);
+    resetScaling();
+    session.layerPending = false;
+    fs.writeFileSync(receipt+'.new',JSON.stringify(session));
+    fs.renameSync(receipt+'.new',receipt);
+    console.log('Empire has started. The original Windows override is back in place.');
+    const [code] = await result;
+    if (code!==0) console.warn('Window check stopped. Close Empire to finish cleanup.');
+    while (running('Empire.exe')) await delay(1500);
+  } finally {
+    if (session.layerPending) resetScaling();
+    restore();
+  }
+}
+module.exports = {settings,modList};
+if (require.main===module) (async()=>{
+  if (['play','restore'].includes(process.argv[2]))
+    require('../coordination/lock.cjs').claim('display',process.argv[2]==='restore');
+  switch (process.argv[2]) {
+    case 'check': return build(true);
+    case 'play': return play();
+    case 'restore': return restore();
+    default: return plan();
+  }
+})().catch(e=>{console.error(e.message);process.exitCode=1});

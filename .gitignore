@@ -11,6 +11,8 @@
 /Sweden/manifest.json
 /prototypes/manifest.json
 /research/firing/evidence.json
+/research/firing/logs/
+/research/firing/session/
 
 # Local game files, extracted references and profile backups
 /local/

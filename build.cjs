@@ -89,6 +89,12 @@ formats.unit_to_unit_abilities_junctions='ss';
 const techs=fragments('technologies');
 const people=fragments('battle_personalities',[...patch5,...db],'sssss').map(r=>r.row);
 const abilityLinks=get('unit_to_unit_abilities_junctions','ss');
+// Other experiments can inspect the same validated records without rebuilding
+// the whole Swedish collection or touching its manifests.
+if(require.main!==module){
+  module.exports={hash,entries,db,patch5,formats,fragments,unique,units,land,abilityLinks,get,u32,str,expected};
+  return;
+}
 const fields={campaignCap:16,training:41,officer:4,musician:5,standardBearer:6,researchPoints:3};
 function build({name,unit,technology,changes,addAbility}){
   assert.match(name,/^[A-Za-z][A-Za-z0-9_]{2,50}$/);
