@@ -73,16 +73,18 @@ function modList() {
 const pairHash='8d6e1d996319f8ba51876b7f825a56ff0f61c4c14ed84377893875df1cece5b5';
 const upplandHash='36e4ce1da2d2c32afc3d30b0ee7b5751a17e7ef874917cc7767397adb9be8473';
 const showcaseHash='7c5dcafd6004b6c4076b2674c8c3b87ac73a2af9f61c66563bce671a1d27d712';
+const movementHash='3bb5ef85cc2c940f89aec5038115d203c376f808edd05c66a27595b071ad8788';
 const isUppland=mode=>['uppland','replies','showcase'].includes(mode);
 function kitFor(mode){
   if(mode===true)return require('../research/paired/session.cjs');
+  if(mode==='movement')return require('../research/movement/session.cjs');
   if(mode==='showcase')return require('../research/showcase/session.cjs');
   if(mode==='uppland')return require('../research/uppland/session.cjs');
   if(mode==='replies')return require('../research/uppland/session.cjs').replies;
   assert.equal(mode,false);
   return null;
 }
-const expectedMods=mode=>mode==='showcase'?showcaseHash:isUppland(mode)?upplandHash:mode?pairHash:dmeHash;
+const expectedMods=mode=>mode==='movement'?movementHash:mode==='showcase'?showcaseHash:isUppland(mode)?upplandHash:mode?pairHash:dmeHash;
 function settings(buf, geometry, paired=false) {
   const [x_res,y_res,width,height,dpi] = geometry;
   assert(geometry.length===5 && geometry.every(Number.isSafeInteger));
@@ -118,12 +120,16 @@ function plan(paired=false) {
     if(paired==='replies'||paired==='showcase')console.log('Seven selection and movement events use a higher volume setting across nations. Guard and Fire at Will are unchanged.');
     if(paired==='showcase')console.log('Load Svea_1712 for pikes and muskets or Svea_1775 for grenadiers and line. Six Swedish cards per army.');
     else console.log('Load Svea_Uppland for Swedish line and Upplands. Optional Svea_Officers compares the command group.');
+  }else if(paired==='movement'){
+    console.log('Movement • attended single-player custom battles only. G groups are previews. M cards isolate a single unit.');
+    console.log(kit.buffers.length>1?'Load Svea_M00_Source then Svea_M01_Control. For a quick look try Svea_G1_Ready. Save one new replay per lineup.':
+      'No dry preset. Use Late, Sweden vs one Bavarian line. Compare the original 690 and private Control 681 first.');
   }else if(paired){
     console.log('Single-player custom battles only. New Swedish test card B, no observer or campaign changes.');
     console.log(kit.buffers.length>1?'Load Svea_1A_Line then Svea_1B_Line. Save distinct new replays.':
       'No matching dry preset available. Use Late, original Österbottens then B vs one Bavarian line.');
   }
-  console.log((isUppland(paired)?'Uppland. ':paired?'Paired test. ':'DarthMod only. ')+'Empire will render at '+geometry[0]+' x '+geometry[1]+
+  console.log((isUppland(paired)?'Uppland. ':paired==='movement'?'Movement. ':paired?'Paired test. ':'DarthMod only. ')+'Empire will render at '+geometry[0]+' x '+geometry[1]+
     ' on a '+geometry[2]+' x '+geometry[3]+' desktop. Windows scaling '+Math.round(100*geometry[4]/96)+'%.');
   console.log('This session restores preferences on exit. Changes made in game options will be temporary.');
   return {original,scaled,mods,kit};
@@ -136,10 +142,10 @@ function restore() {
   if (!fs.existsSync(receipt)) return;
   closed();
   const r = JSON.parse(read(receipt,'utf8'));
-  assert([r.uppland,r.replies,r.paired,r.showcase].filter(Boolean).length<=1,'Ambiguous display session');
-  const mode=r.showcase?'showcase':r.replies?'replies':r.uppland?'uppland':Boolean(r.paired);
+  assert([r.uppland,r.replies,r.paired,r.showcase,r.movement].filter(Boolean).length<=1,'Ambiguous display session');
+  const mode=r.movement?'movement':r.showcase?'showcase':r.replies?'replies':r.uppland?'uppland':Boolean(r.paired);
   assert(r.exe===exe && r.prefs===prefs && r.mods===expectedMods(mode));
-  const extension=kitFor(mode),journal=r.showcase||r.replies||r.uppland||r.paired;
+  const extension=kitFor(mode),journal=r.movement||r.showcase||r.replies||r.uppland||r.paired;
   if (r.layerPending!==false) resetScaling();
   assert.equal(hash(read(before)),r.original);
   assert.equal(hash(read(during)),r.scaled);
@@ -164,7 +170,7 @@ async function play(paired=false) {
   fs.writeFileSync(before,original);
   fs.writeFileSync(during,scaled);
   const session = {exe,prefs,original:hash(original),scaled:hash(scaled),mods:hash(mods),layerPending:true};
-  if(kit)session[isUppland(paired)?paired:'paired']=kit.journal;
+  if(kit)session[paired===true?'paired':paired]=kit.journal;
   function persist(){
     const temp=receipt+'.'+randomUUID()+'.tmp';
     fs.writeFileSync(temp,JSON.stringify(session),{flag:'wx',flush:true});
@@ -205,12 +211,13 @@ async function play(paired=false) {
 }
 module.exports = {settings,modList,expectedMods};
 if (require.main===module) (async()=>{
-  if (['play','paired','uppland','replies','showcase','restore'].includes(process.argv[2]))
+  if (['play','paired','uppland','replies','showcase','movement','restore'].includes(process.argv[2]))
     require('../coordination/lock.cjs').claim('display',process.argv[2]==='restore');
   switch (process.argv[2]) {
     case 'check': return build(true);
     case 'play': return play();
     case 'paired': return play(true);
+    case 'movement': return play('movement');
     case 'uppland': return play('uppland');
     case 'replies': return play('replies');
     case 'showcase': return play('showcase');

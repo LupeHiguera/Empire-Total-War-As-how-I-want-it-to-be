@@ -57,6 +57,8 @@ async function test(){
     assert.equal(await tab.locator('a[href="morale.html"]').count(),Number(hasMorale));
     const hasPair=json.results.some(t=>t.name==='Paired Swedish firing and recovery'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="paired.html"]').count(),Number(hasPair));
+    const hasMovement=json.results.some(t=>t.name==='Swedish movement cards and guard poses'&&t.status==='PASS');
+    assert.equal(await tab.locator('a[href="movement.html"]').count(),Number(hasMovement));
     const hasReview=json.results.some(t=>t.name==='Local frame review for ranks and decks'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="../../research/contact/index.html"]').count(),Number(hasReview));
     await tab.locator('summary').first().click();

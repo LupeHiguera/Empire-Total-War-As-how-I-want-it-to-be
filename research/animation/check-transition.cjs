@@ -50,7 +50,7 @@ function inspect(pack,root,wanted){
   } finally {fs.closeSync(fd);}
 }
 
-function sources(){
+function sources(reserved=''){
   const stock=['anim','main','patch','patch2','patch3','patch4','patch5'];
   const mod=['campaign','BSM_ON','Navy','Forts_OFF','darthmod','Custom','SkinPack','UnitsPack',
     'AUM','HUDTRANS','DFMGEN','Sounds','Music_ON','Fonts1step'].map(n=>'DME_'+n);
@@ -63,11 +63,13 @@ function sources(){
     for(const entry of index){
       const key=normalized(entry.name);
       assert(!internal.includes(key),'Existing private path in '+pack);
+      if(reserved)assert(!key.includes(reserved),'Private animation path in use');
       if(key.endsWith('.anim')||key.startsWith(fragDir))paths.add(key);
       if(mod.includes(pack)&&pack!=='DME_darthmod')
         assert(!key.startsWith('db\\unit_stats_land_tables\\'),'Review additional land overrides in '+pack);
     }
     for(const [key,text] of config){
+      if(reserved)assert(!text.toLowerCase().includes(reserved),'Private animation identifier in use');
       if(key===oldFragment){musket[pack]=text;continue;}
       for(const d of tables(text)){
         assert(d.name.toLowerCase()!==alias&&!d.fragments.some(s=>s.toLowerCase()===fragment),'Existing private key');
@@ -283,4 +285,5 @@ function build(){
     ' | fire '+t.fireBlend+' | ready to reload '+t.reloadBlend+' | kneel '+t.kneelOptions.join('/'));
   console.log('Local outputs in local/animation/line-transitions. No runtime behavior tested.');
 }
+module.exports={sources,changes,verifyCommands};
 if(require.main===module)build();

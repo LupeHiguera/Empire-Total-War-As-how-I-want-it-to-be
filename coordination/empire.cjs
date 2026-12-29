@@ -150,6 +150,7 @@ function checks(){
     ['Threat-aware infantry decisions',main,'research/doctrine/check.cjs'],
     ['Animation transitions',main,'research/animation/check.cjs'],
     ['Private movement, shot and reload settings',main,'research/animation/check-transition.cjs'],
+    ['Swedish movement cards and guard poses',main,'research/movement/check.cjs'],
     ['Musket sound cues and motion timing',main,'research/animation/check-cues.cjs'],
     ['Kneeling reload joins and Swedish command roles',main,'research/company/check.cjs'],
     ['Morale, cavalry contact and recovery',main,'research/morale/check.cjs'],
@@ -239,10 +240,11 @@ function launchArgs(name,options=[]){
   assert(Object.hasOwn(jobs,name),'Unknown test');
   const args=jobs[name].slice(1);
   if(!options.length)return args;
+  if(name==='movement'&&options.length===1&&options[0]==='cards')return ['display/play.cjs','movement'];
   if(name==='models'&&options.length===1&&options[0]==='sound')return ['display/play.cjs','uppland'];
   if(name==='models'&&options.length===1&&['replies','showcase'].includes(options[0]))return ['display/play.cjs',options[0]];
   assert(name==='firing'&&options.length===1&&['control','trial','paired'].includes(options[0]),
-    'Use start models with sound, replies or showcase, or start firing with control, trial or paired.');
+    'Use models with sound, replies or showcase, firing with control, trial or paired, or movement with cards.');
   if(options[0]==='paired')return ['display/play.cjs','paired'];
   return [args[0],options[0]==='control'?'observe':'volley-custom'];
 }
@@ -266,32 +268,39 @@ function start(name,options){
     display:['display/play.cjs','check']
   };
   const paired=name==='firing'&&args[1]==='paired';
+  const movement=name==='movement'&&args[1]==='movement';
   const modelCheck=args[1]==='showcase'?'research/showcase/check.cjs':args[1]==='replies'?'research/uppland/check-replies.cjs':'research/uppland/check.cjs';
-  for(const test of combined?[[modelCheck],checks.display]:paired?[['research/paired/check.cjs'],checks.display]:[checks[name]]){
+  const kitCheck=movement?'research/movement/check.cjs':paired?'research/paired/check.cjs':combined?modelCheck:null;
+  for(const test of kitCheck?[[kitCheck],checks.display]:[checks[name]]){
     const verified=run(root,test);
     assert(verified.status===0,'The fresh '+name+' check failed. Request kept. '+(verified.stderr||verified.error||''));
   }
-  const replay=paired?require('../research/paired/compare.cjs'):name==='firing'?require('../research/replays/session.cjs'):null;
+  const replay=movement?require('../research/movement/compare.cjs'):paired?require('../research/paired/compare.cjs'):name==='firing'?require('../research/replays/session.cjs'):null;
   const recordings=path.resolve(scripts,'../replays');
-  const observation=paired?replay.observe(recordings):replay?.observe(recordings,Number(args[1]==='volley-custom'));
-  if(paired)console.log('Paired firing • save one fresh recording per lineup. Start with 1A and 1B. No need to finish all six.');
+  const observation=(paired||movement)?replay.observe(recordings):replay?.observe(recordings,Number(args[1]==='volley-custom'));
+  if(movement)console.log('Movement • start with M00 and M01. Save one fresh recording per lineup. Group previews are logged separately.');
+  else if(paired)console.log('Paired firing • save one fresh recording per lineup. Start with 1A and 1B. No need to finish all six.');
   else if(observation)console.log('Firing '+(args[1]==='observe'?'control':'trial')+' • save one new replay if available. Keep earlier recordings intact.');
   assert(!guard.owner() && !guard.active().length && !fs.existsSync(script) && processes().length===0,
     'Another test, profile or process is in use. Request kept in queue.');
   const original=stamp(prefs);
   assert(original,'Preferences unavailable');
+  const witness=movement?require('../research/movement/receipt.cjs').witness(root):null;
   const r=spawnSync(process.execPath,args,{cwd:root,stdio:'inherit',windowsHide:true});
   const clean=stamp(prefs)===original && !fs.existsSync(script) && !guard.active().length && !guard.owner() && !processes().length;
   const logs=displayReport();
   const evidence=observation&&clean&&r.status===0?observation():undefined;
-  record({name,event:'run',code:r.status,clean,logs,unattended:false,evidence,...(paired?{mode:'paired'}:combined?{mode:args[1]==='showcase'?'uppland-showcase':args[1]==='replies'?'uppland-replies':'uppland-sound'}:{})});
+  const extra=movement?{mode:'movement-cards',revision:clean&&r.status===0?witness():null}:
+    paired?{mode:'paired'}:combined?{mode:args[1]==='showcase'?'uppland-showcase':args[1]==='replies'?'uppland-replies':'uppland-sound'}:{};
+  record({name,event:'run',code:r.status,clean,logs,unattended:false,evidence,...extra});
   assert(clean && r.status===0,'Check session and cleanup history. No follow-up launch.');
   console.log('Session closed and profile restored. Record the outcome separately before retiring the request.');
   if(evidence)console.log(replay.describe(evidence));
-  if(paired){
-    const card=run(root,['research/paired/report.cjs']);
+  if(paired||movement){
+    const scriptName=movement?'research/movement/report.cjs':'research/paired/report.cjs';
+    const card=run(root,[scriptName]);
     if(card.status===0)console.log('Refresh the local scorecard • '+card.stdout.trim());
-    else console.warn('Run details saved. Scorecard did not refresh. Run node research/paired/report.cjs separately.');
+    else console.warn('Run details saved. Scorecard did not refresh. Run node '+scriptName+' separately.');
   }
 }
 module.exports={jobs,displayEvidence,request,pending,archive,annotate,guard,render,processes,launchArgs};

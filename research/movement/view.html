@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Österbottens · Movement trials</title>
+<style>{{style}}</style>
+</head>
+<body>
+<main>
+<header>
+<div class="word"><svg viewBox="0 0 60 38" aria-hidden="true"><path fill="#1b507c" d="M0 0h60v38H0z"/><path stroke="#f9c958" stroke-width="7" d="M22 0v38M0 19h60"/></svg> Österbottens <span> / Movement</span></div>
+<nav><a href="#guard">Guard poses</a><a href="#recordings">Replay checks</a><a href="index.html">Field report ↗</a></nav>
+</header>
+<section class="intro">
+<div><div class="eyebrow">Single player &nbsp; · &nbsp; Sweden vs Bavaria</div>
+<h1>From reload to ready</h1>
+<p>Watch the hands as the musket comes up. Then order a turn and check the boots. Two Swedish trials change one ready pose at a time while keeping the firing drill, movement and reload rules fixed.</p></div>
+<div class="stamp"><strong>12 cards</strong><span>4 group previews</span><span>Battle test pending</span></div>
+</section>
+<section aria-label="Battle plan" id="trial">
+<div class="buttons" role="group" aria-label="Trial layout" id="layout"><button data-show="single" aria-pressed="true">Isolate a change</button><button data-show="group" aria-pressed="false">See several units together</button></div>
+<div id="single">
+<div class="bar"><h2 id="pairHeading">Choose a comparison</h2><a href="#roster">All 12 cards ↓</a></div>
+<div class="panel">
+<div class="pick"><label for="pair">Test</label><select id="pair"></select>
+<div class="buttons" role="group" aria-label="Quick comparisons"><button data-pick="private">Start here</button><button data-pick="steady">Raise arms</button><button data-pick="high">Turn</button><button data-pick="short">Kneel</button></div></div>
+<div class="compare" id="loads"></div>
+<div class="watch">
+<div><div class="eyebrow">What changes</div><h3 id="change"></h3><p id="expected"></p></div>
+<div><div class="eyebrow">What to watch</div><p id="check"></p><button id="instead" hidden>They stayed standing →</button></div>
+</div>
+<div class="trail"><span id="replayState" role="status"></span><a href="../../research/movement/track/index.html" id="measure" target="_blank" rel="noopener">Measure movement in a clip ↗</a></div>
+</div>
+</div>
+<div id="group" hidden>
+<div class="bar"><h2>One battle, several cards</h2><a href="#roster">Full roster ↓</a></div>
+<div class="panel">
+<div class="buttons" role="group" aria-label="Preview formations">
+<button data-look="0">G1 · Ready</button><button data-look="1">G2 · Move</button><button data-look="2">G3 · Fire</button><button data-look="3">G4 · Kneel</button>
+</div>
+<div class="lineup">
+<div class="bar"><h3 id="loadGroup"></h3><span id="men"></span></div>
+<div id="bavaria"></div>
+<div id="formation"></div>
+<div id="funds"></div>
+</div>
+<div class="watch">
+<div><div class="eyebrow">Suggested orders</div><h3 id="command"></h3><p id="watchGroup"></p></div>
+<div><div class="eyebrow">What this can show</div><p>Use the card key and price to place the units in the order above. Each has its own morale, route and target. Group previews are for spotting differences. They never count as matched comparisons.</p></div>
+</div>
+<div class="trail"><span id="groupEvidence"></span><button id="follow"></button></div>
+</div>
+</div>
+<p class="hint" id="how"></p>
+</section>
+<section aria-labelledby="guardHeading" id="guard">
+<div class="bar"><div><div class="eyebrow">Static pose measurements &nbsp; · &nbsp; M01 to M03</div><h2 id="guardHeading">Where a pose can jump</h2></div>
+<div class="buttons" role="group" aria-label="Coordinate frame"><button data-mode="center">Align hips</button><button data-mode="points">As recorded</button></div></div>
+<div class="lab">
+<div class="tools">
+<label for="action">Movement at the join</label><select id="action"></select>
+<div class="buttons" role="group" aria-label="Example joins"><button data-slot="COMBAT_READY_TO_AIM">Aim</button><button data-slot="COMBAT_READY_TURN_LEFT_90">90° left</button><button data-slot="RELOAD_TO_COMBAT_READY">Reload</button></div>
+<label for="metric">Measure</label><select id="metric"><option value="1">Worse hand</option><option value="2">Worse foot</option><option value="0">22 body joints</option><option value="3">Musket position</option><option value="4">Musket rotation</option></select>
+<p id="kind"></p>
+<div class="note"><strong id="recommend"></strong><p id="risk"></p></div>
+</div>
+<div class="ink">
+<div class="bar"><h3 id="plotHeading"></h3><span id="units"></span></div>
+<svg role="img" viewBox="0 0 660 236" id="plot"></svg>
+<div class="legend" id="legend"></div>
+<div class="scrub" id="scrub"><label for="phase">Ready pose time</label><input type="range" min="0" max="54" step="1" id="phase" value="0"><output for="phase" id="time"></output></div>
+<p id="readout"></p>
+</div>
+</div>
+<div class="panel sheet">
+<div class="bar"><h3>Largest gap at this join</h3><span class="small">Smaller values mean closer poses.</span></div>
+<div id="numbers"></div>
+<div class="bar peek"><h3 id="peakHeading"></h3><span class="small" id="peakHint"></span></div>
+<div class="grid" id="peaks"></div>
+<p id="method"></p>
+</div>
+<details><summary>How the three guard choices compare</summary>
+<div class="grid" id="pool"></div>
+<p>All three have three distinct ready movements. Each lasts 2.70 seconds at 20 Hz with a 0.25 blend setting. The test considers all 20 three-pose combinations drawn from six installed clips. None improved every measure without a trade-off.</p>
+<p>For each measure, the first occurrence of the largest gap identifies one possible pose. Left and right are the soldier’s own sides. Horizontal and vertical components describe the same hand or foot at that instant. The corresponding position on screen depends on the camera and the ground.</p>
+<p>Five entries compare the preceding motion’s final frame to the first guard frame. For each of 17 exits, all 55 sampled frames are compared to the following motion’s first frame. The two advancing options count separately. Each value is the worst of the three guard choices for that measure. The worst foot, hand and weapon can come from different frames and choices.</p>
+<p>These are possible joins before blending. Playback may interrupt, blend or bypass any of them. The largest hand distance alone does not predict how fast infantry aim, whether the feet slide or how many ranks shoot.</p>
+</details>
+</section>
+<section id="recordings" aria-labelledby="logged"><div class="bar"><h2 id="logged">Evidence from the last session</h2><span id="kit" class="mono"></span></div>
+<div class="panel"><p id="last"></p><div id="seen"></div>
+<p>A match checks the map, ordered armies, starting strength, rank assignments, Can Skirmish and selected unit fields. Compare the order and time control counts separately. A recording cannot tell us which pose played.</p></div>
+</section>
+<section id="roster" aria-labelledby="rosterHeading">
+<div class="bar"><h2 id="rosterHeading">The full roster</h2><a href="#trial">Back to the comparison ↑</a></div>
+<div class="roster" id="cards"></div>
+<p id="identity" class="hint"></p>
+</section>
+<footer><a href="../../research/contact/index.html">Review flashes ↗</a><a href="musket.html">Reload sounds ↗</a><a href="company.html">Kneeling joins ↗</a><a href="index.html">Field report ↗</a></footer>
+</main>
+<script type="application/json" id="data">{{data}}</script>
+<script>{{script}}</script>
+</body>
+</html>

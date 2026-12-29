@@ -64,6 +64,12 @@ try {
   assert.throws(()=>desk.launchArgs('firing',['stage']));
   assert.throws(()=>desk.launchArgs('display',['control']));
   assert.deepEqual(desk.launchArgs('animation'),[]);
+  assert.deepEqual(desk.launchArgs('movement'),[]);
+  assert.deepEqual(desk.launchArgs('movement',['cards']),['display/play.cjs','movement']);
+  assert.throws(()=>desk.launchArgs('movement',['cards','paired']));
+  assert.throws(()=>desk.launchArgs('movement',['trial']));
+  assert.throws(()=>desk.launchArgs('animation',['cards']));
+  assert.throws(()=>desk.launchArgs('firing',['cards']));
   assert(desk.request('naval','Test\nnotes'));
   assert.equal(desk.request('naval','duplicate'),false);
   assert.throws(()=>desk.request('../test'),/Choose/);

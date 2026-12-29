@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {digest}=require('../coordination/variant.cjs');
 const {readStable}=require('../research/replays/reader.cjs');
 module.exports=function sessionKit(folderName,file,targets,signatures,limit){
-  assert(['paired','uppland','replies','showcase'].includes(folderName));
+  assert(['paired','uppland','replies','showcase','movement'].includes(folderName));
   assert.equal(targets[0],file);
   assert(targets.every(n=>/^[a-z0-9_]+\.(?:pack|empire_battle_preferences)$/i.test(n)));
   const exists=p=>Boolean(fs.lstatSync(p,{throwIfNoEntry:false}));

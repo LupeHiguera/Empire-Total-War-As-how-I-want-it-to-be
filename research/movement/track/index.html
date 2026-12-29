@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>Did the boot slide? · Movement review</title>
+<link rel="stylesheet" href="../view.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+<div class="word"><svg viewBox="0 0 60 38" aria-hidden="true"><path fill="#1b507c" d="M0 0h60v38H0z"/><path stroke="#f9c958" stroke-width="7" d="M22 0v38M0 19h60"/></svg> Österbottens <span> / Movement</span></div>
+<nav><a id="return" href="../../../local/coordination/movement.html">← Movement trials</a><a href="#compare">Compare clips</a><a href="#help">Method</a></nav>
+</header>
+<section class="intro">
+<div><div class="eyebrow">Clip review &nbsp; · &nbsp; Local only</div>
+<h1>Did the boot slide?</h1>
+<p>Pick a detail on a planted boot. Mark two nearby stones, then follow the boot against the ground through a short part of the motion.</p></div>
+<div class="stamp"><strong id="summary"></strong><span id="kind"></span><span>Peak relative motion</span></div>
+</section>
+<section aria-label="Clip and tracking options">
+<div class="bar pick">
+<div class="buttons" role="group" aria-label="Current clip">
+<button data-slot="a" aria-pressed="true">Clip A</button><button data-slot="b" aria-pressed="false">Clip B</button>
+</div>
+<span id="source"></span>
+<div class="buttons">
+<input type="file" accept="video/mp4,video/webm,.mp4,.webm" id="file" hidden>
+<button id="open">Open local clip</button><button id="reset">Use example</button>
+</div>
+</div>
+<div class="work">
+<div class="scene">
+<div class="surface"><canvas width="960" height="480" tabindex="0" id="board" aria-label="First frame. Click to position the selected point. Use arrow keys to adjust it."></canvas></div>
+<div class="transport" id="transport" hidden>
+<label for="timeline">Start</label>
+<input type="range" min="0" max="1000" step="1" id="timeline" value="0">
+<div class="buttons">
+<button id="back" aria-label="Back 50 milliseconds">−50</button>
+<input type="number" step=".001" min="0" id="seconds" aria-label="Start in seconds" value="0">
+<span>s</span>
+<button id="next" aria-label="Forward 50 milliseconds">+50</button>
+</div></div>
+<div class="under"><span id="caption"></span><span id="dim"></span></div>
+</div>
+<div class="panel settings">
+<div class="eyebrow">First frame</div>
+<h2>Set three points</h2>
+<p>Choose a point and click the picture. Use arrow keys for one-pixel adjustments.</p>
+<div id="marks" role="group" aria-label="Selected point">
+<button data-mark="0"><canvas width="31" height="31" aria-hidden="true"></canvas><span>1 · Subject</span><small></small></button>
+<button data-mark="1"><canvas width="31" height="31" aria-hidden="true"></canvas><span>2 · Ground</span><small></small></button>
+<button data-mark="2"><canvas width="31" height="31" aria-hidden="true"></canvas><span>3 · Ground</span><small></small></button>
+</div>
+<div class="configs">
+<label>Duration<select id="span"><option value="250">0.25 s</option><option value="500" selected>0.50 s</option><option value="1000">1.00 s</option><option value="1500">1.50 s</option></select></label>
+<label>Patch<select id="radius"><option value="5">11 × 11</option><option value="8" selected>17 × 17</option><option value="11">23 × 23</option></select></label>
+</div>
+<button id="scan">Measure movement</button><button id="stop" hidden>Stop scan</button>
+</div>
+</div>
+<p id="message" role="status"></p>
+</section>
+<section id="findings" aria-labelledby="findingsHeading" hidden>
+<div class="bar"><h2 id="findingsHeading">Inspect the match</h2><span id="metrics"></span></div>
+<div class="review">
+<div class="ink">
+<div class="bar"><h3>Travel from the first sample</h3><span>Source pixels</span></div>
+<svg role="img" id="travel" viewBox="0 0 540 180" aria-label="Motion before and after removing average ground shift"></svg>
+<div class="legend"><span>Subject</span><span>With ground shift removed</span></div>
+<div class="scrub"><label for="position">Sample</label><input type="range" min="0" max="10" step="1" id="position"><output id="moment" for="position"></output></div>
+<p id="sample"></p>
+<div class="buttons" id="jumps"><button id="peak">Peak</button><button id="before">Before largest step</button><button id="jump">Largest step</button></div>
+</div>
+<div class="panel gallery">
+<h3>Check the same details</h3>
+<div id="crops"></div>
+<p>Each crop follows its mark. Check the boot and both ground features for a jump onto a different detail.</p>
+<label id="confirmRow" hidden><input id="confirm" type="checkbox">I checked all three paths, the planted phase, camera scale and action against the other clip.</label>
+</div>
+</div>
+</section>
+<section id="compare" aria-labelledby="compareHeading">
+<div class="bar"><h2 id="compareHeading">Compare peak movement</h2><button id="export">Save numbers</button></div>
+<div class="boardValues">
+<div><div class="eyebrow">Clip A</div><b id="aMax"></b><p id="aStep"></p><p id="aType"></p></div>
+<div><div class="eyebrow">Clip B</div><b id="bMax"></b><p id="bStep"></p><p id="bType"></p></div>
+<div><div class="eyebrow">B minus A</div><b id="difference"></b><p id="stepDifference"></p><p id="gate"></p></div>
+</div>
+<p class="hint">A lower number means less travel on screen during this interval. A step, wrist rotation, changing perspective or a mismatched camera can also move the mark. Confirm both clips before comparing recordings.</p>
+</section>
+<details id="help">
+<summary>How to measure a change</summary>
+<p><b>Use the same view.</b> Pick side views of the same action, scale, resolution and speed. Keep the foot visible and planted from start to finish. Use a short interval before the heel lifts. For a wrist, measure normal travel as well as the transition. A large distance alone cannot identify an animation fault.</p>
+<p><b>Find texture.</b> Use a buckle or seam and two separate stationary ground details at about the same depth, one on either side. Avoid shadows, smoke and repeated uniform trim. A move of the start time clears all points. A change to the interval, patch size or marks clears the measurement and review.</p>
+<p><b>Check the crops.</b> The browser seeks every 50 ms. These are requested times. Frames may repeat or be skipped. The tracker searches near the last match using native pixels. It rejects low contrast, similar alternatives, weak matches, reverse errors and ground shifts that disagree by more than 1.5 pixels. A clean result can still be a false match.</p>
+<p><b>Read the curve.</b> The teal line subtracts the mean motion of the two reference marks before calculating the distance from the start. This accounts for a common picture shift. Zoom, rotation and perspective can remain. Pixel counts cannot be converted to game distances here.</p>
+<p><b>Inspect a sudden change.</b> A smooth movement and an abrupt one can reach the same peak. Use <b>Before largest step</b> and <b>Largest step</b> to see the two consecutive samples with the greatest change in position relative to the ground. That change can also be a skipped picture or a bad match. It cannot establish an animation speed.</p>
+<p><b>Keep it local.</b> Clips must be seekable MP4 or WebM, at most 768 MiB and two hours each. No sound is played. Changing a clip replaces that slot. Closing this page releases both. Saving numbers writes a JSON file with requested times, relative distances, dimensions and review state. No images, filenames, absolute mark positions or paths are exported.</p>
+</details>
+<footer><a href="../../contact/index.html">Review flashes ↗</a><a href="../../../local/coordination/index.html">Field report ↗</a></footer>
+</main>
+<script src="core.js"></script><script src="example.js"></script><script src="app.js"></script>
+</body></html>

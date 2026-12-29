@@ -57,4 +57,4 @@ async function synthetic(page,mode,closeup=false){
   },{mode,width,height,closeup});
   return film(encoded,width,height);
 }
-module.exports={synthetic};
+module.exports={synthetic,film};

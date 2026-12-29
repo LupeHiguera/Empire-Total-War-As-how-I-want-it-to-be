@@ -6,7 +6,7 @@ Open the [interactive report](../local/coordination/index.html) to inspect a che
 
 ### Which build was staged?
 
-The [closed session comparison](../local/coordination/index.html#kits) separates the full Uppland regiment, the Swedish firing pair, the louder replies and the combined Uppland and sound test. Compare the revision from the latest closed session for each kit with the current local build. A pack can change while the named setups stay exactly the same. The receipt records staging. It cannot establish which battle loaded, how a model looked or which ranks fired.
+The [closed session comparison](../local/coordination/index.html#kits) tracks five tests. These cover the full Uppland regiment, the Swedish firing pair, the movement cards, the louder replies and the combined Uppland and sound test. Compare the revision from the latest closed session for each kit with the current local build. A pack can change while the named setups stay exactly the same. The receipt records staging. It cannot establish which battle loaded, how a model looked or which ranks fired.
 
 Run `node coordination/receipts.cjs` for a fresh read or `node coordination/check-receipts.cjs` for disposable tests. The reader checks up to 128 recent numbered records in the primary display launcher's closed history. It skips plain display sessions and leaves active sessions alone. It flags incomplete staging and suppresses an older match if a newer record is unreadable. Other launchers are outside this comparison.
 
@@ -15,6 +15,8 @@ It checks current files against the kit's approved list. If the earlier archive 
 The [saved battle report](../local/coordination/replays.html) shows the assigned drills for both armies where a compatible replay exists. A preset supplies a roster hint only. The [comparison guide](../research/replays/README.md) explains how a pair of fresh recordings can isolate the Can Skirmish change in the measured fields. The recording cannot tell us which ranks actually fired.
 
 ### Other local comparisons
+
+Use [From reload to ready](../local/coordination/movement.html) to compare the left hand and right foot during the transition to aim. [See several units together](../local/coordination/movement.html#g1) lists four optional group previews. The [movement tracker](../research/movement/track/index.html) measures a detail against two fixed ground marks in a local clip. Its opening illustration has a known shift and contains no game footage.
 
 In the [sea trial planner](../local/coordination/broadside.html#sea-plan), try ordinary grape at 160, then choose **Separate ranges**. With the current Swedish hull and example tolerances, all four distance models agree at 165. The [naval test guide](../research/broadside/README.md) explains why, including the assumptions about target size, bearing and distance. Keep the optional builds separate from the shared naval launch.
 
@@ -49,13 +51,17 @@ node coordination/overnight/status.cjs
 | naval | Nordstjernan, ship movement and gunnery | Manual naval trial |
 | sound | Triggers, levels, repetition and morale | Observation request only |
 | firing | Österbottens single-regiment volley comparison | Manual FireLab launcher |
-| movement | Charge, formation and melee timing | Observation request only |
+| movement | Ready poses, marching, charge, shot and reload | Attended movement cards with the explicit `cards` option |
 | animation | Motion, slot coverage and visual regressions | Observation request only |
 | regiments, reserves | Historical gameplay | Separate manual launchers when resumed |
 
-Use `node coordination/empire.cjs start NAME` only for a deliberate, attended test after reviewing the actual build and checking for pauses. The named launcher must be installed locally. The command never runs text from a request. It checks the profile, game processes, active sessions and cleanup. Each launcher has its own graphics behavior. Only display and the linked Uppland helper currently use this project's borderless wrapper. Record the observation and use `node coordination/empire.cjs done NAME` to archive a completed request or `cancel NAME` to withdraw one. A clean exit alone leaves the request pending.
+Use `node coordination/empire.cjs start NAME` only for a deliberate, attended test after reviewing the actual build and checking for pauses. The named launcher must be installed locally. The command never runs text from a request. It checks the profile, game processes, active sessions and cleanup. Each launcher has its own graphics behavior. The display wrapper covers the paired firing, movement cards and combined Uppland modes described below. Record the observation and use `node coordination/empire.cjs done NAME` to archive a completed request or `cancel NAME` to withdraw one. A clean exit alone leaves the request pending.
 
 The queue and launcher lock are shared across linked Git worktrees. Each participating launcher claims an exclusive file before changing the profile. A remaining session receipt blocks other launches, including after an interrupted watcher. Unrelated programs and separate clones do not use this lock. Do not stage from multiple checkouts.
+
+### Swedish movement trials
+
+After the separate clean DarthMod baseline, the lead can run `node coordination/empire.cjs start movement cards` with a pending movement request. The short form without `cards` cannot launch. Use M00 and M01 in fresh single-player battles first. G1 shows four lines together. M01 and M02 isolate the first guard change. [The guide](../research/movement/README.md) covers the other pairings, the local tracker, limits and **display** recovery. Keep other experimental packs off.
 
 ### Upplands and Swedish voices together
 

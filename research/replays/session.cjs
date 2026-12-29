@@ -44,7 +44,9 @@ function facts(setup,expected){
   return {...observed,status:'saved flag and rank fire assignment match'};
 }
 function observeNew(folder,limit,consume,clock=Date.now){
-  assert(Number.isInteger(limit)&&limit>=1&&limit<=6&&typeof consume==='function');
+  // The optional movement kit has sixteen distinct lineups. The individual
+  // and total byte budgets above still apply to the whole folder.
+  assert(Number.isInteger(limit)&&limit>=1&&limit<=16&&typeof consume==='function');
   const fail=status=>({status});
   let prior;
   try{prior=snapshot(folder);}catch{return ()=>fail('replay baseline unavailable or over scan budget');}

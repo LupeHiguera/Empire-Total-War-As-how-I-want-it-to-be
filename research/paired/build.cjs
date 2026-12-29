@@ -18,7 +18,7 @@ const keys=Object.keys(tables),internal=t=>'db\\'+t+'_tables'+suffix;
 function records(table,from=api.db){
   return api.fragments(table,from,tables[table]).filter(e=>e.row[0]===original);
 }
-function auditSource(){
+function auditSource(prefix=trial){
   const card=api.unique(api.units,original).row,line=api.unique(api.land,original).row;
   assert.deepEqual(card.slice(2,6),['infantry','infantry_line',...cards[0].price]);
   assert.deepEqual(card.slice(12,14),[original,original]);
@@ -37,11 +37,11 @@ function auditSource(){
   for(const part of ['patch5',...active.map(x=>path.basename(x,'.pack'))]){
     const rows=part==='patch5'?api.patch5:part==='DME_darthmod'?api.db:api.entries(part,game);
     for(const entry of rows){
-      assert(!entry.data.includes(Buffer.from(trial,'utf16le')),'Private unit key in use');
+      assert(!entry.data.includes(Buffer.from(prefix,'utf16le')),'Private unit key in use');
       if(part!=='DME_darthmod'&&keys.some(t=>entry.name.startsWith('db\\'+t+'_tables\\')))
         assert(!entry.data.includes(Buffer.from(original,'utf16le')),'Competing source record in '+part);
     }
-    for(const e of api.entries(part,game,true))assert(!e.name.toLowerCase().includes('svea_ost_b01'),'Internal path in use');
+    for(const e of api.entries(part,game,true))assert(!e.name.toLowerCase().includes(prefix),'Internal path in use');
   }
 }
 function tableBytes(t){
@@ -117,5 +117,5 @@ function build(){
   save('coordination/paired/manifest.json',JSON.stringify(manifest,null,2)+'\n');
   return manifest;
 }
-module.exports={build,products,make,verify,internal};
+module.exports={build,products,make,verify,internal,auditSource,records,tables};
 if(require.main===module)console.log(JSON.stringify(build(),null,2));

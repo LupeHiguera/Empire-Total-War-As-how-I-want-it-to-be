@@ -67,6 +67,10 @@ try{
   assert.equal(get().delta.reused,2);
   assert.match(lines(snapshot()).join(' '),/Same setup files/);
   manifest('paired',before,'wet');assert.equal(get('paired').state,'setups');
+  manifest('movement',before,null);assert.equal(get('movement').state,'setups');
+  const movement=closed('movement',lists.movement);
+  movement.movement.items.pop();movement.movement.created.pop();
+  assert.throws(()=>receipt(movement,def));
   manifest('replies',after,'wet');assert.equal(get('replies').state,'both');
   const m=lists.showcase,old=closed('showcase',m),latest=closed('showcase',combined);
   const legacy=closed('uppland',lists.uppland);
@@ -121,7 +125,7 @@ try{
   assert(cut.cut&&cut.scanned===128);
   assert.equal(cut.rows[0].state,'same');
   assert.equal(cut.rows[1].state,'fresh');
-  console.log('Four kit families, pack and setup drift, content reuse, missing files, a 128-receipt bound and '+malformed.length+' invalid records checked.');
+  console.log(Object.keys(def).length+' kit families, pack and setup drift, content reuse, missing files, a 128-receipt bound and '+malformed.length+' invalid records checked.');
 }finally{
   // Only files and directories created by this fixture in its dedicated root.
   assert.equal(path.dirname(fs.realpathSync(root)),temp);

@@ -1,5 +1,7 @@
 # Österbottens movement trials
 
+For a single attended launch with separate unit cards, use the [movement comparison](../movement/README.md). It checks these same nine command lists and adds two guard variants without overriding Österbottens. Keep every standalone pack below out of a card session.
+
 Use `node research/animation/check-transition.cjs` to build and read back nine independent local PFH0 mod packs. The command accepts an optional Empire data directory as its first argument. It uses Node.js 22 or newer, the project database reader and the same locally installed core as the [animation audit](README.md). No game launch or profile change occurs.
 
 The local output directory is `local/animation/line-transitions/`. Its manifest lists the scanned packs, private paths, SHA-256 hashes and action counts. Keep these outputs local because they include configuration derived from the installed game. The builder never exports animation clips, audio, meshes or images.

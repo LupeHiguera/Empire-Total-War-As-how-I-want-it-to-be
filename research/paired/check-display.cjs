@@ -5,9 +5,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {compileFunction}=require('node:vm'),{EventEmitter}=require('node:events');
 const {digest}=require('../../coordination/variant.cjs');
 async function test(root,m,mode=true){
-  assert(mode===true||['uppland','replies','showcase'].includes(mode));
+  assert(mode===true||['uppland','replies','showcase','movement'].includes(mode));
   const key=mode===true?'paired':mode;
-  const family=mode===true?'paired':mode==='showcase'?'showcase':'uppland';
+  const family=mode===true?'paired':mode==='movement'||mode==='showcase'?mode:'uppland';
   const session=require('../'+family+'/session.cjs');
   const pair=mode==='replies'?session.replies:session;
   const file=m.items[0].target;
@@ -52,8 +52,9 @@ async function test(root,m,mode=true){
         assert(text.includes('x_res 2194;')&&text.includes('y_res 1234;'));
         assert(text.includes('gfx_unit_scale '+(paired?'3':'0')+';'));
         assert(text.includes('limitless_ammo '+(paired?'false':'true')+';'));
-        assert(text.includes('gfx_shadermodel '+(paired&&key!=='paired'?'1':'0')+';'));
-        assert(text.includes('gfx_low_quality_shaders '+(paired&&key!=='paired'?'false':'true')+';'));
+        const adjusted=paired&&['uppland','replies','showcase'].includes(key);
+        assert(text.includes('gfx_shadermodel '+(adjusted?'1':'0')+';'));
+        assert(text.includes('gfx_low_quality_shaders '+(adjusted?'false':'true')+';'));
         assert.equal(fs.existsSync(target),paired);
         if(paired){
           assert.equal(journal()[key].created.length,m.items.length);
