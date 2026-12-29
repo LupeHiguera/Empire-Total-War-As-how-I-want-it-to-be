@@ -21,6 +21,23 @@ Use existing clips of the game window alone. MP4 and WebM require a compatible d
 - **Reforming.** Use the same turn and frontage in each run. Choose a consistent definition of **Halt**, for example when the body of the line stops. Mark **Line formed** when the last visible stragglers settle and **First aim** when barrels start to level. A negative **Line formed → First aim** means aiming began earlier. Manual timing works even if there is no usable flash. **First flash → Reload end** measures the visible interval you marked. Animation, ammunition and the engine reload timer can differ.
 - **Naval fire.** Use three distinguishable bands on one side. Mark **Order**, **In range**, **First flash**, **First impact** and **Out of range** only where visible. Attribute impacts to a gun group only with separate evidence. Heel, waves and turning can move ports between areas. Leave a missing deck unconfirmed.
 
+## One cycle at a time
+
+The [gun deck shortcut](index.html#decks) opens both slots empty in deck mode. The [sea trial planner](../../local/coordination/broadside.html#sea-plan) can suggest an ordinary grape comparison. On the Swedish trial hull, align **Upper** with the light guns, **Middle** with the 14 guns of the upper battery and **Lower** with the lower battery. The labels follow the three image regions. The shortcut does not load a recording, select a ship or identify a deck for you.
+
+Use the timing marks to isolate a single approach or broadside. **End cycle** is a manual cutoff for a stationary target. If the second cycle begins before contact, mark the end of the first one separately. Use the same event definitions on A and B.
+
+| Study | Start at the later available mark | Stop at the earliest available mark |
+| --- | --- | --- |
+| Musket ranks | In range, Fire order | Contact, End cycle |
+| Gun decks | In range, Order | Turn, Out of range, End cycle |
+
+Once a start and stop are marked, the green band shows the interval in the active scan. If a stop comes before the start, check for leftover marks. A flash counts here only if the previous picture is at or after the start and the first lit picture is strictly before the stop. A flash crossing a boundary needs separate review. The whole-scan results remain available below.
+
+**Inside the marked interval** uses the shorter duration when both slots have the same start and stop labels, study, source type, filter and framing. The offsets run from each clip’s own start mark. An interruption or missing coverage inside that shared interval leaves the timing difference blank. An earlier unresolved or boundary flash also withholds the difference for its area. The export keeps each full interval under `cycle` and the matched part under `cycleComparison`. A blank value cannot show that a gun or soldier failed to fire.
+
+Select **Try sample** in both deck slots. In A mark **Order** at 0.300 s and **End cycle** at 1.000 s. In B mark them at 1.600 s and 2.200 s. Confirm the visible sample pulses. The tool compares 600 ms on each side. The middle pulse at 1.900 s counts in B at +300 ms. The same pulse lies outside A’s interval. It stays visible in A’s whole-scan summary.
+
 ### Review a cycle
 
 Choose **Open game clip**. Drag a rectangle over each group of muzzles or use percentages. **Draw all three** lets you place the first box over an old one and cancel before replacing the old layout. **Reverse order** swaps the outer groups. In B, **Use A’s areas** copies percentages. Check registration, especially with different aspect ratios. Separate the rectangles and leave space around them for a background check.

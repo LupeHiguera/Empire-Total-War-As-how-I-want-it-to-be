@@ -8,8 +8,8 @@ const reviewSignals=(()=>{
     decks:['Upper','Middle','Lower']
   });
   const markNames=Object.freeze({
-    ranks:['Halt','Line formed','First aim','Contact','Reload end','In range','Fire order','First flash'],
-    decks:['Order','In range','First impact','Turn','Out of range','First flash']
+    ranks:['Halt','Line formed','First aim','Contact','Reload end','In range','Fire order','First flash','End cycle'],
+    decks:['Order','In range','First impact','Turn','Out of range','First flash','End cycle']
   });
   const ok=(condition,message)=>{if(!condition)throw new RangeError(message);};
   const integer=(v,lo,hi)=>Number.isSafeInteger(v)&&lo<=v&&v<=hi;
@@ -243,6 +243,58 @@ const reviewSignals=(()=>{
       return {label,offsets,delta,bounds:delta===null?null:[delta-spans[1],delta+spans[0]]};
     });
   }
-  return {limit,areas,markNames,presets,bounds,partialBounds,dimensions,layout,scan,manual,manualPair,summarize,compare};
+  // Keep the whole scan intact. A second view only counts reviewed onsets
+  // wholly inside the marked approach or broadside. Each onset is (from, at].
+  function cycle(slot,cap=null){
+    const {mode,result:r,marks:m={},reviews=[]}=slot;
+    if(!r)return {state:'unscanned'};
+    ok(r.mode===mode&&Array.isArray(r.gaps)&&inTime(r.start)&&inTime(r.end)&&r.start<r.end,'Invalid cycle scan');
+    ok(cap===null||integer(cap,1,86400000),'Invalid cycle duration');
+    const {events}=summarize(r,m,reviews);
+    const land=mode==='ranks';
+    const present=key=>m[key]!=null;
+    const start=['In range',land?'Fire order':'Order'].filter(present).sort((a,b)=>m[b]-m[a])[0];
+    const stop=(land?['Contact','End cycle']:['Turn','Out of range','End cycle'])
+      .filter(present).sort((a,b)=>m[a]-m[b])[0];
+    if(!start||!stop)return {state:'marks'};
+    if(m[stop]<=m[start])return {state:'reversed',start,stop};
+    const from=m[start],to=cap===null?m[stop]:Math.min(m[stop],from+cap);
+    const partial=from<r.start||to>r.end;
+    const gaps=r.gaps.filter(g=>g.from<to&&g.to>from).length;
+    const rows=areas[mode].map((name,i)=>{
+      const relevant=events.filter(e=>e.area===i&&e.review!=='exclude'&&e.at>=from&&e.from<to);
+      const visible=relevant.filter(e=>e.review==='visible');
+      const clear=visible.filter(e=>e.from>=from&&e.at<to);
+      const first=clear[0];
+      // A review near either edge may fall on the wrong side of the mark.
+      // Earlier unresolved candidates make an earliest-time delta unreliable.
+      const blocked=!!first&&relevant.some(e=>e.at<first.at&&(e.review!=='visible'||e.from<from));
+      return {name,at:first?.at??null,offset:first?first.at-from:null,
+        interval:first?[first.from-from,first.at-from]:null,blocked,
+        edges:visible.length-clear.length,pending:relevant.length-visible.length};
+    });
+    return {state:partial||gaps?'interrupted':'ready',start,stop,from,to,duration:to-from,
+      shortened:to<m[stop],partial,gaps,rows};
+  }
+  function cyclePair(a,b){
+    if(!a.result||!b.result)return {state:'unscanned'};
+    if(a.mode!==b.mode||a.source!==b.source||!['sample','video'].includes(a.source)||
+       a.result.light!==b.result.light||a.focus!==b.focus)return {state:'settings'};
+    const ca=cycle(a),cb=cycle(b);
+    if(!ca.duration||!cb.duration||ca.start!==cb.start||ca.stop!==cb.stop)return {state:'marks'};
+    const duration=Math.min(ca.duration,cb.duration);
+    const left=cycle(a,duration),right=cycle(b,duration);
+    const ready=left.state==='ready'&&right.state==='ready';
+    const rows=left.rows.map((first,i)=>{
+      const second=right.rows[i];
+      const match=ready&&first.interval&&second.interval&&!first.blocked&&!second.blocked;
+      return {name:first.name,offsets:[first.offset,second.offset],
+        delta:match?second.offset-first.offset:null,
+        bounds:match?[second.interval[0]-first.interval[1],second.interval[1]-first.interval[0]]:null};
+    });
+    return {state:ready?'ready':'interrupted',source:a.source,start:ca.start,stop:ca.stop,
+      duration,a:left,b:right,rows};
+  }
+  return {limit,areas,markNames,presets,bounds,partialBounds,dimensions,layout,scan,manual,manualPair,summarize,compare,cycle,cyclePair};
 })();
 if(typeof module!=='undefined')module.exports=reviewSignals;

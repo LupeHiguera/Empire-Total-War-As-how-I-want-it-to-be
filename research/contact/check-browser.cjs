@@ -106,6 +106,7 @@ async function run(){
     assert.deepEqual(errors,[]);
     assert.equal(await page.locator('#events button').count(),6);
     assert.match(await read('status'),/Synthetic/);
+    assert(await get('deckTip').isHidden());
     await checkCrops();
     assert.equal(await get('step').inputValue(),'50');
     await click('next');assert.equal(await read('time'),'0.450 s');
@@ -121,10 +122,16 @@ async function run(){
     await pick(0);await mark('Halt');
     await pick(2);await mark('Contact');await mark('Line formed');
     await pick(1);await mark('First aim');
+    await get('bar').fill('0.3');await mark('In range');
+    assert(await get('oneCycle').isVisible());
+    assert.match(await read('cycleSummary'),/In range → Contact.*300 ms/);
+    assert.equal(await get('cycleBand').count(),1);
     const sample=await exportNotes();
     assert.equal(sample.a.source,'sample');assert.equal(sample.a.marks.Contact,600);
     assert.equal(sample.a.summary.events[2].relation,'overlap');
     assert.equal(sample.a.summary.rows[0].before,true);
+    assert.deepEqual(sample.a.cycle.rows.map(r=>r.at),[400,500,null]);
+    assert.equal(sample.a.cycle.rows[2].edges,1);assert.equal(sample.cycleComparison,null);
     assert.match(await read('relative'),/Third \+200 ms/);
     await click('b');
     assert(await get('scan').isDisabled());await click('demo');
@@ -268,8 +275,52 @@ async function run(){
         await page.screenshot({path:path.join(out,'contact-review-'+width+'.png')});
       }
     }
+    // Only navigation to a new desk should initialize the naval comparison.
+    await page.goto('about:blank');
+    await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'#decks');
+    await page.setViewportSize({width:320,height:880});
+    for(const k of ['a','b']){
+      await click(k);assert.equal(await get('mode').inputValue(),'decks');
+      assert.equal(await page.locator('#events button').count(),0);
+      assert(await get('export').isDisabled());assert(await get('scan').isDisabled());
+      assert(await get('deckTip').isVisible());assert.match(await read('deckTip'),/Middle for the 14/);
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+    await click('demo');assert.equal(await page.locator('#events button').count(),5);
+    await page.evaluate(()=>{location.hash='review';});
+    assert.equal(await page.locator('#events button').count(),5);
+    const markAt=async(label,t)=>{await get('bar').fill(t);await mark(label);};
+    await markAt('Order','1.6');await markAt('End cycle','2.2');
+    for(const i of [2,3,4])await confirm(i);
+    assert.match(await read('cycleSummary'),/Order → End cycle.*600 ms/);
+    await click('a');assert.equal(await page.locator('#events button').count(),0);
+    await click('demo');await markAt('Order','0.3');await markAt('End cycle','1');
+    for(const i of [0,1,3])await confirm(i);
+    assert.match(await read('cycleSummary'),/shorter interval/);
+    assert.match(await read('cycleType'),/Synthetic.*Matched/i);
+    const limited=await exportNotes();
+    assert.equal(limited.a.cycle.duration,700);
+    assert.equal(limited.a.summary.rows[1].visible,1900);
+    assert.deepEqual(limited.cycleComparison.rows.map(r=>r.offsets),[[100,100],[null,300],[200,500]]);
+    assert.equal(limited.cycleComparison.source,'sample');
+    assert.equal(await page.locator('#cycleRows tbody tr').nth(1).locator('td').first().innerText(),'—');
+    for(const width of widths){
+      await page.setViewportSize({width,height:900});
+      assert.deepEqual(await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('#oneCycle,#oneCycle th,#oneCycle td')]
+        .filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.tagName)),[],width+'px cycle overflow');
+      if(process.argv.includes('--preview')&&[390,1440].includes(width)){
+        await get('oneCycle').screenshot({path:path.join(out,'contact-cycle-'+width+'.png')});
+      }
+    }
+    await markAt('Turn','0.5');
+    assert.match(await read('cycleSummary'),/Order → Turn/);
+    assert.equal((await exportNotes()).cycleComparison,null);
+    await markAt('Order','2.1');assert.match(await read('cycleSummary'),/must come after/);
+    assert(await get('cycleRows').isHidden());assert.equal(await get('cycleBand').count(),0);
+    await click('clearMarks');assert(await get('oneCycle').isHidden());
+    await get('mode').selectOption('ranks');assert(await get('deckTip').isHidden());
     assert.deepEqual(errors,[]);
-    console.log('Frame review • 11 widths, both layouts, local A/B notes, cancellation and silent video. '+
+    console.log('Frame review • 11 widths, both layouts, empty deck slots, local A/B notes, cancellation and silent video. '+
       video.a.result.frames+' rank and '+cropped.b.result.frames+' deck samples, eight expected signals.');
   }finally{await browser.close();}
 }

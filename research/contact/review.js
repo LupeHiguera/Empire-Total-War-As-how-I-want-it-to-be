@@ -23,7 +23,10 @@
       at:0,result:null,marks:{},reviews:[],selected:null,zones:api.presets(mode),active:0,
       start:0,length:demo?(fx.frames-1)*fx.step/1000:10,step:demo?'50':'33.333',thumbs:new Map(),media:null,url:null};
   }
-  const slots={a:slot('ranks',true),b:slot('ranks')};
+  // A link from the range planner only sets the initial study. No plan,
+  // recording, sample or inferred observation is transferred to either slot.
+  const slots=location.hash==='#decks'?{a:slot('decks'),b:slot('decks')}:
+    {a:slot('ranks',true),b:slot('ranks')};
   const hasNotes=d=>!!d.result||Object.keys(d.marks).length>0;
   const sameStudy=(a,b)=>a.mode===b.mode&&a.source===b.source&&a.source!=='empty';
   let key='a',current=slots.a,busy=null,pending=null,drag=null,draft=null;
@@ -34,6 +37,10 @@
     const d=current;
     for(const k of ['a','b'])$(k).setAttribute('aria-pressed',String(k===key));
     $('mode').value=d.mode;$('light').value=d.light;$('focus').value=d.focus?'detail':'full';
+    $('deckTip').hidden=d.mode!=='decks';
+    put('watchGuide',d.mode==='decks'?
+      'For one broadside, mark Order or In range, then Turn, Out of range or End cycle. Use the same marks in both clips.':
+      'For one volley, mark Fire order or In range, then Contact or End cycle. Use the same marks in both clips.');
     videoOptions('zone',labels());$('zone').value=String(d.active);
     videoOptions('anchor',marks());
     $('start').value=d.start/1000;$('length').value=d.length;$('step').value=d.step;
@@ -374,6 +381,55 @@
       body.append(tr);
     }
   }
+  function watch(){
+    const pair=api.cyclePair(slots.a,slots.b);
+    const own=pair.rows?pair[key]:api.cycle(current);
+    return {own,pair};
+  }
+  function cycleReport(){
+    const {own,pair}=watch(),both=!!pair.rows;
+    $('oneCycle').hidden=['marks','unscanned'].includes(own.state);
+    if($('oneCycle').hidden)return;
+    const source=current.source==='sample'?'Synthetic sample':'Local recording';
+    put('cycleType',source+' · '+(both?'Matched A and B':'Slot '+key.toUpperCase()));
+    $('cycleRows').hidden=!own.rows;
+    if(!own.rows){
+      put('cycleSummary','Check the marks. '+own.stop+' must come after '+own.start+'.');
+      put('cycleNote','Use a single approach or volley. Clear any marks left over from another cycle.');
+      put('cycleQuality','');return;
+    }
+    const span=own.start+' → '+own.stop+' · '+own.duration+' ms';
+    put('cycleSummary',span+(both?' from each start. '+(pair.a.shortened||pair.b.shortened?
+      'Both clips use the shorter interval.':''):' · '+fmt(own.from)+' to '+fmt(own.to)));
+    for(const [id,single,two] of [['columnA','Seen','A offset'],['columnB','Offset','B offset'],['columnD','At edge','B − A']]){
+      put(id,both?two:single);
+    }
+    table('cycleRows',both?pair.rows.map(r=>[r.name,...r.offsets.map(signed),signed(r.delta)]):
+      own.rows.map(r=>[r.name,fmt(r.at),signed(r.offset),String(r.edges)]));
+    const caveats=[];
+    if(!both){
+      if(pair.state==='settings')caveats.push('Match the study, recording type, light filter and framing.');
+      else if(pair.state==='marks')caveats.push('The other slot needs matching start and end marks.');
+      else caveats.push('Scan a second clip for an equal-duration comparison.');
+    }
+    const observations=both?[pair.a,pair.b]:[own];
+    for(const [i,row] of observations.entries()){
+      const notes=[],sum=k=>row.rows.reduce((n,r)=>n+r[k],0);
+      if(row.partial)notes.push('part of this interval was outside the scan');
+      if(row.gaps)notes.push('interruptions · '+row.gaps);
+      if(sum('pending'))notes.push('still to review · '+sum('pending'));
+      if(sum('edges'))notes.push('confirmed at a boundary · '+sum('edges'));
+      if(notes.length)caveats.push((both?(i?'B':'A'):key.toUpperCase())+' · '+notes.join(', ')+'.');
+    }
+    if(both){
+      const spans=pair.rows.filter(r=>r.bounds).map(r=>r.name+' '+r.bounds.map(signed).join(' to '));
+      if(spans.length)caveats.push('Sampling limits for B − A · '+spans.join(' · ')+'.');
+      if(pair.state==='interrupted')caveats.push('A gap or incomplete scan prevents a timing comparison.');
+      if(observations.some(o=>o.rows.some(r=>r.blocked)))caveats.push('Earlier uncertain flashes prevent some timing comparisons.');
+    }
+    put('cycleNote','Green marks the interval. Offsets use the first reviewed flash entirely inside it. A dash leaves the timing unconfirmed. Silence cannot prove a gun or rank held fire.');
+    put('cycleQuality',caveats.join(' '));
+  }
   function chart(){
     const svg=$('chart'),d=current,r=d.result;
     svg.replaceChildren();
@@ -388,6 +444,11 @@
     svg.setAttribute('viewBox','0 0 '+width+' 158');
     const range=r.range||r;
     const x=t=>start+(end-start)*(t-range.start)/(range.end-range.start);
+    const {own}=watch();
+    if(own.rows){
+      const left=Math.max(own.from,range.start),right=Math.min(own.to,range.end);
+      if(left<right)add('rect',{id:'cycleBand',x:x(left),y:10,width:x(right)-x(left),height:109,fill:'#d7ebdf'});
+    }
     for(const g of r.gaps)add('rect',{x:x(g.from),y:10,width:Math.max(2,x(g.to)-x(g.from)),height:109,fill:'#edd9cf'});
     labels().forEach((label,i)=>{
       const y=29+i*36;
@@ -502,20 +563,22 @@
     put('spread',summary?.spread==null?'Confirm one flash in each area to measure the interval between their first visible samples.':
       'First visible samples span '+summary.spread+' ms. Sampling window '+summary.bounds.join('–')+
       ' ms. Coincident samples cannot prove simultaneous shots.');
-    chart();compare();controls();
+    chart();cycleReport();compare();controls();
     details();
   }
   function notes(){
     function record(d){
       if(!hasNotes(d))return null;
       const {source,mode,zones,result,reviews,marks}=d;
-      return {source,mode,zones,marks,reviews,result,manual:api.manual(mode,marks),
+      return {source,mode,zones,marks,reviews,result,manual:api.manual(mode,marks),cycle:api.cycle(d),
         summary:result?api.summarize(result,marks,reviews):null};
     }
     const {a,b}=slots,anchor=marks()[+$('anchor').value];
     const pair=a.result&&b.result&&sameStudy(a,b)&&a.light===b.light&&a.focus===b.focus;
+    const limited=api.cyclePair(a,b);
     const doc={schema:1,units:'media milliseconds',warning:'Suggestions require visual review. Missing evidence is inconclusive.',
       a:record(a),b:record(b),manualComparison:sameStudy(a,b)?api.manualPair(a,b):[],
+      cycleComparison:limited.rows?limited:null,
       comparison:pair?{anchor,rows:api.compare(a,b,anchor)}:null};
     const url=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)+'\n'],{type:'application/json'}));
     const link=document.createElement('a');link.href=url;link.download='Empire-review-'+Date.now()+'.json';link.click();
@@ -583,5 +646,5 @@
     if(busy)stop(false,'Page closed.');
     if(!e.persisted){for(const s of Object.values(slots))release(s);if(pending)release(pending);}
   });
-  setup();analyzeDemo();
+  setup();if(current.source==='sample')analyzeDemo();
 })();

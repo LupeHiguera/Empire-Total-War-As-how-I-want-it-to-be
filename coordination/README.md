@@ -14,7 +14,11 @@ It checks current files against the kit's approved list. If the earlier archive 
 
 The [saved battle report](../local/coordination/replays.html) shows the assigned drills for both armies where a compatible replay exists. A preset supplies a roster hint only. The [comparison guide](../research/replays/README.md) explains how a pair of fresh recordings can isolate the Can Skirmish change in the measured fields. The recording cannot tell us which ranks actually fired.
 
-In the [broadside study](../local/coordination/broadside.html), pick ordinary grape at 150, then 160. Compare each deck with improved grape. With a compatible local Swedish hull, the [naval test guide](../research/broadside/README.md) also includes the controlled ammunition comparison, a lighter upper battery and a check for possible clipping under heel. Keep the variants separate from the shared naval launch.
+### Other local comparisons
+
+In the [sea trial planner](../local/coordination/broadside.html#sea-plan), try ordinary grape at 160, then choose **Separate ranges**. With the current Swedish hull and example tolerances, all four distance models agree at 165. The [naval test guide](../research/broadside/README.md) explains why, including the assumptions about target size, bearing and distance. Keep the optional builds separate from the shared naval launch.
+
+The [gunport comparison](../local/coordination/broadside.html#hull) adds **Aft hinge · 6°** when the verified Swedish refit is present. Switch between the two sides to inspect the two aftermost lower ports. The close views show the calculated barrel clearance for the refit and the raised fittings. The first attended naval request still uses the current hull alone.
 
 [Between volleys](../local/coordination/musket.html) compares the recorded lengths of firing and reload movements with the positions of their sound cues. It also checks the private casualty pair when available. The [motion guide](../research/animation/CUES.md) explains how to keep these tests separate from the firing flag comparison.
 
@@ -23,6 +27,8 @@ The [kneeling reload](../local/coordination/company.html) measures the pose chan
 [Hold the line](../local/coordination/morale.html) compares morale under cavalry pressure, flank attacks and command loss. At sea, try changing the count of working guns. The [study guide](../research/morale/README.md) covers the training spelling candidate, trial packs, recovery counters and optional silent voice checks. The desk builds the local comparisons and leaves the game profile alone.
 
 [Volley review](../research/contact/index.html) finds brief flashes in three marked areas of an existing game clip. Check the sampled frames before, during and after each signal. Compare two runs from the same order, halt or range mark. The [method and examples](../research/contact/README.md) cover cavalry, delays after reforming and naval fire. The offline checks use abstract signals. Actual battle footage still needs validation.
+
+The [gun deck view](../research/contact/index.html#decks) opens two empty slots. On Nordstjernan use **Middle** for the 14 upper battery guns and **Upper** for the eight light guns. Mark the order and end of the first cycle on both clips. For cavalry, use **In range** and **Contact** in the rank view. The comparison trims to a shared duration and leaves missing evidence blank.
 
 ## Project handoff
 

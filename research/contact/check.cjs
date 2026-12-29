@@ -41,6 +41,74 @@ function play(mode){
   return r;
 }
 const land=play('ranks'),sea=play('decks');
+function testCycles(){
+  const make=(result,marks)=>({mode:result.mode,result,marks,source:'sample',focus:false,
+    reviews:result.events.map(()=>'visible')});
+  const a=make(sea,{Order:300,'End cycle':1000}),b=make(sea,{Order:1600,'End cycle':2200});
+  const matched=api.cyclePair(a,b);
+  assert.equal(matched.state,'ready');assert.equal(matched.duration,600);
+  assert.equal(matched.a.to,900);assert(matched.a.shortened&&!matched.b.shortened);
+  assert.deepEqual(matched.rows.map(r=>r.offsets),[[100,100],[null,300],[200,500]]);
+  assert.deepEqual(matched.rows.map(r=>r.delta),[0,null,300]);
+  assert.deepEqual(matched.rows.map(r=>r.bounds),[[-50,50],null,[250,350]]);
+  assert.equal(api.cycle(a).duration,700);
+  assert.equal(api.summarize(sea,a.marks,a.reviews).rows[1].visible,1900);
+  // A flash at the earlier clip's full end never slips into the shorter view.
+  const short=api.cyclePair(a,make(sea,{Order:1600,'End cycle':1800}));
+  assert.equal(short.a.rows[2].edges,1);assert.equal(short.a.rows[2].offset,null);
+  assert.equal(short.rows[2].delta,null);
+  const turn=api.cycle(make(sea,{'In range':1600,Order:200,Turn:1880,'Out of range':2150,'End cycle':2300}));
+  assert.equal(turn.start,'In range');assert.equal(turn.stop,'Turn');
+  assert.equal(turn.rows[0].at,1700);assert.equal(turn.rows[1].at,null);
+  assert.equal(turn.rows[1].edges,1);
+  const closed=api.cycle(make(land,{'In range':250,'Fire order':350,Contact:600,'End cycle':2000}));
+  assert.equal(closed.start,'Fire order');assert.equal(closed.stop,'Contact');
+  assert.deepEqual(closed.rows.map(r=>r.offset),[50,150,null]);
+  assert.equal(closed.rows[2].edges,1);
+  assert.equal(api.cycle(make(land,{'In range':0,Contact:600})).rows[0].offset,400);
+  assert.equal(api.cycle(make(land,{'In range':600,Contact:600})).state,'reversed');
+  assert.equal(api.cycle(make(land,{Halt:500,Contact:600})).state,'marks');
+  assert.equal(api.cycle({}).state,'unscanned');
+  const interval={Order:300,'End cycle':2101};
+  const late=make(sea,interval);
+  late.reviews[0]='uncertain';
+  const blocked=api.cyclePair(make(sea,interval),late);
+  assert.equal(blocked.b.rows[0].at,1700);assert(blocked.b.rows[0].blocked);
+  assert.equal(blocked.rows[0].delta,null);assert.equal(blocked.rows[1].delta,0);
+  late.reviews[0]='exclude';
+  assert.equal(api.cyclePair(make(sea,interval),late).rows[0].delta,1300);
+  const interrupted=make(sea,{Order:300,'End cycle':2500});
+  assert.equal(api.cycle(interrupted).gaps,2);
+  assert(api.cyclePair(interrupted,interrupted).rows.every(r=>r.delta===null));
+  assert.equal(api.cyclePair(interrupted,a).state,'ready'); // Gaps after the shorter window.
+  const partial=make(sea,{Order:300,'End cycle':3000});
+  assert(api.cycle(partial).partial);
+  assert.equal(api.cyclePair(partial,partial).state,'interrupted');
+  assert.equal(api.cyclePair(a,{}).state,'unscanned');
+  assert.equal(api.cyclePair(a,make(sea,{Order:300,Turn:1100})).state,'marks');
+  for(const other of [{...b,source:'video'},{...b,focus:true},make(land,{Contact:500}),
+    {...b,result:{...sea,light:'both'}}])assert.equal(api.cyclePair(a,other).state,'settings');
+  assert.throws(()=>api.cycle({...a,mode:'ranks'}));
+  assert.throws(()=>api.cycle(a,-1));
+  let cases=0;
+  // Independent membership check. Every integer onset after the previous
+  // sample and through the first lit frame must fall within the watch.
+  const mini={mode:'decks',start:0,end:24,gaps:[],events:[{area:0,from:5,at:9}]};
+  for(let open=0;open<16;open++)for(let stop=open+1;stop<=16;stop++){
+    const test=make(mini,{Order:open,'End cycle':stop});
+    const row=api.cycle(test).rows[0];
+    const accept=[6,7,8,9].every(t=>t>open&&t<stop);
+    assert.equal(row.at,accept?9:null);
+    assert.equal(row.offset,accept?9-open:null);
+    for(const tag of ['exclude','uncertain']){
+      test.reviews[0]=tag;
+      assert.equal(api.cycle(test).rows[0].at,null);
+    }
+    cases+=3;
+  }
+  console.log('Marked cycles • '+cases+' timing and review boundaries, matched durations, gaps and intervening turns checked.');
+}
+testCycles();
 assert.throws(()=>make('ranks','unknown'));
 for(const mode of ['ranks','decks']){
   const scan=make(mode,'both');

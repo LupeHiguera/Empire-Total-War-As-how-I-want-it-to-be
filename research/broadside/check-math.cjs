@@ -64,4 +64,5 @@ function check(){
   return 600;
 }
 module.exports=check;
+module.exports.reference=reference;
 if(require.main===module)console.log(check()+' reference distances, degenerate edges, tangency and level aim passed.');

@@ -16,7 +16,7 @@
   for(const s of data.fleet.slice().sort((a,b)=>heading(a.key).localeCompare(heading(b.key),'en'))){
     opt(s.key,heading(s.key)+' · '+s.ports.length);
   }
-  const board=(id,ports)=>{
+  const board=(id,ports,highlight=null)=>{
     const decks=[...new Set(ports.map(p=>p.deck))].sort((a,b)=>a-b);
     const stern=Math.min(...ports.map(p=>p.z)),bow=Math.max(...ports.map(p=>p.z));
     const Y=d=>decks.length===1?120:69+decks.indexOf(d)*104/(decks.length-1);
@@ -41,6 +41,11 @@
     annotation(658,20,'BOW','end');
     for(const d of decks){
       const y=Y(d);
+      if(d===highlight){
+        const h=decks.length>3?14:18;
+        create('rect',{x:60,y:y-h,width:616,height:2*h,rx:6,fill:'#325967',
+          stroke:'#98b9bd','stroke-width':1.4,'stroke-dasharray':'5 4','data-deck':d});
+      }
       path('M74 '+y+' H666','#658c98');
       path('M75 '+(y+13)+' H648','#2b5363',2);
     }
@@ -48,9 +53,14 @@
     for(const p of ports){
       const x=X(p.z),y=Y(p.deck);
       const g=create('g',{transform:'translate('+x+' '+y+')','data-state':p.status});
-      const label=({inside:id==='face'?'in range':'clear',beyond:'outside range',unknown:'uncertain link',rim:'outer edge touches',axis:'axis touches'})[p.status];
-      create('title',{},'Mount '+p.id+' · '+(id==='face'?p.weight+' lb · ':'')+label,g);
-      if(p.status==='unknown'||p.status==='rim'||p.status==='axis'){
+      const label=({inside:id==='contact'?'clear':'in range',beyond:'outside range',unknown:'uncertain link',
+        varies:'depends on position or rule',rim:'outer edge touches',axis:'axis touches'})[p.status];
+      const limits=id==='spread'&&p.status!=='unknown'?' · In through '+p.through+' · Out from '+p.out:'';
+      create('title',{},'Mount '+p.id+' · '+(id==='contact'?'':p.weight+' lb · ')+label+limits,g);
+      if(p.status==='varies'){
+        create('rect',{x:-r,y:-r,width:r*2,height:r*2,fill:'#102f41',stroke:'#fbac75','stroke-width':2,transform:'rotate(45)'},'',g);
+        create('path',{d:'M'+(-r)+' '+(-r)+' V'+r+' H0 V'+(-r)+' Z',fill:'#fbac75',transform:'rotate(45)'},'',g);
+      }else if(p.status==='unknown'||p.status==='rim'||p.status==='axis'){
         create('rect',{x:-r,y:-r,width:2*r,height:2*r,fill:p.status==='axis'?'#ff9c83':'#a64642',
           stroke:'#ffb099','stroke-width':2,rx:1.5,transform:p.status==='axis'?'rotate(45)':''},'',g);
         create('path',{d:'M-3.5 -3.5 L3.5 3.5 M-3.5 3.5 L3.5 -3.5',stroke:p.status==='axis'?'#102f41':'#fffdf6','stroke-width':1.6},'',g);
@@ -69,6 +79,8 @@
   const sleeve=(c)=>c.includes('carronade')?'Carronade':c.endsWith('_lr')?'Long range':'';
   const tier=(d,isTrial)=>isTrial?({1:'Light',2:'Upper',3:'Lower'})[d]:'Slot '+d;
   const state={fit:'stock',ammo:'grape',side:1};
+  const trial=seaTrial({data,$,text,board,redraw,heading,names,tier});
+  const hull=hullStudy({$,text,ship,group,press,drawHull});
   function redraw(){
     const key=$('ship').value,distance=Number($('distance').value),{fit,ammo}=state;
     const active=key===ship?.active.key,custom=active&&fit!=='baltic';
@@ -102,6 +114,7 @@
     $('privateFits').hidden=!active;
     $('standardFits').hidden=active;
     $('hull').hidden=!custom;
+    $('portLink').hidden=!custom;
     $('trials').hidden=!active;
     if(active){
       $('fits').querySelector('[data-fit="baltic"]').hidden=!ship.comparison;
@@ -121,12 +134,13 @@
       s+=Math.abs(diff).toFixed(2)+'% '+(diff>=0?'above':'below')+' the project’s '+reference.toFixed(2)+' kg reference. ';
     }
     text('massNote',s+'This scale does not predict damage.');
+    trial.render({v,key,fit,ammo,custom,distance});
     if(custom)drawHull();
   }
   function drawHull(){
     const h=Number($('heel').value),b=Number($('bearing').value);
     const signed=n=>(n>0?'+':'')+n+'°';
-    const row=Study.sample(ship,h,b,state.side);
+    const row=hull.render(h,b,state.side);
     press('side',state.side);
     text('heelOut',signed(h));text('bearingOut',signed(b));
     text('sizes',row.states[0]+' / '+row.ports.length+' clear');
@@ -140,6 +154,7 @@
   }
   function reset(){
     $('ship').value=shipKey;$('distance').value=160;$('heel').value=2;$('bearing').value=0;
+    trial.reset();hull.reset();
     state.fit='stock';state.ammo='grape';state.side=1;redraw();
   }
   text('overlap',summary.overlap+' of '+summary.records+' naval records');

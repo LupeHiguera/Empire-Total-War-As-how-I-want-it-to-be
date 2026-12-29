@@ -3,7 +3,7 @@
 // moving gun models, crew and engine hit boxes are outside this computation.
 const assert=require('node:assert/strict');
 const {dot,sub,cross,len2,gap2}=require('../spatial.cjs');
-function display(buf){
+function decodeDisplay(buf,allowPanels){
   let at=0;
   const n=(max=1000000)=>{const v=buf.readUInt32LE(at);at+=4;assert(v<=max);return v;};
   const f=()=>{const v=buf.readFloatLE(at);at+=4;assert(Number.isFinite(v));return v;};
@@ -12,48 +12,90 @@ function display(buf){
     assert(size<=1024&&at+size<=buf.length);
     at+=size;return buf.toString('utf16le',at-size,at);
   };
-  const faces=[];
-  function mesh(layout,visible=false){
+  const faces=[],damage=[],panels=[],maps=new Set();
+  const layers={skin:[],linings:[],iron:[],lips:[],chips:[]},uvBounds={},hardware=[];
+  let vertices=0;
+  function mesh(layout,output=null,material=null){
     const size=n(100000);
     assert(size>0&&at+size*layout*4<=buf.length);
-    const points=[];
+    const points=[],uv=[];
+    const start=hardware.length;
     for(let i=0;i<size;i++){
+      const pos=at;
       const p=[f(),f(),f()];
       assert(p.every(x=>Math.abs(x)<120));
-      if(visible)points.push(p);
+      if(output)points.push(p);
+      if(material){
+        const u=buf.readFloatLE(pos+24),v=buf.readFloatLE(pos+28);
+        assert(u>0&&u<1/3&&v>0&&v<1);
+        const layer=v<.64?'skin':v>.966?'chips':v>=.918?'lips':v>=.85?'iron':'linings';
+        uv.push({u,v,layer});
+        if(layer==='iron'||layer==='lips')hardware.push({...material,p,layer,pos:pos+4});
+      }
       at+=(layout-3)*4;
     }
-    if(layout===20)at+=16;
+    const sphere=layout===20?[f(),f(),f(),f()]:null;
+    for(let j=start;j<hardware.length;j++)hardware[j].sphere=sphere;
     const count=n();
     assert(count%3===0&&at+count*4<=buf.length);
+    if(output){
+      vertices+=size;
+      assert(vertices<=300000);
+      assert(output.length+count/3<100000);
+    }
     for(let j=0;j<count;j+=3){
       const a=n(size-1),b=n(size-1),c=n(size-1);
-      if(visible)faces.push([points[a],points[b],points[c]]);
+      if(output)output.push([points[a],points[b],points[c]]);
+      if(output===damage){
+        const key=uv[a].layer;
+        // The local refit atlas reserves separate horizontal strips. A
+        // triangle crossing strips would invalidate the layer comparison.
+        assert(uv[b].layer===key&&uv[c].layer===key);
+        layers[key].push(output.at(-1));
+        const span=uvBounds[key]??={left:1,right:0,top:1,bottom:0};
+        for(const {u,v} of [uv[a],uv[b],uv[c]]){
+          span.left=Math.min(span.left,u);span.right=Math.max(span.right,u);
+          span.top=Math.min(span.top,v);span.bottom=Math.max(span.bottom,v);
+        }
+      }
     }
-    assert(faces.length<100000);
+    return {triangles:count/3,sphere};
   }
   const groups=n(120);
   for(let i=0;i<groups;i++){
     const role=text();
-    assert(['display','reflection'].includes(role));
+    const panel=role==='damage';
+    assert(role==='display'||role==='reflection'||allowPanels&&panel);
     assert.equal(n(0xffffffff),0x12345678);
     assert.equal(n(),4);
-    assert.equal(text(),'compound');
-    for(let k=0;k<4;k++){if(k<3)at++;text();}
+    const name=text(),textures=[];
+    if(panel)assert.match(name,/^damage_panel_[0-9]{2}$/);
+    else assert.equal(name,'compound');
+    for(let k=0;k<4;k++){
+      if(k<3)at++;
+      const key=text();textures.push(key);maps.add(key);
+    }
     for(const width of [1,4]){
       const count=n(64);
       for(let k=0;k<count;k++){text();for(let j=0;j<width;j++)f();}
     }
+    const side=allowPanels&&/^gnwr_side[1-3]_diffuse$/.test(textures[0]);
+    assert.equal(n(),side?3:1);
     assert.equal(n(),1);
-    assert.equal(n(),1);
-    mesh(20,role==='display');
+    const meta=mesh(20,role==='display'?faces:panel?damage:null,side?{role,name,texture:textures[0]}:null);
+    if(panel){
+      assert(side);
+      panels.push({name,texture:textures[0],...meta});
+    }
   }
   for(let i=0;i<6;i++)f();
   mesh(6);mesh(6);
   assert.equal(at,buf.length);
   assert(faces.length>0);
-  return faces;
+  return {faces,damage,panels,vertices,maps,layers,uvBounds,hardware};
 }
+function display(buf){return decodeDisplay(buf,false).faces;}
+function panelMesh(buf){return decodeDisplay(buf,true);}
 // A triangle dilated by the radius consists of the normal prism through its
 // interior and three circular edge sweeps with spherical ends. Clip the axis
 // against the prism, then test the edges. Reversing face winding has no effect.
@@ -119,4 +161,4 @@ function survey(faces,guns){
   }
   return {angles,views,faces:faces.length,radii:RADII,length:LENGTH};
 }
-module.exports={display,gap2,contact,direction,survey};
+module.exports={display,panelMesh,gap2,contact,direction,survey};

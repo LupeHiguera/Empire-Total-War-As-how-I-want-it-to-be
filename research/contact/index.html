@@ -39,6 +39,15 @@ button.star{border-color:#9e7331;color:#735120;background:#fff2ce}
 #marks button:before{content:none}
 .pills button{font-size:.85rem;border-radius:1.5rem;padding:.5em .9em}
 .log{display:grid;gap:.75rem;grid-template-columns:1fr 1fr;margin-top:1rem}
+#oneCycle{border-top:3px solid #39755e}
+#oneCycle h3{margin:0}
+#cycleType{font-size:.83rem}
+#oneCycle table{font-variant-numeric:tabular-nums}
+#oneCycle td,#oneCycle th{overflow-wrap:anywhere}
+#oneCycle .note{max-width:90ch}
+#oneCycle .time-note{color:#185842;font-weight:600}
+#cycleSummary{margin-bottom:.4rem}
+@media(max-width:520px){#oneCycle td,#oneCycle th{padding:.46rem .15rem;font-size:.76rem}}
 #selected{padding:1rem 1.1rem;background:#e2ece5;border-radius:.32rem;margin:.6rem 0 .75rem}
 #selected p{font-size:.93rem;margin:.25rem 0 .5rem}
 #crop:not([hidden]){display:block;max-width:100%;width:auto;max-height:10rem;min-height:4rem;margin:.5rem auto;border-radius:.3rem;background:#143e37}
@@ -94,10 +103,12 @@ details summary{color:var(--accent)}footer{align-items:flex-start}
 <div class="rule"></div>
 <div class="row mt"><span class="tag">Optional timing marks</span><button id="clearMarks">Clear marks</button></div>
 <div class="pills" id="marks"></div><p class="note mt" id="measurements"></p>
+<p class="note mt" id="watchGuide"></p>
 </article>
 <article class="box setup">
 <span class="eyebrow">1 &nbsp; Set the view</span>
 <label>Study<select id="mode"><option value="ranks">Musket ranks</option><option value="decks">Gun decks</option></select></label>
+<p class="note" id="deckTip" hidden>Upper, Middle and Lower label the three viewing areas. On Nordstjernan, use Middle for the 14 upper battery guns. The light guns go in Upper. Check the mapping after moving or reversing areas.</p>
 <label>Active area<select id="zone"></select></label>
 <p class="note">Drag a box around each group of muzzles, leaving a gap between areas. The next area selects automatically. Keep the camera fixed. Changing areas or filters clears this slot’s reviews.</p>
 <div class="actions tight"><button id="redraw">Draw all three</button><button id="reverse">Reverse order</button><button id="copy">Use A’s areas</button></div>
@@ -145,14 +156,21 @@ details summary{color:var(--accent)}footer{align-items:flex-start}
 <p id="rejecting" class="note"></p><ol id="problems"></ol>
 </details>
 </div>
+<article id="oneCycle" class="box mt" hidden>
+<div class="row"><h3>Inside the marked interval</h3><span class="tag" id="cycleType"></span></div>
+<p id="cycleSummary" class="note time-note"></p>
+<table id="cycleRows"><thead><tr><th>Area</th><th id="columnA">Seen</th><th id="columnB">Offset</th><th id="columnD">Review</th></tr></thead><tbody></tbody></table>
+<p id="cycleNote" class="note mt"></p>
+<p id="cycleQuality" class="note mt"></p>
+</article>
 <div class="log">
-<article class="box"><h3 id="single">First observations</h3>
+<article class="box"><h3 id="single">First observations · whole scan</h3>
 <table id="observed"><thead><tr><th>Area</th><th>Suggested</th><th>Visible</th><th id="before">Before contact</th></tr></thead><tbody></tbody></table>
 <p class="note mt" id="relative"></p>
 <p class="note mt" id="spread"></p>
 </article>
 <article class="box" id="pair">
-<h3>Compare marked runs</h3>
+<h3>Compare whole scans</h3>
 <label>Time relative to<select id="anchor"></select></label>
 <table id="compare"><thead><tr><th>Area</th><th>Control</th><th>Trial</th><th>B − A</th></tr></thead><tbody></tbody></table>
 <p class="note mt" id="comparison"></p>
