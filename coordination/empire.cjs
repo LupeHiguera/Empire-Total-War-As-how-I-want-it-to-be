@@ -157,7 +157,8 @@ function checks(){
     ['Nordstjernan model',main,'research/naval/check-nord.cjs'],
     ['Broadside ranges and hull clearance',main,'research/broadside/check.cjs'],
     ['Naval launch and rollback simulation',main,'research/naval/check-trial.cjs'],
-    ['Sound cue integrity',main,'coordination/check-audio.cjs']
+    ['Sound cue integrity',main,'coordination/check-audio.cjs'],
+    ['Uppland regiment and exhibition',main,'research/showcase/verify-exhibition.cjs']
   ];
   const models=modelRoots.length===1?modelRoots[0]:null;
   tests.push(['Uppland display helper',models,'display/uppland.cjs','check'],
@@ -167,6 +168,8 @@ function checks(){
   for(const [name,root,...args] of tests){
     const begin=Date.now();
     const absent=!root || !fs.existsSync(path.join(root,args[0])) ||
+      (args[0]==='research/showcase/verify-exhibition.cjs'&&
+        !['local/showcase/index.html','local/coordination/showcase/manifest.json'].every(k=>fs.existsSync(path.join(root,k)))) ||
       (args[0]==='research/replays/catalog.cjs'&&!process.env.APPDATA) ||
       (args[0]==='coordination/check-audio.cjs' && !fs.existsSync(path.join(root,'Sound/Brothers')));
     const r=absent?null:run(root,args);
@@ -215,8 +218,10 @@ function launchArgs(name,options=[]){
   assert(Object.hasOwn(jobs,name),'Unknown test');
   const args=jobs[name].slice(1);
   if(!options.length)return args;
+  if(name==='models'&&options.length===1&&options[0]==='sound')return ['display/play.cjs','uppland'];
+  if(name==='models'&&options.length===1&&['replies','showcase'].includes(options[0]))return ['display/play.cjs',options[0]];
   assert(name==='firing'&&options.length===1&&['control','trial','paired'].includes(options[0]),
-    'Only start firing accepts an option. Choose control, trial or paired.');
+    'Use start models with sound, replies or showcase, or start firing with control, trial or paired.');
   if(options[0]==='paired')return ['display/play.cjs','paired'];
   return [args[0],options[0]==='control'?'observe':'volley-custom'];
 }
@@ -226,7 +231,8 @@ function start(name,options){
   const args=launchArgs(name,options);
   assert(args.length,'Observation request only. No approved standalone launcher for '+name);
   if(name==='models')assert(modelRoots.length===1,'Choose one Uppland checkout first.');
-  const root=name==='models'?modelRoots[0]:main;
+  const combined=name==='models'&&['uppland','replies','showcase'].includes(args[1]);
+  const root=name==='models'&&!combined?modelRoots[0]:main;
   const launcher=path.join(root,args[0]);
   assert(fs.existsSync(launcher),'That project launcher is unavailable in this checkout.');
   assert(read(launcher).includes('lock.cjs'),'Launcher has no shared reservation support.');
@@ -239,7 +245,8 @@ function start(name,options){
     display:['display/play.cjs','check']
   };
   const paired=name==='firing'&&args[1]==='paired';
-  for(const test of paired?[['research/paired/check.cjs'],checks.display]:[checks[name]]){
+  const modelCheck=args[1]==='showcase'?'research/showcase/check.cjs':args[1]==='replies'?'research/uppland/check-replies.cjs':'research/uppland/check.cjs';
+  for(const test of combined?[[modelCheck],checks.display]:paired?[['research/paired/check.cjs'],checks.display]:[checks[name]]){
     const verified=run(root,test);
     assert(verified.status===0,'The fresh '+name+' check failed. Request kept. '+(verified.stderr||verified.error||''));
   }
@@ -256,7 +263,7 @@ function start(name,options){
   const clean=stamp(prefs)===original && !fs.existsSync(script) && !guard.active().length && !guard.owner() && !processes().length;
   const logs=displayReport();
   const evidence=observation&&clean&&r.status===0?observation():undefined;
-  record({name,event:'run',code:r.status,clean,logs,unattended:false,evidence,...(paired?{mode:'paired'}:{})});
+  record({name,event:'run',code:r.status,clean,logs,unattended:false,evidence,...(paired?{mode:'paired'}:combined?{mode:args[1]==='showcase'?'uppland-showcase':args[1]==='replies'?'uppland-replies':'uppland-sound'}:{})});
   assert(clean && r.status===0,'Check session and cleanup history. No follow-up launch.');
   console.log('Session closed and profile restored. Record the outcome separately before retiring the request.');
   if(evidence)console.log(replay.describe(evidence));

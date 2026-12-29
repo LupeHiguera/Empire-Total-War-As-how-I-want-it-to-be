@@ -39,15 +39,18 @@ function counted(s,wide=false){
   return Buffer.concat([n,Buffer.from(s,wide?'utf16le':'ascii')]);
 }
 function army(side){
-  assert.equal(side.units.length,1);
+  assert(side.units.length>0&&side.units.length<=6);
+  const count=Buffer.alloc(4);count.writeUInt32LE(side.units.length);
   return Buffer.concat([armyHeader,counted(side.faction),Buffer.from([Number(side.human)]),
-    counted(side.human?'Lead':'Rival',true),Buffer.from([1,0,0,0]),counted(side.units[0].id,true),
-    unitFooter,Buffer.alloc(3)]);
+    counted(side.human?'Lead':'Rival',true),count,
+    ...side.units.flatMap(u=>[counted(u.id,true),unitFooter]),Buffer.alloc(3)]);
 }
-function generate(settings){
+function generate(settings,lineups=presets){
   assert.equal(settings.length,headerBytes);assert.equal(digest(settings),headerHash);
   const files=new Map();
-  for(const {name,setup} of presets){
+  for(const {name,setup} of lineups){
+    assert(/^[a-z0-9_]{1,32}$/i.test(name)&&!files.has(name+extension));
+    assert.equal(setup.sides.length,2);
     const bytes=Buffer.concat([settings,...setup.sides.map(army),Buffer.alloc(1)]);
     assert.deepEqual(preset(bytes),setup);
     assert(header(bytes).equals(settings));

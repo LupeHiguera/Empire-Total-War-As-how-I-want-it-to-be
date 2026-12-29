@@ -29,7 +29,8 @@ function page(m,last){
   const source=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
   const dry=m.items.length>1;
   const data={dry,revision:verifyList(m.items),last,
-    lineups:presets.map(({card,name,set})=>({id:set.id,name,letter:card.letter,price:card.price[1]}))};
+    // In the loaded Late preset B left 9,309 of 10,000 funds. Use the first price.
+    lineups:presets.map(({card,name,set})=>({id:set.id,name,letter:card.letter,price:card.price[0]}))};
   const values={styles:source('card.css'),code:source('card.js'),data:JSON.stringify(data).replaceAll('<','\\u003c')};
   return source('card.html').replace(/\{\{(\w+)\}\}/g,(_,k)=>{assert(Object.hasOwn(values,k));return values[k];});
 }

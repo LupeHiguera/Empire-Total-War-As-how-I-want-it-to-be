@@ -273,13 +273,22 @@ static class EmpireBorderless
 
     static IntPtr GameWindow(Process p)
     {
-        p.Refresh();
-        IntPtr w = p.MainWindowHandle;
-        uint pid;
-        if (w == IntPtr.Zero || !IsWindowVisible(w) || GetWindowThreadProcessId(w, out pid) == 0 ||
-            pid != p.Id || !p.MainWindowTitle.Equals("Empire: Total War", StringComparison.OrdinalIgnoreCase))
-            return IntPtr.Zero;
-        return w;
+        // Empire can close between WaitForExit and any of the property reads.
+        try {
+            p.Refresh();
+            IntPtr w = p.MainWindowHandle;
+            uint pid;
+            if (w == IntPtr.Zero || !IsWindowVisible(w) || GetWindowThreadProcessId(w, out pid) == 0 ||
+                pid != p.Id || !p.MainWindowTitle.Equals("Empire: Total War", StringComparison.OrdinalIgnoreCase))
+                return IntPtr.Zero;
+            return w;
+        } catch (InvalidOperationException) {
+            if (p.HasExited) return IntPtr.Zero;
+            throw;
+        } catch (Win32Exception) {
+            if (p.HasExited) return IntPtr.Zero;
+            throw;
+        }
     }
 
     static bool Fitted(IntPtr w)

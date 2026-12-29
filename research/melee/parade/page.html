@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From the march · Uppland</title>
+<style>
+:root{color-scheme:dark;--warm:#f5cd84;--rule:#37505f;--off:#bfd0d8;--deep:#0d1c28;--light:#f8f3e8}
+*{box-sizing:border-box}body{background:var(--deep);color:var(--light);margin:0;font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main{width:min(1100px,96vw);margin:26px auto 42px}
+header,nav,.controls,.info{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1,h2,p,figure{margin:0}h1,h2,b{font:normal 40px/1.13 Georgia,serif}
+h2{font-size:28px}b{font-size:22px}small{color:var(--warm);display:block;text-transform:uppercase;font-size:11px;font-weight:650;letter-spacing:.145em}
+header small{margin-bottom:6px}header{margin-bottom:18px}
+button,select{font:600 14px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--light);cursor:pointer;background:transparent;border:0;border-radius:4px;padding:10px 12px}
+select{background:#1b303d;padding:7px;border:1px solid var(--rule)}
+nav{border:1px solid var(--rule);background:#122431;border-radius:7px;padding:4px;gap:3px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+button:hover{background:#354f5e}
+button[aria-pressed=true],#play{background:var(--warm);color:var(--deep)}
+section{display:grid;grid-template-columns:minmax(0,720px) minmax(300px,1fr);border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:#142735}
+figure{min-width:0}#picture{width:100%;height:auto;display:block;cursor:pointer}
+#crew{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;background:var(--rule)}
+.crew{background:#1b3342;padding:11px 15px}
+.crew small{letter-spacing:.09em;font-size:10px;color:var(--off)}
+.crew b{font-size:19px}
+.crew.hot{background:#415041;color:#fff2c5}.crew.hot small{color:var(--warm)}
+.controls{padding:12px}.controls input{flex:1;min-width:40px;accent-color:var(--warm)}
+#play{min-width:76px}output,time{font:13px Consolas,monospace;color:var(--off)}
+aside{background:#172e3d;padding:23px;display:flex;flex-direction:column;gap:11px}
+#desc{color:var(--off);min-height:64px}#beats{display:grid;margin:auto 0 0}
+#beats button{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--rule);border-radius:0;padding:10px 5px;text-align:left}
+#beats button[aria-current=true]{color:var(--warm);box-shadow:inset 2px 0 var(--warm);background:#203c4c;padding-left:11px}
+.info{border-top:1px solid var(--rule);padding-top:13px;gap:20px}
+.info small{font-size:10px;letter-spacing:.08em;color:var(--off)}
+.info b{display:block;color:var(--light);margin-top:4px}
+footer{display:flex;align-items:start;gap:28px;justify-content:space-between;font-size:13px;color:var(--off);margin:16px 0}
+footer p{max-width:680px}summary{cursor:pointer;color:var(--warm);white-space:nowrap}details{max-width:450px}
+details p{margin-top:10px}code{color:#c6d8df;font-size:12px}
+@media(max-width:1000px){header,footer{flex-wrap:wrap}section{grid-template-columns:1fr}main{max-width:720px}aside{padding:18px}#desc{min-height:0}#beats{grid-template-columns:1fr 1fr;gap:4px}.info{justify-content:start;gap:50px}}
+@media(max-width:560px){main{width:95vw;margin-top:14px}h1{font-size:34px}nav{display:grid;width:100%;grid-template-columns:1fr 1fr}button{font-size:13px;padding:8px}#crew{grid-template-columns:1fr 1fr;grid-auto-flow:row}.crew{padding:7px 12px}.crew b{font-size:17px}.controls{display:grid;grid-template-columns:auto 1fr auto}.controls input{grid-column:1/-1;grid-row:1}output{text-align:center}#beats{grid-template-columns:1fr}#beats button{padding:8px}#desc{font-size:14px}footer{gap:12px}}
+</style>
+<main>
+<header><div><small>Svea &nbsp; / &nbsp; Uppland drill</small><h1>From the march</h1></div>
+<nav aria-label="Timing comparison"><button data-id="direct">Together</button><button data-id="wait">Wait at halt</button><button data-id="ripple">By files</button><button data-id="band">Fife &amp; drum</button></nav></header>
+<section>
+<figure>
+<img id="picture" src="cover.png" alt="The Uppland line firing in succession" width="720" height="412">
+<div id="crew"></div>
+<div class="controls">
+<button id="play">Play</button><input aria-label="Timeline" type="range" min="0" max="118" step="1" id="seek" value="91">
+<output id="clock" for="seek"></output>
+<select id="speed" aria-label="Playback rate"><option value=".25">¼×</option><option selected value=".5">½×</option><option value="1">1×</option></select>
+</div>
+</figure>
+<aside>
+<small id="label"></small><h2 id="title"></h2><p id="desc"></p>
+<div id="beats" aria-label="Select a moment"></div>
+<div class="info"><div><small id="labelA"></small><b id="valueA"></b></div><div><small id="labelB"></small><b id="valueB"></b></div></div>
+</aside>
+</section>
+<footer><p>Silent studio study using articulated motion from local Empire clips. I arranged the order and timing. Select a cue or use ← and → to move 0.05 s. The fire cue marks the start of recoil. It does not measure projectile release, AI decisions or the delay in a live battle.</p>
+<details><summary>How the timing works</summary><p>Each figure uses the build’s clothing and head with stock equipment. The player shows 20 poses a second at normal speed. Horizontal translation aligns the ankles between clips. There is no engine blending, powder effect or simulated hit.</p>
+<p>The three firing studies share the same walk and halt. Together skips the shoulder idle. Wait at halt plays it once. By files uses portions of that idle to offset each command by 0.20 s, then holds the earlier shooters in a native aim cycle. They do not reload.</p>
+<p>The two musicians raise their instruments, play their own cycles, then lower them. The drummer repeats an action 18 times. These are movement cues only.</p>
+<p><code>Build <!--REVISION--></code></p></details></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const modes={
+ direct:{name:'Together',heading:'Present as one',description:'All four leave the halt at once. Watch the left foot step out as the muskets come down from the shoulder.',end:106,shot:86,info:['Added wait','0.00 s','First recoil','4.30 s'],beats:[[0,'Advance'],[20,'Close up'],[46,'Go to guard'],[70,'Take aim'],[86,'Recoil'],[99,'Recover']]},
+ wait:{name:'Wait at halt',heading:'Hold at the shoulder',description:'The line plays one complete idle before presenting. Compare the hands at the halt with Together to see what changes during that wait.',end:150,shot:130,info:['Added wait','2.20 s','First recoil','6.50 s'],beats:[[0,'Advance'],[20,'Close up'],[46,'Shoulder idle'],[90,'Go to guard'],[114,'Take aim'],[130,'Recoil'],[143,'Recover']]},
+ ripple:{name:'By files',heading:'Pass the command',description:'The grenadier leads. Each neighbour starts 0.20 s later. Watch the first barrel rise while the last man is still taking aim.',end:118,shot:86,info:['Between men','0.20 s','First to last','0.60 s'],beats:[[0,'Advance'],[20,'Close up'],[46,'First guard'],[70,'Take aim'],[86,'First recoil'],[98,'Last recoil'],[111,'Recover']]},
+ band:{name:'Fife & drum',heading:'Two moving parts',description:'Follow the sticks and the fingers. Two different cycles fit into the same 5.30 seconds, from lifting the instruments to lowering them.',end:106,info:['Drum cycle','0.20 s','Fife cycle','2.70 s'],beats:[[0,'Lift instruments'],[16,'Drum begins'],[26,'Fife begins'],[55,'Playing'],[80,'Lower fife'],[88,'Lower sticks'],[106,'At rest']]}
+};
+const btns=[...document.querySelectorAll('nav button')],cache=new Map();
+const sec=n=>(n/20).toFixed(2);
+const name=(id,n)=>{
+ const stream=id==='band'?'band':id==='ripple'&&n>=46?'ripple':'line';
+ const at=id==='direct'&&n>=46?n+44:n;
+ return stream+'-'+String(at).padStart(3,'0')+'.webp';
+};
+let chosen,mode,n=0,raf=0,first=true,mark=0,last=0,steps=[],crew=[];
+function load(index){
+ const key=name(chosen,index);
+ if(!cache.has(key)){const img=new Image();img.src=key;cache.set(key,img)}
+ if(cache.size>36)cache.delete(cache.keys().next().value);
+ return key;
+}
+function status(i){
+ if(chosen==='band'){
+  if(n===106)return 'At rest';
+  return n<(i?26:16)?'Lifting':n<(i?80:88)?'Playing':'Lowering';
+ }
+ const t=mode.shot+(chosen==='ripple'?i*4:0);
+ return n<20?'Marching':n<46?'Halting':n<t-40?'Waiting':n<t-16?'To guard':n<t?'Aiming':n<t+9?'Recoil':n<t+20?'Recovering':'At aim';
+}
+function draw(frame){
+ n=Math.min(mode.end,Math.max(0,frame));
+ $('picture').src=load(n);
+ for(let i=n+1;i<=Math.min(n+8,mode.end);i++)load(i);
+ $('seek').value=n;$('clock').textContent=sec(n)+' / '+sec(mode.end)+' s';
+ const pos=mode.beats.findLastIndex(([t])=>t<=n);
+ steps.forEach((b,i)=>b.setAttribute('aria-current',pos===i));
+ crew.forEach((box,i)=>{const v=status(i);box.lastChild.textContent=v;box.classList.toggle('hot',v==='Recoil'||v==='Playing')});
+ $('label').textContent=mode.name+'   /   '+String(n+1).padStart(3,'0')+' of '+(mode.end+1);
+}
+function stop(){cancelAnimationFrame(raf);raf=0;$('play').textContent='Play'}
+function go(f){stop();first=false;draw(f)}
+function tick(now){
+ mark+=Math.max(0,now-last)*Number($('speed').value);last=now;
+ const next=Math.floor(mark/50);
+ if(next!==n)draw(next);
+ if(n>=mode.end)stop();else raf=requestAnimationFrame(tick);
+}
+function play(){
+ if(raf)return stop();
+ if(first||n===mode.end)draw(0);
+ first=false;last=performance.now();mark=n*50;
+ $('play').textContent='Pause';raf=requestAnimationFrame(tick);
+}
+function select(id,preview=false){
+ stop();chosen=id;mode=modes[id];first=preview;
+ btns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+ $('title').textContent=mode.heading;$('desc').textContent=mode.description;
+ $('picture').alt=id==='band'?'Uppland drummer and fifer':'Four Swedish soldiers from the front left';
+ $('seek').max=mode.end;
+ ['labelA','valueA','labelB','valueB'].forEach((k,i)=>$(k).textContent=mode.info[i]);
+ $('beats').replaceChildren();$('crew').replaceChildren();
+ steps=mode.beats.map(([t,label])=>{
+  const b=document.createElement('button');b.innerHTML='<span>'+label+'</span><time>'+sec(t)+' s</time>';b.onclick=()=>go(t);
+  $('beats').append(b);return b;
+ });
+ crew=(id==='band'?['Drummer','Fifer']:['Grenadier','Musketeer','Corporal','Musketeer']).map((txt,i)=>{
+  const d=document.createElement('div');d.className='crew';d.innerHTML='<small>0'+(i+1)+' · '+txt+'</small><b></b>';
+  $('crew').append(d);return d;
+ });
+ draw(preview?91:0);
+}
+btns.forEach(b=>b.onclick=()=>select(b.dataset.id));
+$('picture').onclick=$('play').onclick=play;
+$('seek').oninput=e=>go(+e.target.value);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='SELECT')return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(n+(e.key==='ArrowRight'?1:-1))}
+ if(e.code==='Space'&&e.target===document.body){e.preventDefault();play()}
+});
+select('ripple',true);
+</script></html>

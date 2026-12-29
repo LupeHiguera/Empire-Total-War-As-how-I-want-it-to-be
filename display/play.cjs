@@ -71,6 +71,18 @@ function modList() {
   return list;
 }
 const pairHash='8d6e1d996319f8ba51876b7f825a56ff0f61c4c14ed84377893875df1cece5b5';
+const upplandHash='36e4ce1da2d2c32afc3d30b0ee7b5751a17e7ef874917cc7767397adb9be8473';
+const showcaseHash='7c5dcafd6004b6c4076b2674c8c3b87ac73a2af9f61c66563bce671a1d27d712';
+const isUppland=mode=>['uppland','replies','showcase'].includes(mode);
+function kitFor(mode){
+  if(mode===true)return require('../research/paired/session.cjs');
+  if(mode==='showcase')return require('../research/showcase/session.cjs');
+  if(mode==='uppland')return require('../research/uppland/session.cjs');
+  if(mode==='replies')return require('../research/uppland/session.cjs').replies;
+  assert.equal(mode,false);
+  return null;
+}
+const expectedMods=mode=>mode==='showcase'?showcaseHash:isUppland(mode)?upplandHash:mode?pairHash:dmeHash;
 function settings(buf, geometry, paired=false) {
   const [x_res,y_res,width,height,dpi] = geometry;
   assert(geometry.length===5 && geometry.every(Number.isSafeInteger));
@@ -80,7 +92,8 @@ function settings(buf, geometry, paired=false) {
   assert(text.startsWith('\uFEFF') && Buffer.from(text,'utf16le').equals(buf));
   for (const [k,v] of Object.entries({x_res,y_res,x_pos:0,y_pos:0,gfx_fullscreen:false,
     fix_window_pos:false,fix_res:true,write_preferences_at_exit:false,
-    ...(paired?{gfx_unit_scale:3,limitless_ammo:false}:{})})) {
+    ...(paired?{gfx_unit_scale:3,limitless_ammo:false}:{}),
+    ...(isUppland(paired)?{gfx_shadermodel:1,gfx_low_quality_shaders:false}:{})})) {
     const re = new RegExp('^([\\uFEFF \\t]*'+k+'[ \\t]+)[^;\\r\\n]+;', 'gm');
     assert.equal(text.match(re)?.length,1,'Unexpected setting '+k);
     text = text.replace(re,(_,prefix)=>prefix+v+';');
@@ -96,16 +109,21 @@ function plan(paired=false) {
   build();
   const geometry = run(helper,['geometry',exe]).split(/\s+/).map(Number);
   const original = read(prefs), scaled = settings(original, geometry,paired), base = modList();
-  const extension=paired?require('../research/paired/session.cjs'):null;
+  const extension=kitFor(paired);
   const kit=extension?.prepare(root,data,battlePrefs);
   const mods=paired?extension.modList(base):base;
-  assert.equal(hash(mods),paired?pairHash:dmeHash);
-  if(paired){
+  assert.equal(hash(mods),expectedMods(paired));
+  if(isUppland(paired)){
+    console.log('Uppland with Swedish orders and weapon effects. Single-player custom land battles only.');
+    if(paired==='replies'||paired==='showcase')console.log('Seven selection and movement events use a higher volume setting across nations. Guard and Fire at Will are unchanged.');
+    if(paired==='showcase')console.log('Load Svea_1712 for pikes and muskets or Svea_1775 for grenadiers and line. Six Swedish cards per army.');
+    else console.log('Load Svea_Uppland for Swedish line and Upplands. Optional Svea_Officers compares the command group.');
+  }else if(paired){
     console.log('Single-player custom battles only. New Swedish test card B, no observer or campaign changes.');
     console.log(kit.buffers.length>1?'Load Svea_1A_Line then Svea_1B_Line. Save distinct new replays.':
-      'No matching dry preset available. Use Late, Sweden 650 then 651 vs one Bavarian line, 810.');
+      'No matching dry preset available. Use Late, original Österbottens then B vs one Bavarian line.');
   }
-  console.log((paired?'Paired test. ':'DarthMod only. ')+'Empire will render at '+geometry[0]+' x '+geometry[1]+
+  console.log((isUppland(paired)?'Uppland. ':paired?'Paired test. ':'DarthMod only. ')+'Empire will render at '+geometry[0]+' x '+geometry[1]+
     ' on a '+geometry[2]+' x '+geometry[3]+' desktop. Windows scaling '+Math.round(100*geometry[4]/96)+'%.');
   console.log('This session restores preferences on exit. Changes made in game options will be temporary.');
   return {original,scaled,mods,kit};
@@ -118,10 +136,14 @@ function restore() {
   if (!fs.existsSync(receipt)) return;
   closed();
   const r = JSON.parse(read(receipt,'utf8'));
-  assert(r.exe===exe && r.prefs===prefs && r.mods===(r.paired?pairHash:dmeHash));
+  assert([r.uppland,r.replies,r.paired,r.showcase].filter(Boolean).length<=1,'Ambiguous display session');
+  const mode=r.showcase?'showcase':r.replies?'replies':r.uppland?'uppland':Boolean(r.paired);
+  assert(r.exe===exe && r.prefs===prefs && r.mods===expectedMods(mode));
+  const extension=kitFor(mode),journal=r.showcase||r.replies||r.uppland||r.paired;
   if (r.layerPending!==false) resetScaling();
   assert.equal(hash(read(before)),r.original);
   assert.equal(hash(read(during)),r.scaled);
+  if(extension)extension.inspect(journal,data,battlePrefs);
   if (fs.existsSync(user)) {
     assert.equal(hash(read(user)),r.mods,'Mod list changed. Leaving it alone.');
     fs.unlinkSync(user);
@@ -133,7 +155,7 @@ function restore() {
     fs.writeFileSync(prefs,read(before));
   }
   assert.equal(hash(read(prefs)),r.original);
-  if(r.paired)require('../research/paired/session.cjs').cleanup(r.paired,data,battlePrefs);
+  if(extension)extension.cleanup(journal,data,battlePrefs);
   fs.renameSync(receipt,path.join(local,'closed-'+Date.now()+'.json'));
   console.log('Restored and checked the original preferences, Windows scaling override and mod list.');
 }
@@ -142,7 +164,7 @@ async function play(paired=false) {
   fs.writeFileSync(before,original);
   fs.writeFileSync(during,scaled);
   const session = {exe,prefs,original:hash(original),scaled:hash(scaled),mods:hash(mods),layerPending:true};
-  if(kit)session.paired=kit.journal;
+  if(kit)session[isUppland(paired)?paired:'paired']=kit.journal;
   function persist(){
     const temp=receipt+'.'+randomUUID()+'.tmp';
     fs.writeFileSync(temp,JSON.stringify(session),{flag:'wx',flush:true});
@@ -151,9 +173,9 @@ async function play(paired=false) {
   fs.writeFileSync(receipt,JSON.stringify(session),{flag:'wx',flush:true});
   try {
     if(kit){
-      const extension=require('../research/paired/session.cjs');
+      const extension=kitFor(paired);
       extension.stage(kit,data,battlePrefs,persist);
-      extension.inspect(session.paired,data,battlePrefs,true);
+      extension.inspect(kit.journal,data,battlePrefs,true);
     }
     assert(read(prefs).equals(original));
     fs.writeFileSync(user,mods,{flag:'wx'});
@@ -183,12 +205,15 @@ async function play(paired=false) {
 }
 module.exports = {settings,modList};
 if (require.main===module) (async()=>{
-  if (['play','paired','restore'].includes(process.argv[2]))
+  if (['play','paired','uppland','replies','showcase','restore'].includes(process.argv[2]))
     require('../coordination/lock.cjs').claim('display',process.argv[2]==='restore');
   switch (process.argv[2]) {
     case 'check': return build(true);
     case 'play': return play();
     case 'paired': return play(true);
+    case 'uppland': return play('uppland');
+    case 'replies': return play('replies');
+    case 'showcase': return play('showcase');
     case 'restore': return restore();
     default: return plan();
   }

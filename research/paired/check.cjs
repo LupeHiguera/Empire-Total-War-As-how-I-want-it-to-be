@@ -93,6 +93,9 @@ function sessionTests(root,m,sourceRevision=m.revision){
 }
 async function main(){
   const m=build();
+  const score=require('./report.cjs').page(m,null);
+  const fields=JSON.parse(score.match(/const KIT=(.+?);<\/script>/)[1]).lineups;
+  assert.deepEqual(fields.map(f=>f.price),[690,691,690,691,690,691]);
   tampering();verifySetups(m);
   require('./skirmish.cjs').check();
   const prior=path.resolve(__dirname,'../firing/packs/FireLab_OsterVolley.pack');

@@ -31,7 +31,11 @@ function page(report,root,models){
     ['19','Sweden','Compare kneeling and command roles','local/coordination/company.html'],
     ['20','Morale','Test cavalry pressure and rally checks','local/coordination/morale.html'],
     ['21','Recordings','Review ranks and gun decks','research/contact/index.html'],
-    ['22','Field test','Score the Swedish firing pair','local/coordination/paired.html']
+    ['22','Field test','Score the Swedish firing pair','local/coordination/paired.html'],
+    ['23','Uppland','Inspect the full Swedish regiment','local/showcase/index.html'],
+    ['24','Command','Orbit the captain and ensign','local/showcase/motion/index.html'],
+    ['25','Grenadiers','Compare two breast facings','local/showcase/grenadiers/index.html'],
+    ['26','Equipment','Pause the grenade throw','local/showcase/grenadier-motion/index.html']
   ];
   const entries=options.map(([number,topic,label,file,base])=>{
     if(file==='local/coordination/broadside.html'&&
@@ -46,6 +50,8 @@ function page(report,root,models){
       !report.results.some(r=>r.name==='Local frame review for ranks and decks'&&r.status==='PASS'))return '';
     if(file==='local/coordination/paired.html'&&
       !report.results.some(r=>r.name==='Paired Swedish firing and recovery'&&r.status==='PASS'))return '';
+    if(file.startsWith('local/showcase/')&&
+      !report.results.some(r=>r.name==='Uppland regiment and exhibition'&&r.status==='PASS'))return '';
     const link=url(file,base);
     if(!link)return '';
     return '<a class="item" href="'+link+'"><small>'+number+' &nbsp; '+topic+'</small><span>'+label+'</span></a>';

@@ -4,10 +4,12 @@
 
 The purpose is to test whether the previous three-rank opening against cavalry costs us normal rank fire against infantry. This version keeps the normal regiment and adds one alternative to the same session. Pick **one** Swedish card per battle. Use fresh battles so two firing lines cannot influence each other's targets.
 
-| Swedish card | Key | Late cost | Can Skirmish |
+| Swedish card | Key | Loaded setup cost | Can Skirmish |
 |---|---|---:|---|
-| A · Existing Österbottens | Osterbottens | 650 | Off |
-| B · Österbottens B | svea_ost_b01 | 651 | On |
+| A · Existing Österbottens | Osterbottens | 690 | Off |
+| B · Österbottens B | svea_ost_b01 | 691 | On |
+
+The loaded Late infantry setup showed 9,309 of 10,000 funds remaining for B. That matches the first cost in the unit row. Look for 9,310 for A under the same conditions. The second cost pair is 650 and 651. Check the portrait or name as well if selecting units manually.
 
 The price difference helps identify B even if a custom label is blank. The existing officer, standard, drummer, model, portraits, equipment, rank-fire and square links stay in place. The combat row is identical after the key except for one byte, field 53. Separate faction and military group permissions match the original. The new card has no campaign building, government or technology entries of its own. The original has conflicting government permissions. Copying those into a custom battle diagnostic would introduce an unrelated variable. No original record, artwork, language archive or AI script is replaced.
 
@@ -26,7 +28,7 @@ The shared launcher uses the existing borderless wrapper, verified DarthMod list
 | Load first | Load next | Human army | Opponent |
 |---|---|---|---|
 | Svea_1A_Line | Svea_1B_Line | Sweden, 300 | Bavarian line, 300, Late cost 810 |
-| Svea_2A_Horse | Svea_2B_Horse | Sweden, 300 | Russian Regiment of Horse, 120, Late cost 570 |
+| Svea_2A_Horse | Svea_2B_Horse | Sweden, 300 | Russian Regiment of Horse, 120 |
 | Svea_3A_Riders | Svea_3B_Riders | Russian Regiment of Horse, 120 | Sweden, 300 |
 
 1. Choose Play Battle → Land. Look for **Load** and check the name, armies, costs, weather and period on screen. If a preset is absent, select the units manually. If B is missing, changes the original, loses equipment or cannot load, stop and report the failure. The older two-launch comparison is still available.

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file:; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+<title>Upplands regemente · Svea</title>
+<style>{{style}}</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="marks" aria-hidden="true">
+  <symbol id="crown" viewBox="0 0 32 22">
+    <path fill="currentColor" d="M4 15 1 4Q10 15 16 1q6 14 15 3l-3 11q-12-3-24 0m1 2q11-3 22 0v3q-11-3-22 0z"/>
+    <g fill="currentColor"><circle cx="1.5" cy="4" r="1.45"/><circle cx="30.5" cy="4" r="1.45"/><circle cx="16" cy="1.8" r="1.5"/></g>
+  </symbol>
+  <symbol id="mark" viewBox="0 0 72 53"><use href="#crown" x="1" width="32" height="22"/><use href="#crown" x="39" width="32" height="22"/><use href="#crown" x="20" y="29" width="32" height="22"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="open" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path class="solid" d="M6 3v18l15-9z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path class="solid" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+  <symbol id="spin" viewBox="0 0 24 24"><path d="M12 17c-6 0-10-2-10-5s4-5 10-5 10 2 10 5q0 3-5 4M8 13l4 4-4 4"/></symbol>
+  <symbol id="plate" viewBox="0 0 24 24"><path d="M9 4H4v5M4 15v5h5m6 0h5v-5m0-6V4h-5"/></symbol>
+  <symbol id="wave" viewBox="0 0 24 24"><path d="M2 10v4M6 6v12M10 2v20M14 7v10M18 4v16M22 9v6"/></symbol>
+</svg>
+<a href="#muster" class="skip">Skip to uniforms</a>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#start" aria-label="Svea, home"><svg><use href="#mark"/></svg><span>SVEA</span></a>
+    <nav aria-label="Gallery"><a href="#muster">Uniforms</a><a href="#field">Formation</a><a href="#motion">Melee</a><a href="#sound">Sound</a><a href="#workshop">Workshop</a></nav>
+    <a class="edition over" href="#record">Field notes <svg class="ic"><use href="#open"/></svg></a>
+  </div>
+</header>
+<main id="start">
+<section class="hero" aria-labelledby="title">
+  <div class="panorama" role="img" aria-label="A Swedish captain leads the blue-coated regiment under its colours. Offline model rendering."></div>
+  <div class="wrap heroIn">
+    <div class="lead">
+      <p class="over flourish">Sweden &nbsp; / &nbsp; 1712 &amp; 1775</p>
+      <h1 id="title" lang="sv">Upplands<br><i>regemente</i></h1>
+      <p class="deck">Two battalions. Six commands. Stand with the pikes in 1712 or take the grenadier wing in 1775.</p>
+      <div class="actions"><a class="button gold" href="#muster">Inspect the regiment <svg class="ic down"><use href="#arrow"/></svg></a>
+        <button class="listen" id="call"><span class="round"><svg class="ic"><use href="#play"/></svg></span><span>Hear the order</span></button>
+      </div>
+    </div>
+    <button id="full" class="over"><svg class="ic"><use href="#plate"/></svg> Studio plate</button>
+  </div>
+</section>
+<div class="caption"><div class="wrap"><span>Empire · Total War &nbsp; / &nbsp; DarthMod</span><span>Offline exhibition &nbsp; · &nbsp; Revised build awaits a game test</span></div></div>
+<section id="muster" class="paper section">
+ <div class="wrap">
+  <div class="sectionHead"><div><p class="over serial">I &nbsp; The muster</p><h2>Faces in the ranks</h2></div>
+  <p>Pick a soldier, drag to turn him and move in for a closer look. Every head keeps Empire’s original shape and skin.</p></div>
+  <div id="picker" aria-label="Inspect a soldier" role="group"></div>
+  <div class="fit">
+    <div class="stand">
+      <div class="ruler" aria-hidden="true"></div>
+      <div class="standTop"><span class="over" id="plateNo"></span><span id="deg" class="over"></span></div>
+      <div id="stage" role="group" aria-label="Soldier rotation">
+        <img id="body" draggable="false" decoding="sync" alt="Selected uniform">
+      </div>
+      <div class="turnbar" id="turnbar"><button aria-label="Turn left" id="left"><svg class="ic back"><use href="#arrow"/></svg></button>
+        <label><svg class="ic"><use href="#spin"/></svg><input type="range" aria-label="View angle" min="0" max="23" value="0" id="angle"></label>
+        <button aria-label="Turn right" id="right"><svg class="ic"><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="tabs" id="views" aria-label="View" role="group"><button data-view="spin" aria-pressed="true">Turn</button><button data-view="detail">Portrait</button><button data-view="kit">Full kit</button></div>
+      <div aria-live="polite"><p class="over" id="position"></p><h3 id="name"></h3></div>
+      <p class="explain" id="task"></p>
+      <div class="details"><div><h4>Look for</h4><p id="tells"></p></div><div><h4>In battle</h4><p id="limits"></p></div></div>
+      <a href="grenadiers/index.html" id="coatLink" class="link" hidden>Compare Uppland’s yellow facings <svg class="ic"><use href="#open"/></svg></a>
+      <a href="paint/index.html" id="headLink" class="link">Compare the four game heads <svg class="ic"><use href="#open"/></svg></a>
+    </div>
+  </div>
+  <p class="small" id="fitNote">Studio lighting with a fixed pose for each role. Swords and the flag are display props. Equipment and movement can differ in Empire.</p>
+ <a class="design" href="motion/index.html"><img loading="lazy" src="motion/cover.png" alt="The captain and ensign moving in the 3D fitting room">
+   <div><p class="over">Interactive 3D &nbsp; / &nbsp; From this build</p><h3>Command in motion</h3>
+   <p>Follow a charge, step through a guard cut or zoom in on the original faces. Switch the belt and gorget off to compare the underlying coat.</p>
+   <span class="link">Move around the officers ↗</span></div></a>
+ <a class="design" href="grenadier-motion/index.html"><img loading="lazy" src="grenadier-motion/cover.png" alt="A Swedish grenadier holding the grenade before the throw">
+   <div><p class="over">Interactive 3D &nbsp; / &nbsp; 1775 wing</p><h3>The grenadier’s throw</h3>
+   <p>Pause at the grip, orbit the right hand and compare two installed recordings. Switch from the current coat to an interpretation of Uppland’s yellow breast facings.</p>
+   <span class="link">Step through the throw ↗</span></div></a>
+ <div class="fittingLinks"><a href="grenadiers/index.html">Compare both grenadier coats ↗</a><a href="livery/comparison.png">Musicians before and after ↗</a><a href="livery/movement.png">Five poses ↗</a><a href="livery/movement-back.png">Back view ↗</a><a href="livery/movement-detail.png">Four model details ↗</a><a href="livery/distance.png">Six texture sizes ↗</a></div>
+ {{command}}
+ </div>
+</section>
+<section class="night section" id="field"><div class="wrap">
+ <div class="sectionHead"><div><p class="over serial">II &nbsp; The company roll</p><h2>Take the field</h2></div>
+ <div class="tabs" id="years" role="group" aria-label="Choose battle period"><button data-year="1712" aria-pressed="true">1712</button><button data-year="1775">1775</button></div></div>
+ <div class="formation">
+  <div class="deployment">
+    <div class="over battalions"><span>1st battalion</span><span>2nd battalion</span></div>
+    <div id="cards" role="group" aria-label="Choose an order card"></div>
+    <div class="facing over"><span>Front towards Russia</span><svg class="ic up"><use href="#arrow"/></svg></div>
+    <div id="files" aria-label="Frontage by number of files"></div>
+    <p id="placement"></p>
+  </div>
+  <div id="selectedCard" aria-live="polite">
+    <div class="over" id="cardRank"></div><h3 id="cardName"></h3>
+    <p id="strength"></p><p id="command"></p>
+    <a class="link" id="toMember" href="#muster">See this soldier <svg class="ic up"><use href="#arrow"/></svg></a>
+  </div>
+ </div>
+ <div class="exercise">
+   <div><h3>When do you give the order?</h3><p>Let the horsemen close, signal the line and compare firing by rank with a single volley. This is an illustrated exercise outside Empire.</p></div>
+   <div class="actions"><a class="button gold" id="drill" href="../../research/showcase/drill/index.html">Run the drill <svg class="ic"><use href="#arrow"/></svg></a><a class="link" id="tactics" href="../../research/showcase/tactics.html">Inspect all 1,200 <svg class="ic"><use href="#open"/></svg></a></div>
+ </div>
+ <div class="commandGame"><a class="link" href="../../research/colours/Under-the-Colours.html">Play Under the Colours <svg class="ic"><use href="#open"/></svg></a><p>Lose a captain, an ammunition NCO, a drummer or a colour and see how your two wings respond in this separate command exercise.</p></div>
+ <details class="source"><summary>Company strength, order cards and museum credits</summary>
+  <p>Eight companies of 150 give a nominal strength of 1,200. Six groups of 25 per company give 48 corporal posts. Officers and musicians historically sat outside those 150 posts. The six playable cards compress the command parties. Each gets an officer, a colour bearer and one musician. They have independent morale and orders. The preset preserves roster order. Field placement can require manual adjustment.</p>
+  <p>Early and Late reuse the same six portraits as identifiers. The figures depict different regiments and years. Use the position and number of men to identify each formation.</p>
+  <p>Armémuseum, Stockholm · Einar von Strokirch, scans including Kjell Hedberg. The two pikemen are adaptations of <a href="https://digitaltmuseum.se/0210116717012">Alf Lannerbäck’s drawing</a> under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Crops were masked and resized. One was mirrored and recoloured. <a id="credits">Painting credits</a> · <a id="orderCredits">Badge credits</a></p>
+ </details>
+</div></section>
+<section class="paper section" id="motion"><div class="wrap">
+  <div class="sectionHead"><div><p class="over serial">III &nbsp; Close quarters</p><h2>The bayonet thrust</h2></div>
+    <p>An original two-second attack fitted to the musketeer. Scrub to the lunge and follow the lead foot as he recovers his stance.</p></div>
+  <div class="motionGrid">
+    <div class="film">
+      <button id="filmToggle" aria-label="Play or pause the thrust"><img id="pose" loading="lazy" alt="The fitted Swedish musketeer at the lunge" src="../melee/fitted/broad-15.png"></button>
+      <div class="controls"><button id="animate" aria-label="Play thrust"><svg class="ic"><use href="#play"/></svg></button>
+        <input id="seek" aria-label="Animation frame" type="range" min="0" max="40" value="15">
+        <output id="time" for="seek">0.75 s</output>
+        <select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5" selected>½×</option><option value="1">1×</option></select>
+      </div>
+    </div>
+    <div class="motionNote">
+      <p class="over">Bayonet 01 &nbsp; / &nbsp; 41 poses</p>
+      <div class="tabs" id="camera" role="group" aria-label="Camera"><button data-camera="broad" aria-pressed="true">Side</button><button data-camera="detail">Close</button></div>
+      <div id="beats"><button data-frame="0"><span>00</span>Ready</button><button data-frame="15"><span>15</span>Lunge</button><button data-frame="40"><span>40</span>Recover</button></div>
+      <p>At 0.75 seconds his foot has travelled 39 cm and the point 83 cm. The trial changes one shared attack slot. Either army could use it when the engine chooses that attack.</p>
+      <a class="link" href="../melee/fitted/index.html">Open the motion study <svg class="ic"><use href="#open"/></svg></a>
+    </div>
+  </div>
+  <a class="design" href="../melee/parade/index.html"><img loading="lazy" alt="Four Swedish soldiers presenting muskets in sequence" src="../melee/parade/cover.png">
+    <div><p class="over">Moving drill &nbsp; / &nbsp; Separate study</p><h3>From the march</h3>
+    <p>Watch a line halt and present arms. Compare immediate presentation, a 2.2-second wait and fire by files. Then inspect how the drummer and fifer move.</p>
+    <span class="link">Play all four sequences ↗</span></div></a>
+  <div class="studies">
+    <a href="../melee/pair/index.html"><img loading="lazy" src="../melee/pair/preview.png" alt="Paired movement study"><div><small class="over">Separate study</small><strong>Two men in contact</strong><span>Compare three exchanges</span></div><svg class="ic"><use href="#open"/></svg></a>
+    <a data-workshop href="../animation/under-fire/Under-fire.html"><img loading="lazy" src="../animation/under-fire/Under-fire.png" alt="Under fire animation study"><div><small class="over">Separate trial</small><strong>Under fire</strong><span>Nine infantry falls</span></div><svg class="ic"><use href="#open"/></svg></a>
+  </div>
+</div></section>
+<section class="night section" id="sound"><div class="wrap">
+  <div class="sectionHead"><div><p class="over serial">IV &nbsp; On command</p><h2>Voices &amp; gunfire</h2></div>
+    <p>Hear the exact clips packed for this trial. The game adds distance and mixing. The louder selection and move events you chose remain in place.</p></div>
+  <div class="soundGrid">
+   <div><div class="tabs" role="group" aria-label="Sound family" id="families"><button data-family="Orders" aria-pressed="true">Orders</button><button data-family="Gunfire">Gunfire</button><button data-family="Steel">Steel</button></div>
+   <div id="tracks" role="group" aria-label="Choose a set of clips"></div></div>
+   <div class="player">
+     <p class="over" id="soundCount"></p><h3 id="soundName"></h3>
+     <div class="takes" id="takes" role="group" aria-label="Take"></div>
+     <div class="transport">
+       <button aria-label="Play selected sound" id="listen"><svg class="ic"><use href="#play"/></svg></button>
+       <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Sound playback position">
+       <output for="scrub" id="duration">0.0 s</output>
+     </div>
+     <div class="status"><span role="status" id="aStatus">Press play to listen</span><label>Volume <input id="volume" type="range" min="0" max="100" value="35"></label></div>
+     <audio id="audio" preload="metadata"></audio>
+     <details class="source"><summary>Where Empire uses this take</summary><div id="paths"></div></details>
+   </div>
+  </div>
+  <div class="soundFoot"><span>25 Swedish takes across 47 voice paths &nbsp; · &nbsp; 116 weapon effects</span><a data-workshop href="../sound/Uppland/Listen.html" class="link">Hear the 30-second field session <svg class="ic"><use href="#open"/></svg></a></div>
+</div></section>
+<section id="workshop" class="section paper"><div class="wrap">
+ <div class="sectionHead"><div><p class="over serial">V &nbsp; Other work</p><h2>Beyond the line</h2></div><p>Inspect the original texture layout and explore the other studies available on this PC. Each runs separately from the land battle.</p></div>
+ <div class="work">
+   <a data-workshop href="../naval/Sweden/Nordstjernan.html"><img loading="lazy" alt="Nordstjernan under sail" src="../naval/Sweden/Nordstjernan-Baltic.png"><div class="over">Shipyard <svg class="ic"><use href="#open"/></svg></div><h3>Nordstjernan</h3></a>
+   <a data-workshop href="../naval/Sweden/Gunnery.html"><img loading="lazy" alt="Swedish naval gun study" src="../naval/Sweden/Gunnery-preview.png"><div class="over">At sea <svg class="ic"><use href="#open"/></svg></div><h3>The gun deck</h3></a>
+   <a href="paint/index.html"><img loading="lazy" alt="Studio close-up of the original musketeer head" src="studio/rank-detail.webp"><div class="over">Artist’s bench <svg class="ic"><use href="#open"/></svg></div><h3>The original heads</h3></a>
+ </div>
+ <div class="textLinks"><a href="../../research/doctrine/index.html">Doctrine &amp; drills</a><a data-workshop href="../coordination/morale.html">Morale</a><a data-workshop href="../coordination/musket.html">Musketry</a><a href="paint/README.md">Painting guide</a><a href="paint/Stock-Heads.psd" download>Layered PSD ↓</a></div>
+ <div class="record" id="record"><div><p class="over">Field notes</p><h3>What’s ready to play</h3></div>
+ <div><p>The first 1712 battle reached deployment with six Swedish cards of 200 men. This revision restores the original heads and faces, matches the pike coats to the musketeers and fits new dress to the officers and musicians. Both new battle setups still need an in-game check.</p>
+ <p>Load <b>Svea_1712</b> or <b>Svea_1775</b> in a dedicated showcase session. The opposing force is two Russian line regiments flanked by two Regiments of Horse. Some names may be blank in the menu. Use the badges above. I and II mark the battalion. L, C and R mark left, centre and right. The weapon symbol takes precedence over the painting in both periods.</p>
+ <p>The common sound events and one bayonet animation can affect both armies during the session. The interactive firing drill, casualty reel and naval work are separate. This page cannot launch Empire or change your game.</p>
+ <div class="sourceLinks"><a id="guide" href="../../research/showcase/README.md">Build &amp; history notes ↗</a><span id="rev"></span></div></div>
+ </div>
+</div></section>
+</main>
+<footer><div class="wrap"><a href="#start" class="brand"><svg><use href="#mark"/></svg><span>SVEA</span></a><span>Upplands regemente</span><a href="#start">Back to top ↑</a></div></footer>
+<dialog id="plateView" aria-label="Regiment cover"><button aria-label="Close full plate" id="close">×</button><img src="studio/field.webp" alt="Regimental plate with the fifer, ensign, corporal, captain, drummer, musketeer and pikeman"><p>Uppland · A fitted studio composition with an illustrative standard. No gameplay footage.</p></dialog>
+<script type="application/json" id="data">{{data}}</script>
+<script>{{program}}</script>
+</body></html>

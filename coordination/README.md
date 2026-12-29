@@ -43,6 +43,16 @@ Use `node coordination/empire.cjs start NAME` only for a deliberate, attended te
 
 The queue and launcher lock are shared across linked Git worktrees. Each participating launcher claims an exclusive file before changing the profile. A remaining session receipt blocks other launches, including after an interrupted watcher. Unrelated programs and separate clones do not use this lock. Do not stage from multiple checkouts.
 
+### Upplands and Swedish voices together
+
+With a pending models request and the private project inputs, the lead can run `node coordination/empire.cjs start models sound`. This launches the [combined Upplands test](../research/uppland/README.md) through the primary checkout's borderless display wrapper. Load **Svea_Uppland** for two uniforms or **Svea_Officers** to compare the original sword pair with two command variants. This keeps the separate models launcher and sound observation request available. Use **display** recovery in the primary checkout if interrupted.
+
+### The full Uppland regiment
+
+[The exhibition](../local/showcase/index.html) includes the [1775 grenadier comparison](../local/showcase/grenadiers/index.html) and the [two installed grenade animations](../local/showcase/grenadier-motion/index.html). These pages are local. Build the full exhibition with `node research/showcase/review.cjs` using the [matching private inputs](../research/showcase/README.md#build-offline). The desk checks previously built material with `node research/showcase/verify-exhibition.cjs`. The desk hides its four exhibition links if the saved pack, rosters or previews fail that check.
+
+When the PC is free for an attended session, the lead can launch `node coordination/empire.cjs start models showcase` against a pending models request. Load **Svea_1712** for pikes and muskets or **Svea_1775** for small grenadier wings. Both use the louder replies and the existing two-battalion test roster. The yellow-facing gallery study stays outside this pack. The separate four-setup comparison can be launched with `node coordination/empire.cjs start models replies`. Both variants use the display wrapper and its recovery procedure. Never stage more than one variant.
+
 ### One attended launch for two fresh battles
 
 [Open the Swedish scorecard](../local/coordination/paired.html) after the offline checks. For an attended, single-player comparison, the lead can run `node coordination/empire.cjs start firing paired`. This command launches Empire in the borderless wrapper with the normal regiment, a separate experimental Swedish card and optional temporary setups. It uses the display receipt and has no Lua observer. Change cards between battles. Start with the Bavarian line pair. The [paired test guide](../research/paired/README.md) covers the exact preset names, single changed combat flag, cost marker, saved replay checks, limits and recovery. For an interrupted paired session the owner is **display**. Use the display restore procedure below after the game closes.

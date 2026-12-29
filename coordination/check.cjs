@@ -47,6 +47,17 @@ try {
   assert.deepEqual(desk.launchArgs('firing',['trial']),['research/firing/session.cjs','volley-custom']);
   assert.deepEqual(desk.launchArgs('firing'),desk.launchArgs('firing',['trial']));
   assert.deepEqual(desk.launchArgs('firing',['paired']),['display/play.cjs','paired']);
+  assert.deepEqual(desk.launchArgs('models',['sound']),['display/play.cjs','uppland']);
+  assert.deepEqual(desk.launchArgs('models',['replies']),['display/play.cjs','replies']);
+  assert.deepEqual(desk.launchArgs('models',['showcase']),['display/play.cjs','showcase']);
+  assert.throws(()=>desk.launchArgs('models',['replies','showcase']));
+  assert.throws(()=>desk.launchArgs('firing',['showcase']));
+  assert.throws(()=>desk.launchArgs('models',['replies','sound']));
+  assert.throws(()=>desk.launchArgs('firing',['replies']));
+  assert.deepEqual(desk.launchArgs('models'),['display/uppland.cjs','play']);
+  assert.throws(()=>desk.launchArgs('models',['sound','trial']));
+  assert.throws(()=>desk.launchArgs('models',['paired']));
+  assert.throws(()=>desk.launchArgs('sound',['models']));
   assert.throws(()=>desk.launchArgs('firing',['paired','trial']));
   assert.throws(()=>desk.launchArgs('display',['paired']));
   assert.throws(()=>desk.launchArgs('firing',['trial','more']));

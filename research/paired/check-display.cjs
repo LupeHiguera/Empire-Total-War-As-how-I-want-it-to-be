@@ -3,9 +3,14 @@
 // the registry are in-memory stand-ins. No child process can be created here.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {compileFunction}=require('node:vm'),{EventEmitter}=require('node:events');
-const {digest}=require('../../coordination/variant.cjs'),{file}=require('./plan.cjs');
-const pair=require('./session.cjs');
-async function test(root,m){
+const {digest}=require('../../coordination/variant.cjs');
+async function test(root,m,mode=true){
+  assert(mode===true||['uppland','replies','showcase'].includes(mode));
+  const key=mode===true?'paired':mode;
+  const family=mode===true?'paired':mode==='showcase'?'showcase':'uppland';
+  const session=require('../'+family+'/session.cjs');
+  const pair=mode==='replies'?session.replies:session;
+  const file=m.items[0].target;
   const display=path.join(root,'display'),local=path.join(root,'local/display');
   const app=path.join(root,'profile'),steam=path.join(root,'Steam'),scripts=path.join(app,'The Creative Assembly/Empire/scripts');
   const preferences=path.resolve(scripts,'../battle_preferences'),game=path.join(steam,'steamapps/common/Empire Total War');
@@ -15,7 +20,8 @@ async function test(root,m){
   for(const d of [display,local,scripts,preferences,data,path.dirname(save)])fs.mkdirSync(d,{recursive:true});
   const original=Buffer.from('\uFEFFwrite_preferences_at_exit true;\r\n'+
     'x_res 1920;\r\ny_res 1080;\r\nx_pos 80;\r\ny_pos 90;\r\ngfx_fullscreen false;\r\n'+
-    'fix_window_pos true;\r\nfix_res false;\r\ngfx_unit_scale 0;\r\nlimitless_ammo true;\r\n','utf16le');
+    'fix_window_pos true;\r\nfix_res false;\r\ngfx_unit_scale 0;\r\nlimitless_ammo true;\r\n'+
+    'gfx_shadermodel 0;\r\ngfx_low_quality_shaders true;\r\n','utf16le');
   fs.writeFileSync(prefs,original);fs.writeFileSync(save,'Keep original');
   fs.writeFileSync(path.join(display,'EmpireBorderless.cs'),'fixture');
   for(const f of [path.join(local,'EmpireBorderless.exe'),path.join(steam,'Steam.exe'),path.join(game,'Empire.exe')])
@@ -46,13 +52,15 @@ async function test(root,m){
         assert(text.includes('x_res 2194;')&&text.includes('y_res 1234;'));
         assert(text.includes('gfx_unit_scale '+(paired?'3':'0')+';'));
         assert(text.includes('limitless_ammo '+(paired?'false':'true')+';'));
+        assert(text.includes('gfx_shadermodel '+(paired&&key!=='paired'?'1':'0')+';'));
+        assert(text.includes('gfx_low_quality_shaders '+(paired&&key!=='paired'?'false':'true')+';'));
         assert.equal(fs.existsSync(target),paired);
         if(paired){
-          assert.equal(journal().paired.created.length,m.items.length);
-          pair.inspect(journal().paired,data,preferences,true);
+          assert.equal(journal()[key].created.length,m.items.length);
+          pair.inspect(journal()[key],data,preferences,true);
           assert(fs.readFileSync(user,'utf16le').startsWith('mod '+file+';\r\nmod DME_campaign.pack;'));
           assert.equal(fs.readdirSync(preferences).length,m.items.length-1);
-        }else assert.equal(journal().paired,undefined);
+        }else assert.equal(journal()[key],undefined);
         if(fail)throw Error('synthetic Steam failure');
         alive=true;queueMicrotask(()=>child.emit('spawn'));
       }else{
@@ -64,7 +72,7 @@ async function test(root,m){
   };
   const modules={'node:child_process':fake,'node:fs':fs,'node:path':path,'node:assert/strict':assert,
     'node:crypto':require('node:crypto'),'node:timers/promises':{setTimeout:async()=>{}},
-    'node:events':require('node:events'),'../research/paired/session.cjs':pair};
+    'node:events':require('node:events'),['../research/'+family+'/session.cjs']:session};
   const restricted=name=>{assert(Object.hasOwn(modules,name),name);return modules[name];};
   const source=fs.readFileSync(path.resolve(__dirname,'../../display/play.cjs'),'utf8');
   const exercise=compileFunction(source+'\nreturn {play,restore};',['require','module','__dirname','process','console']);
@@ -76,20 +84,20 @@ async function test(root,m){
     assert(fs.readFileSync(prefs).equals(original));assert.equal(fs.readFileSync(save,'utf8'),'Keep original');
   }
   fs.writeFileSync(user,'external');
-  await assert.rejects(play(true),/mod list already/);assert.equal(starts,0);
+  await assert.rejects(play(mode),/mod list already/);assert.equal(starts,0);
   assert.equal(fs.readFileSync(user,'utf8'),'external');fs.unlinkSync(user);
-  await play(true);clean();
-  fail=true;await assert.rejects(play(true),/synthetic Steam failure/);clean();
+  await play(mode);clean();
+  fail=true;await assert.rejects(play(mode),/synthetic Steam failure/);clean();
   fail=false;paired=false;await play();clean();
   assert.equal(starts,3);
   // Recover a persisted partial transaction as if the process ended before Steam.
   const kit=pair.prepare(root,data,preferences);
   const prior=fs.readdirSync(local).find(f=>f.startsWith('closed-')&&
-      JSON.parse(fs.readFileSync(path.join(local,f))).paired);
+      JSON.parse(fs.readFileSync(path.join(local,f)))[key]);
   const interrupted=JSON.parse(fs.readFileSync(path.join(local,prior)));
-  interrupted.paired=kit.journal;interrupted.layerPending=true;
+  interrupted[key]=kit.journal;interrupted.layerPending=true;
   // Previous runs share the same originals, but have separate during snapshots.
-  const scaled=require('../../display/play.cjs').settings(original,[2194,1234,3840,2160,168],true);
+  const scaled=require('../../display/play.cjs').settings(original,[2194,1234,3840,2160,168],mode);
   fs.writeFileSync(path.join(local,'preferences.during'),scaled);fs.writeFileSync(prefs,scaled);
   layer='~ DPIUNAWARE';
   assert.throws(()=>pair.stage(kit,data,preferences,()=>{
@@ -98,6 +106,6 @@ async function test(root,m){
   }),/interrupt/);
   alive=true;assert.throws(restore,/Close Empire/);assert(fs.existsSync(receipt)&&fs.existsSync(target));
   alive=false;restore();clean();
-  console.log('Borderless transaction • paired, original display, simulated Steam failure, busy game and interrupted recovery passed.');
+  console.log('Borderless transaction • '+key+', original display, simulated Steam failure, busy game and interrupted recovery passed.');
 }
 module.exports={test};
