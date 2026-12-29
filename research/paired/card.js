@@ -23,6 +23,14 @@ const blank=()=>({fire:[[0,0,0],[0,0,0]],fields:choices.map(()=>0)});
 const fresh=()=>subjects.map(()=>[blank(),blank()]);
 const key='svea.oster.v1.'+KIT.revision;
 let selected=0,observations=fresh(),resetPending=false;
+// A timeline change is a reminder only. Never attribute a manual mark to a
+// launch, replay, run, observer or receipt based on the time the page opened.
+const marker=KIT.last?.at||'no-report';
+const marked=pair=>pair.some(card=>card.fire.flat().some(Boolean)||card.fields.some(Boolean));
+const reviewed=subjects.map(()=>marker);
+function retained(){
+  return marked(observations[selected])&&reviewed[selected]!==marker;
+}
 function inRange(x,n){return Number.isInteger(x)&&x>=0&&x<n;}
 function list(a,n,cb){return Array.isArray(a)&&a.length===n&&a.every(cb);}
 function valid(a){
@@ -34,17 +42,27 @@ try{
   const old=JSON.parse(localStorage.getItem(key));
   if(old&&valid(old.observations)&&inRange(old.selected,3)){
     observations=old.observations;selected=old.selected;
+    observations.forEach((pair,i)=>{
+      if(marked(pair)&&old.reviewed?.[i]!==marker)reviewed[i]=null;
+    });
     el('persistence').textContent='Your last local notes are shown. Reset this pair before a new run.';
   }else el('persistence').textContent='Marks stay in this browser. Export a copy to keep them.';
 }catch{storageError();}
 function persist(){
-  try{localStorage.setItem(key,JSON.stringify({observations,selected}));el('persistence').textContent='Saved in this browser. Export a copy before resetting.';}
+  try{localStorage.setItem(key,JSON.stringify({observations,selected,reviewed}));el('persistence').textContent='Saved in this browser. Export a copy before resetting.';}
   catch{storageError();}
 }
 const cycleNames=['Opening','Next cycle'];
 function status(){
   const [a,b]=observations[selected],out=el('verdict');
   const say=(text,warn=false)=>{out.textContent=text;out.classList.toggle('warn',warn);};
+  const older=retained();
+  el('older').hidden=!older;
+  el('cards').inert=older;
+  if(older){
+    el('warning').textContent='The saved setup report changed or these marks have no report date. Export them before resetting for a fresh pair. Keep them if you are continuing the same notes.';
+    return say('Review the retained marks above. No replay has been assigned to these notes.',true);
+  }
   if([a,b].some(x=>x.fields[2]===3))return say('Withdrawal marked. Check skirmish orders and morale before using this as a stationary comparison.',true);
   if([a,b].some(x=>x.fields[2]>1||x.fields[3]===3))return say('Movement or an active skirmish order may affect firing. Keep this observation separate.',true);
   if(selected!==0&&a.fields[5]&&b.fields[5]&&a.fields[5]!==b.fields[5])return say('The two approaches differ. Compare halt to halt or charge to charge.',true);
@@ -119,6 +137,11 @@ function card(spec,notes){
 function draw(){
   const [,title,task,tag]=subjects[selected];
   el('title').textContent=title;el('task').textContent=task;
+  if(selected===2)el('task').textContent+=' The prices identify the opposing Swedish cards. Your funds are Russian.';
+  else{
+    const funds=KIT.lineups.filter(p=>p.id===selected+1).map(p=>p.letter+' '+(10000-p.price).toLocaleString('en-US'));
+    el('task').textContent+=' From 10,000 Swedish funds, look for '+funds.join(' and ')+' remaining.';
+  }
   el('conditions').textContent=tag;
   [...el('tabs').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===selected));
   el('cards').replaceChildren();
@@ -159,15 +182,17 @@ el('copy').onclick=async()=>{
 };
 el('clear').onclick=()=>{
   if(!resetPending){resetPending=true;el('clear').textContent='Confirm reset';return;}
-  observations[selected]=[blank(),blank()];draw();changed();
+  observations[selected]=[blank(),blank()];reviewed[selected]=marker;draw();changed();
 };
+el('retain').onclick=()=>{if(retained()){reviewed[selected]=marker;changed()}};
 el('save').onclick=()=>{
   const pairs=observations.map((p,i)=>({matchup:subjects[i][1],cards:p.map((x,j)=>({
     card:KIT.lineups[2*i+j].letter,
     ranks:x.fire.map(row=>Object.fromEntries(row.map((v,k)=>[ranks[k],flags[v]]))),
     notes:Object.fromEntries(choices.flatMap(([label,...options],k)=>shown(i,k)?[[label,options[x.fields[k]]]]:[]))
   }))}));
-  const data={version:1,source:'Manual observations only',revision:KIT.revision,exported:new Date().toISOString(),pairs};
+  const needsReview=observations.map((p,i)=>marked(p)&&reviewed[i]!==marker);
+  const data={version:1,source:'Manual observations only',revision:KIT.revision,exported:new Date().toISOString(),pairs,needsReview};
   const a=document.createElement('a');a.download='Svea-firing-'+Date.now()+'.json';
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);

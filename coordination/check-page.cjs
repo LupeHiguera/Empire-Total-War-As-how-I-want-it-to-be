@@ -8,6 +8,10 @@ const root=path.resolve(__dirname,'..');
 const folder=path.join(root,'local/coordination');
 const example={queue:[{name:'test',note:'<script>bad</script>'}],at:new Date(),results:[]};
 assert(!page(example,root).includes('<script>'));
+const malicious={state:'same',label:'<script>unsafe</script>',current:'<img src=x>',presets:1};
+const examplePage=page({...example,kits:{rows:[malicious]}},root);
+assert(!examplePage.includes('<script>')&&!examplePage.includes('<img src=x>'));
+assert(examplePage.includes('&lt;script&gt;unsafe&lt;/script&gt;'));
 async function test(){
   const chrome=process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe';
   const browser=await chromium.launch({headless:true,executablePath:fs.existsSync(chrome)?chrome:undefined,
@@ -22,6 +26,21 @@ async function test(){
     for(const link of links)assert(fs.existsSync(fileURLToPath(link)),link);
     assert(links.length>=3);
     const json=JSON.parse(fs.readFileSync(path.join(folder,'checks.json')));
+    assert(json.kits&&!json.kits.unavailable);
+    assert.equal(await tab.locator('#kits .kit').count(),json.kits.rows.length);
+    const {states,explanation}=require('./receipts.cjs');
+    for(const [i,r] of json.kits.rows.entries()){
+      const kit=tab.locator('#kits .kit').nth(i);
+      assert.equal(await kit.locator('small').textContent(),states[r.state]);
+      assert.equal(await kit.locator('p').textContent(),explanation(r));
+      assert.deepEqual(await kit.locator('dd').allTextContents(),[r.previous||'—',r.current||'—']);
+    }
+    await tab.locator('a.jump').click();
+    assert(tab.url().endsWith('#kits'));
+    assert(await tab.locator('#kit-title').evaluate(el=>{
+      const box=el.getBoundingClientRect();return box.top>=0&&box.bottom<=innerHeight;
+    }));
+    await tab.evaluate(()=>scrollTo(0,0));
     const exhibition=json.results.some(t=>t.name==='Uppland regiment and exhibition'&&t.status==='PASS');
     for(const page of ['','motion','grenadiers','grenadier-motion','wing']){
       const to=path.resolve(folder,'../showcase',page,'index.html');
@@ -47,6 +66,13 @@ async function test(){
       for(const width of [320,390,768,1024,1400,2194,3840]){
         await tab.setViewportSize({width,height:900});
         assert(await tab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),file+' '+width+' overflow');
+        if(file==='preview'){
+          assert(await tab.locator('.kit dd,.kit h3,.kit p').evaluateAll(ns=>ns.every(n=>n.clientWidth>=n.scrollWidth-1)),'Clipped kit information at '+width);
+          if([390,1400].includes(width)&&process.argv.includes('--preview')){
+            await tab.locator('#kits').screenshot({path:path.join(folder,'kits-'+width+'.png')});
+            await tab.evaluate(()=>scrollTo(0,0));
+          }
+        }
         if(width===1400&&process.argv.includes('--preview'))
           await tab.screenshot({path:path.join(folder,file+'.png')});
       }

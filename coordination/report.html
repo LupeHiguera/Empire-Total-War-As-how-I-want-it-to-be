@@ -25,15 +25,30 @@ pre{font:13px/1.55 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywher
 aside{background:#e7e3d7;padding:14px 16px;border-left:3px solid #927134;font-size:.88rem;overflow-wrap:anywhere}ol{list-style:none;counter-reset:item;padding:0}li{padding:14px 0;border-bottom:1px solid #cec6b6;overflow-wrap:anywhere}li p{margin:5px 0;font-size:.925rem;color:#394850}li b:before{counter-increment:item;content:counter(item,decimal-leading-zero)'  ';color:#8b692b}footer{font-size:.88rem;margin:24px 0;color:#394850}footer a{color:inherit}
 @media(max-width:970px){nav{grid-template-columns:1fr 1fr}article{grid-template-columns:1fr}header:before{background:linear-gradient(90deg,#102a3b 30%,#102a3b88)}}
 @media(max-width:530px){nav{grid-template-columns:1fr}header section{padding:24px 18px}summary{font-size:.9rem}header p{font-size:.9rem}}
+.jump{display:block;width:fit-content;margin-top:16px;color:#ffdf99;text-underline-offset:4px}
+#kits{padding:0;margin:0 0 36px;scroll-margin:20px}
+#kits>p{color:#394850;margin:0 0 15px;font-size:.95rem}
+.kit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kit{background:#fffcf4;border-top:3px solid #ad7b27;padding:15px 16px;min-width:0;overflow-wrap:anywhere}
+.kit.same{border-color:#347152}.kit.invalid{border-color:#b94c42}
+.kit small{color:#765414;letter-spacing:.08em}.kit.same small{color:#266043}.kit.invalid small{color:#a92e27}
+.kit h3{font:normal 1.3rem/1.15 Georgia,serif;margin:8px 0 16px}
+.kit dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0 0 5px;color:#394850;font-size:.85rem;align-items:center}
+.kit dd{font:14px ui-monospace,Consolas,monospace;margin:0;color:#102a3b}
+.kit p{margin:12px 0 0;font-size:.9rem}
+@media(max-width:1100px){.kit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:590px){.kit-grid{grid-template-columns:1fr}}
 </style>
 <header>{{img}}<section>
 <small>SVEA &nbsp; / &nbsp; Empire · Field report</small>
 <h1>{{title}}</h1>
 <p>{{passed}} passed &nbsp; · &nbsp; {{failed}} failed &nbsp; · &nbsp; {{skipped}} skipped</p>
 <strong>Offline checks &nbsp; / &nbsp; {{when}}</strong>
+{{jump}}
 </section></header>
 <main>
 <nav aria-label="Local previews">{{entries}}</nav>
+{{kits}}
 <article>
 <div><h2>Verification</h2>{{rows}}</div>
 <div><h2>Battle queue · {{pending}}</h2><aside>{{summary}}</aside>{{formation}}{{replay}}<ol>{{queue}}</ol></div>

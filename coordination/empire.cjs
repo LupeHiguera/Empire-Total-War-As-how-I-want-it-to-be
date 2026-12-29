@@ -116,6 +116,10 @@ function status(){
   const last=path.join(guard.folder,'checks.json');
   if(fs.existsSync(last)){
     const report=JSON.parse(read(last));
+    if(report.kits){
+      console.log('\nKit comparisons at last check');
+      for(const line of require('./receipts.cjs').lines(report.kits))console.log('  '+line);
+    }
     console.log('\nLast offline checks   '+report.at);
     for(const t of report.results)console.log('  '+t.status+'  '+t.name);
   }
@@ -164,7 +168,10 @@ function checks(){
   tests.push(['Uppland display helper',models,'display/uppland.cjs','check'],
     ['Uppland menu, names and portraits',models,'models/euro_line_infantry_sweden/check-menu.cjs'],
     ['Uppland localization conflicts',models,'models/euro_line_infantry_sweden/check-card-names.cjs']);
+  // Checks can rebuild individual comparison packs. Read only their final lists.
+  tests.push(['Closed display kit receipts',main,'coordination/check-receipts.cjs']);
   const results=[];
+  let kits;
   for(const [name,root,...args] of tests){
     const begin=Date.now();
     const absent=!root || !fs.existsSync(path.join(root,args[0])) ||
@@ -173,9 +180,20 @@ function checks(){
       (args[0]==='research/replays/catalog.cjs'&&!process.env.APPDATA) ||
       (args[0]==='coordination/check-audio.cjs' && !fs.existsSync(path.join(root,'Sound/Brothers')));
     const r=absent?null:run(root,args);
-    const status=!r?'SKIP':r.status===0?'PASS':'FAIL';
-    const detail=!r?'Missing project or local inputs, or multiple model worktrees.':
+    let status=!r?'SKIP':r.status===0?'PASS':'FAIL';
+    let detail=!r?'Missing project or local inputs, or multiple model worktrees.':
       [r.stdout,r.stderr,r.error?.message].filter(Boolean).join('\n').trim().slice(-2200);
+    if(args[0]==='coordination/check-receipts.cjs'&&status==='PASS'){
+      try{
+        const receipts=require('./receipts.cjs');
+        kits=receipts.inspect(main);
+        detail+='\n'+receipts.lines(kits).join('\n');
+        if(kits.unavailable||kits.rows.some(k=>k.state==='invalid'))status='FAIL';
+      }catch{
+        kits={unavailable:true,rows:[]};
+        detail+='\nCould not compare the local display kits.';status='FAIL';
+      }
+    }
     console.log(status+'  '+name);
     if(status==='FAIL')console.error(detail);
     results.push({name,status,detail,ms:Date.now()-begin});
@@ -185,7 +203,7 @@ function checks(){
     unchanged?'Same file presence and hashes at both snapshots.':'Profile changed during checks. Investigate before launching.'});
   const overnight=require('./overnight/status.cjs');
   const readiness=overnight.snapshot();
-  const report={at:new Date().toISOString(),ms:Date.now()-started,results,logs:displayReport(false),queue:pending(),readiness,
+  const report={at:new Date().toISOString(),ms:Date.now()-started,results,kits,logs:displayReport(false),queue:pending(),readiness,
     summary:overnight.summary(readiness)};
   record({event:'checks',...report});
   const temp=path.join(guard.folder,randomUUID()+'.json');
@@ -204,6 +222,9 @@ function render(report) {
     '',report.summary||'','', '## Requests at check time',''];
   if(!report.queue.length)lines.push('No pending tests.');
   for(const row of report.queue)lines.push('- **'+row.name+'**  '+(row.note||jobs[row.name][0]).replace(/[<>\[\]*_]/g,'\\$&'));
+  if(report.kits)lines.push('','## Closed display kits','',
+    'The newest saved receipt for each kit describes temporary files. It cannot prove a battle was loaded or identify what fired.','',
+    ...require('./receipts.cjs').lines(report.kits).map(s=>'- '+s));
   lines.push('','## Display observations','');
   for(const l of report.logs){
     lines.push('- '+l.dir+' • '+l.updated+' • '+l.evidence);

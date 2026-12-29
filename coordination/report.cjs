@@ -1,6 +1,24 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
 const h=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+function kitPanel(kits){
+  if(!kits)return '';
+  const {states,explanation}=require('./receipts.cjs');
+  const date=new Intl.DateTimeFormat('en-US',{timeZone:'America/Phoenix',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  const heading='<h2 id="kit-title">Which build was staged?</h2>';
+  const warning=kits.unavailable?'Could not check the saved display receipts.':
+    [kits.cut?'Showing up to 128 recent receipts.':'',kits.incomplete?kits.incomplete+' unreadable record(s).':''].filter(Boolean).join(' ');
+  const tiles=kits.rows.map(r=>{
+    const css=r.state==='same'?'same':r.state==='invalid'?'invalid':'review';
+    const time=r.closed?date.format(new Date(r.closed))+' Phoenix':'No date';
+    return '<div class="kit '+css+'"><small>'+h(states[r.state])+'</small><h3>'+h(r.label)+'</h3>'+
+      '<dl><dt>Receipt</dt><dd>'+h(r.previous||'—')+'</dd><dt>Current</dt><dd>'+h(r.current||'—')+
+      '</dd></dl><time>'+h(time)+'</time><p>'+h(explanation(r))+'</p></div>';
+  }).join('');
+  return '<section id="kits" aria-labelledby="kit-title">'+heading+
+    '<p>The last closed display receipt for each kit records temporary files. It cannot show which battle loaded or how troops behaved.</p>'+
+    (warning?'<aside>'+h(warning)+'</aside>':'')+'<div class="kit-grid">'+tiles+'</div></section>';
+}
 function page(report,root,models){
   const folder=path.join(root,'local/coordination');
   const url=(relative,base=root)=>{
@@ -69,6 +87,8 @@ function page(report,root,models){
   const replay=report.results.some(t=>t.name==='Saved setup inventory'&&t.status==='PASS')&&url('local/coordination/replays.html');
   const formation=report.results.some(t=>t.name==='Formation width and firing waits'&&t.status==='PASS')&&url('research/responsiveness/formation.html');
   const tokens={title:top,when:h(new Date(report.at).toLocaleString()),passed:count('PASS'),failed:count('FAIL'),skipped:count('SKIP'),
+    kits:kitPanel(report.kits),
+    jump:report.kits?'<a class="jump" href="#kits">Compare staged builds ↓</a>':'',
     formation:formation?'<a class="replays" href="'+formation+'">Try the short third rank &nbsp; →</a>':'',
     replay:replay?'<a class="replays" href="'+replay+'">Inspect saved armies and firing drills &nbsp; →</a>':'',
     img:ship?'<img alt="Nordstjernan model" src="'+ship+'">':'',summary:h(report.summary||'Offline only'),

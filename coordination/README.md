@@ -4,6 +4,14 @@ Run **Empire-Tests.cmd** in the primary checkout for offline checks. The command
 
 Open the [interactive report](../local/coordination/index.html) to inspect a check, review the queue, or jump to a local preview. This report can include local paths and diagnostics. Keep it on this machine.
 
+### Which build was staged?
+
+The [closed session comparison](../local/coordination/index.html#kits) separates the full Uppland regiment, the Swedish firing pair, the louder replies and the combined Uppland and sound test. Compare the revision from the latest closed session for each kit with the current local build. A pack can change while the named setups stay exactly the same. The receipt records staging. It cannot establish which battle loaded, how a model looked or which ranks fired.
+
+Run `node coordination/receipts.cjs` for a fresh read or `node coordination/check-receipts.cjs` for disposable tests. The reader checks up to 128 recent numbered records in the primary display launcher's closed history. It skips plain display sessions and leaves active sessions alone. It flags incomplete staging and suppresses an older match if a newer record is unreadable. Other launchers are outside this comparison.
+
+It checks current files against the kit's approved list. If the earlier archive also verifies, the report counts internal pack paths with changed, added and removed content. Added paths can reuse identical bytes from the earlier pack. These counts do not measure the number of new models. The reader limits packs to 64 MiB each and checks up to 256 MiB of product files per pass. A missing archive leaves the comparison without path counts.
+
 The [saved battle report](../local/coordination/replays.html) shows the assigned drills for both armies where a compatible replay exists. A preset supplies a roster hint only. The [comparison guide](../research/replays/README.md) explains how a pair of fresh recordings can isolate the Can Skirmish change in the measured fields. The recording cannot tell us which ranks actually fired.
 
 In the [broadside study](../local/coordination/broadside.html), pick ordinary grape at 150, then 160. Compare each deck with improved grape. With a compatible local Swedish hull, the [naval test guide](../research/broadside/README.md) also includes the controlled ammunition comparison, a lighter upper battery and a check for possible clipping under heel. Keep the variants separate from the shared naval launch.

@@ -19,6 +19,8 @@ async function main(){
     assert.equal(await t.locator('article').count(),2);
     assert.equal(await t.locator('.rank').count(),12);
     assert.equal(await t.locator('select').count(),12);
+    assert.deepEqual(await t.locator('.cost b').allTextContents(),['690','691']);
+    assert.match(await t.locator('#task').textContent(),/A 9,310 and B 9,309/);
     for(const link of await t.locator('a').evaluateAll(items=>items.map(a=>a.href)))assert(fs.existsSync(fileURLToPath(link)));
     const get=id=>t.locator('#'+id),say=async expr=>assert.match(await get('verdict').textContent(),expr);
     const click=name=>t.getByRole('button',{name,exact:true}).click();
@@ -67,6 +69,8 @@ async function main(){
     await select('B Second cycle',5);await say(/cut short/);
     await t.reload();await say(/A 1 \/ B 3/);
     await switchTo(2);await say(/Click each/);
+    assert.match(await get('task').textContent(),/funds are Russian/);
+    assert.doesNotMatch(await get('task').textContent(),/9,30/);
     await select('A Approach',1);await select('B Approach',2);await say(/approaches differ/);
     await switchTo(1);await say(/Click each/);
     await switchTo(0);await say(/A 1 \/ B 3/);
@@ -77,10 +81,41 @@ async function main(){
     assert.equal(report.pairs[0].cards[1].ranks[0].Rear,'Fired');
     assert.equal(report.pairs[0].cards[1].notes['Skirmish button'],'Visible and off');
     assert.equal(report.pairs[2].cards[1].notes.Approach,'Charged from outside');
+    assert.deepEqual(report.needsReview,[false,false,false]);
     assert(!JSON.stringify(report).includes('file:'));
     await get('clear').click();await say(/A 1 \/ B 3/);
     await get('clear').click();await say(/Click each/);
     await switchTo(2);await say(/approaches differ/);
+    // Unversioned notes and a changed session summary must stay available
+    // for export. Confirming or resetting one pair leaves the others alone.
+    const prior=async legacy=>t.evaluate(legacy=>{
+      const k='svea.oster.v1.'+KIT.revision,o=JSON.parse(localStorage.getItem(k));
+      if(legacy)delete o.reviewed;
+      else o.reviewed[2]='2001-01-01T00:00:00.000Z';
+      localStorage.setItem(k,JSON.stringify(o));
+    },legacy);
+    await prior(false);await t.reload();await switchTo(2);
+    assert(await get('older').isVisible());
+    assert(await get('cards').evaluate(el=>el.inert));
+    await say(/retained marks/);
+    await switchTo(0);assert(!await get('older').isVisible());
+    await click('A, Opening, All three');
+    await switchTo(2);assert(await get('older').isVisible());
+    const [retained]=await Promise.all([t.waitForEvent('download'),get('save').click()]);
+    const saved=JSON.parse(fs.readFileSync(await retained.path(),'utf8'));
+    assert.deepEqual(saved.needsReview,[false,false,true]);
+    assert.deepEqual(saved.pairs[2],report.pairs[2]);
+    await get('retain').click();await say(/approaches differ/);
+    assert(!await get('cards').evaluate(el=>el.inert));
+    await t.reload();assert(!await get('older').isVisible());
+    await prior(true);await t.reload();
+    assert(await get('older').isVisible());
+    await t.setViewportSize({width:320,height:760});
+    assert(await t.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await get('clear').click();await get('clear').click();await say(/Click each/);
+    await switchTo(0);assert(await get('older').isVisible());
+    await get('retain').click();assert(!await get('older').isVisible());
+    assert.equal(await t.getByRole('button',{name:'A, Opening, Rear, Fired',exact:true}).count(),1);
     const m=JSON.parse(fs.readFileSync(path.join(folder,'paired/manifest.json')));
     const fake={at:'2026-01-01T00:00:00.000Z',status:'<script>throw 1</script>',pairs:[{id:1,status:'fixture match',match:true}]};
     fake.pairs[0].orderReview=['Recorded orders differ.','A · No tactical requests','B · Between markers · move × 13.','<script>throw 2</script>'];

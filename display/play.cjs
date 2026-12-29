@@ -203,7 +203,7 @@ async function play(paired=false) {
     restore();
   }
 }
-module.exports = {settings,modList};
+module.exports = {settings,modList,expectedMods};
 if (require.main===module) (async()=>{
   if (['play','paired','uppland','replies','showcase','restore'].includes(process.argv[2]))
     require('../coordination/lock.cjs').claim('display',process.argv[2]==='restore');

@@ -1,5 +1,9 @@
 :root{color-scheme:light;--paper:#f5f1e6;--ink:#132f3e;--quiet:#516269;--edge:#d8d2c3;--teal:#09655f;--lake:#12394f;--gold:#b47213;--white:#fffdf7;--rust:#94401f}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Segoe UI",Arial,sans-serif}
+#older:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;background:#fff4d6;padding:1rem;border-left:4px solid var(--rust);margin-bottom:1rem}
+#older p{flex:1 1 24rem;color:#74371d;font-size:.92rem}
+#older button{max-width:100%;white-space:normal}
+#cards[inert]{opacity:.7}
 h1,h2,h3,h4,p{margin:0}h1,h2,h3{font:normal 2rem/1.1 Georgia,serif;letter-spacing:-.02em}h1{font-size:clamp(2.1rem,4vw,3.6rem);margin-top:.3rem}h2{font-size:1.5rem}h3{font-size:clamp(1.35rem,2.1vw,1.75rem);overflow-wrap:anywhere}h4{font-weight:650;font-size:.95rem}
 .wrap{max-width:80rem;margin:auto;width:92%}header{background:#103244;color:#ffdc87;padding:1rem 0;border-bottom:3px solid #d8ad59}
 .mast,.brand,.opening,.brief,.line,.top,.buttons,.summary,footer,.command,nav,.shortcuts{display:flex;align-items:center;justify-content:space-between;gap:1rem}

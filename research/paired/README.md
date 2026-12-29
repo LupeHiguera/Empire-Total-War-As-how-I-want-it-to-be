@@ -39,6 +39,8 @@ The shared launcher uses the existing borderless wrapper, verified DarthMod list
 
 The scorecard is manual. Start unknown, mark a rank only when visible and use **Front only** or **All three** only if the entire formation was observable. Use **No time before contact** for an interrupted second cycle. Mark withdrawal separately. Notes persist in the browser when local storage is available. Export before resetting. The [clip tool](../contact/index.html) can help resolve timing. Smoke, posture and sampling in the same video frame cannot establish perfect synchronization.
 
+If the saved setup report changes, the scorecard keeps earlier marks visible and pauses edits for each marked pair. Notes from older scorecards without a report date get the same reminder. Choose **Keep working on these notes** to resume, or export the marks and confirm **Reset this pair** for a new comparison. The other pairs keep their own notes. In the export, `needsReview` follows the order of `pairs`. A report date never assigns a replay or battle to a manual observation.
+
 ## Does card B start skirmishing?
 
 The prediction for a settled Swedish line is that B can involve more shooters while skirmishing stays off. **Watch for retreat independently.** A missing button leaves the order unknown. Record “Visible and off” only if you can check the order. An active order, a turn or a withdrawal makes the stationary comparison unreliable.
