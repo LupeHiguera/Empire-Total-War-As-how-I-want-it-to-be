@@ -3,8 +3,9 @@
 const assert=require('node:assert/strict');
 const {texture}=require('../wardrobe.cjs');
 const {game}=require('../../company/local.cjs');
-const {garments}=require('../livery/masks.cjs');
+const {isolatedBody}=require('../livery/masks.cjs');
 const {paint}=require('../livery/blocks.cjs');
+const {collar,fold}=require('./collar.cjs');
 const {digest}=require('../../../coordination/variant.cjs');
 const studs=[[81,110,.26],[71,137,.05],[63,170,.14],[54,201,.19]];
 // The two breast panels use different origins on the existing UV sheet.
@@ -22,7 +23,7 @@ function pieces(x,y){
   const dx=a-u,dy=y-b+slope*dx,metal=Math.hypot(dx,y-b);
   return {u,edge,metal,slit:Math.hypot(Math.max(0,5-dx,dx-18),dy)};
 }
-function fit(x,y,r,g,b){
+function panel(x,y,r,g,b){
   const p=pieces(x,y);if(!p||p.metal<4.05)return null;
   const {u,edge,metal,slit}=p;
   const speckle=((((u*23+y*113+u*y*227)>>>0)&255)/127.5-1)*.035;
@@ -34,7 +35,13 @@ function fit(x,y,r,g,b){
   const w=Math.min(1,Math.max(0,edge+.5)),shadow=Math.min(1,.73-.1*edge);
   return [r,g,b].map((v,i)=>v*shadow*(1-w)+[203,156,68][i]*k*w);
 }
+function fit(x,y,r,g,b){
+  const under=panel(x,y,r,g,b),band=collar(x,y);
+  return band?fold(band,...(under||[r,g,b])):under;
+}
 function matte(x,y,r,g,b){
+  const band=collar(x,y);
+  if(band&&band.k>=-1)return [48,13,255];
   const p=pieces(x,y);if(!p||p.metal<4||p.edge < -1.2)return null;
   return [48,p.slit<1.6?22:13,255];
 }
@@ -43,10 +50,7 @@ function matte(x,y,r,g,b){
 // Original cutouts, skin, headgear, hands, straps and cuffs stay intact.
 function fitCoat(files){
   const maps=new Map(files),report={};
-  const mask=garments(game,'euro_grenadiers').body;
-  // At 128 px the seam shares a wide filter footprint across the U wrap
-  // with the right edge of the head island. Leave that column intact.
-  for(let row=0;row<32;row++)mask[3][32*row]=0;
+  const mask=isolatedBody(game,'euro_grenadiers');
   for(const [channel,brush] of [['diffuse',fit],['gloss_map',matte]]){
     const key=texture('gren',channel),source=files.get(key);
     const stride=channel==='diffuse'?8:16;

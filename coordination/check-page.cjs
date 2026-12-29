@@ -22,6 +22,11 @@ async function test(){
     for(const link of links)assert(fs.existsSync(fileURLToPath(link)),link);
     assert(links.length>=3);
     const json=JSON.parse(fs.readFileSync(path.join(folder,'checks.json')));
+    const exhibition=json.results.some(t=>t.name==='Uppland regiment and exhibition'&&t.status==='PASS');
+    for(const page of ['','motion','grenadiers','grenadier-motion','wing']){
+      const to=path.resolve(folder,'../showcase',page,'index.html');
+      assert.equal(links.filter(link=>path.resolve(fileURLToPath(link))===to).length,Number(exhibition),to);
+    }
     assert.equal(await tab.locator('details').count(),json.results.length);
     const hasBroadside=json.results.some(t=>t.name==='Broadside ranges and hull clearance'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="broadside.html"]').count(),Number(hasBroadside));

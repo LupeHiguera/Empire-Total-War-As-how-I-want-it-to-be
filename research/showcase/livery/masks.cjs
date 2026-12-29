@@ -125,4 +125,20 @@ function garments(dir,stem){
   }
   return {usage,guard,select,...Object.fromEntries(Object.keys(flags).map(k=>[k,select(k)]))};
 }
-module.exports={garments,flags,faceGuard};
+// Additional filter space for a torso-only study. The base wardrobe keeps
+// its own policy. Wrapping at the top of the neck meets a different island
+// at the bottom of some smaller maps.
+function isolatedBody(dir,stem,margin=3.5){
+  assert(Number.isFinite(margin)&&margin>=.5&&margin<=8);
+  const mask=garments(dir,stem).body;
+  const reserved=mask.slice(0,6).map(a=>new Uint8Array(a.length));
+  for(const b of models(dir,stem))triangles(b,(tri,bit)=>{
+    if(bit===flags.body)return;
+    for(let m=0;m<reserved.length;m++)mark(reserved[m],256>>m,tri,1,margin);
+  });
+  for(const [m,blocks] of reserved.entries())for(let i=0;i<blocks.length;i++){
+    if(blocks[i])mask[m][i]=0;
+  }
+  return mask;
+}
+module.exports={garments,flags,faceGuard,isolatedBody};

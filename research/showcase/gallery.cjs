@@ -143,7 +143,7 @@ function build(){
   const sound=audio(files);
   const roles=viewInfo(revision);
   const data={revision,credits,orderCredits,roles,steps,formations,sound,plates};
-  for(const k of ['paint/plates.json','motion/report.json','grenadiers/report.json','grenadier-motion/report.json','livery/distance.json','livery/fit-audit.json','../melee/fitted/report.json','../melee/parade/measurements.json']){
+  for(const k of ['paint/plates.json','motion/report.json','grenadiers/report.json','grenadier-motion/report.json','wing/report.json','livery/distance.json','livery/fit-audit.json','../melee/fitted/report.json','../melee/parade/measurements.json']){
     const report=JSON.parse(readStable(path.join(room,k),2000000));
     assert.equal(report.revision,revision,'Rebuild '+k+' for this gallery');
     if(k.endsWith('/report.json')&&!k.startsWith('..'))

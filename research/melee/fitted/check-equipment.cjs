@@ -105,4 +105,4 @@ function check({proof=false}={}){
   console.log('Checked six studio equipment fits on '+revision);
 }
 if(require.main===module)check({proof:true});
-module.exports={check};
+module.exports={check,boxes,crossings};

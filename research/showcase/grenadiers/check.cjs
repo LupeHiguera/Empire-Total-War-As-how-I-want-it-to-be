@@ -17,6 +17,8 @@ const revision='ff777f4044e49d23';
 const prefix='unitmodels\\textures\\svea_upl_gren_';
 const diffuse=prefix+'diffuse.dds',gloss=prefix+'gloss_map.dds';
 const probes=[[40,132],[51,119],[39,178],[63,101]];
+const collarProbes=[[65,82],[86,60],[110,51],[129,44],[159,38],[180,34],[190,33]];
+const stockProbes=[[70,36],[97,36],[116,28],[127,27]];
 
 function baseline(){
   const root=path.join(local,'coordination','showcase');
@@ -29,9 +31,9 @@ function baseline(){
   return {bytes,sha:item.sha256};
 }
 
-// Resolve the breast probes through each UV triangle to the original T-pose.
-// Each panel should land on both mirrored sides, high on the front of the coat.
-function chest(part,rig,origin){
+// Resolve the probes through each UV triangle to the original T-pose.
+// The folded band wraps from the breast to the back of the neck.
+function landmarks(part,rig,origin){
   const b=part.vertices;
   let at=0;
   const positions=part.uv.map(()=>{
@@ -44,7 +46,7 @@ function chest(part,rig,origin){
     at+=16;return xyz;
   });
   assert.equal(at,b.length);
-  for(const [u,v] of probes){
+  for(const [u,v] of [...probes,...collarProbes]){
     const x=(origin+u+.5)/1024,y=(v+.5)/1024;
     const sides=new Set();
     for(let i=0;i<part.ni;i+=3){
@@ -56,14 +58,26 @@ function chest(part,rig,origin){
       const t=((y2-y0)*(x-x2)+(x0-x2)*(y-y2))/d;
       if(Math.min(s,t,1-s-t)<0)continue;
       const [side,h,z]=positions[a].map((f,k)=>f*s+positions[b][k]*t+positions[c][k]*(1-s-t));
-      assert(Math.abs(side)>.02&&Math.abs(side)<.12&&h>1.32&&h<1.60&&z>.10&&z<.20,'Off chest');
+      if(v>=100)assert(Math.abs(side)>.02&&Math.abs(side)<.12&&h>1.32&&h<1.60&&z>.10&&z<.20,'Off chest');
+      else{
+        assert(Math.abs(side)>.025&&Math.abs(side)<.085&&h>1.595&&h<1.72&&Math.abs(z)<.115,'Off collar');
+        if(u<120)assert(z>.02,'Front of fold');
+        if(u>150)assert(z<-.04,'Back of fold');
+      }
       sides.add(Math.sign(side));
     }
-    assert.equal(sides.size,2,part.name+' mirrored chest');
+    assert.equal(sides.size,2,part.name+' mirrored cloth');
   }
+  // A visual length reference only. The lowest point can be a coat tail,
+  // and a rig pivot is an approximation of the anatomical joint.
+  const joint=suffix=>['Left','Right'].map(side=>rig.find(b=>b.name===side+suffix).o[1])
+    .reduce((a,b)=>(a+b)/2);
+  const hip=joint('UpLeg'),knee=joint('Leg'),lowest=Math.min(...positions.map(v=>v[1]));
+  assert(hip>lowest&&lowest>knee);
+  return (hip-lowest)/(hip-knee);
 }
 function geometry(){
-  const fds=[],body=footprints(),other=footprints(),counts=[];
+  const fds=[],body=footprints(),other=footprints(),counts=[],hems=[];
   const ref='animations\\reference\\tpose.anim';
   const keys=[1,2,3,4].map(i=>'unitmodels\\euro_grenadiers_lod'+i+'.variant_weighted_mesh');
   try{
@@ -73,7 +87,7 @@ function geometry(){
       const {parts}=inspectMesh(source.find(e=>e.pack==='models'&&e.key===key).read());
       const coats=parts.filter(p=>/_body0[12]$/i.test(p.name));
       assert.equal(coats.length,2);
-      for(const id of ['01','02'])chest(coats.find(p=>p.name.endsWith(id)),rig,id==='01'?0:240);
+      for(const id of ['01','02'])hems.push(landmarks(coats.find(p=>p.name.endsWith(id)),rig,id==='01'?0:240));
       for(const word of ['head','hand','hat','crossbelt','arm','cuff','leg'])
         assert(parts.some(p=>p.name.toLowerCase().includes(word)),word+' absent from '+key);
       counts.push(parts.length-coats.length);
@@ -82,7 +96,8 @@ function geometry(){
         for(let i=0;i<part.ni;i+=3)group.record([0,1,2].map(k=>part.uv[part.indices[i+k]]));
       }
     }
-    return {body,other,counts};
+    assert.equal(hems.length,8);
+    return {body,other,counts,hemPercent:[Math.min(...hems),Math.max(...hems)].map(v=>Math.round(v*1000)/10)};
   }finally{for(const fd of fds)fs.closeSync(fd)}
 }
 
@@ -137,6 +152,13 @@ function surface(original,trial,step,geometry){
     }
     // Some gloss texels already have the desired quantised colour.
     assert(changes>=(step===8?probes.length:2),'Unchanged chest');
+    for(const [u,v] of collarProbes){
+      const [r,g,b]=rgb(trial,step,u+origin,v);
+      if(step===8)assert(r>120&&r>g&&g>b+25,'Collar colour');
+      else assert(r<80&&g<35&&b>235,'Collar gloss');
+    }
+    for(const [u,v] of stockProbes)
+      assert.deepEqual(rgb(trial,step,u+origin,v),rgb(original,step,u+origin,v),'Neck stock');
   }
   return {blocks,total,outside};
 }
@@ -184,8 +206,11 @@ function audit(){
       files.get(gloss).copy(b,at,at,at+16);
     }
   },/Unchanged chest/);
+  const foldIndex=128+((60>>2)*256+((86+240)>>2))*8;
+  reject(diffuse,b=>files.get(diffuse).copy(b,foldIndex,foldIndex,foldIndex+8),/Collar colour/);
   assert.equal(digest(bytes),sha);
-  return {revision,protectedPartsByLod:mesh.counts,mirroredChestHits:probes.length*2*2*4,rejected,...results};
+  return {revision,protectedPartsByLod:mesh.counts,hemPercent:mesh.hemPercent,mirroredChestHits:probes.length*2*2*4,
+    mirroredCollarHits:collarProbes.length*2*2*4,stockChecks:stockProbes.length*2*2,rejected,...results};
 }
 module.exports={audit};
 if(require.main===module)console.log(audit());

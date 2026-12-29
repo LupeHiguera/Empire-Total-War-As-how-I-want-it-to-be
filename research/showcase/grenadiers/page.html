@@ -43,6 +43,11 @@ aside .note{padding:12px 0 0;border-top:1px solid var(--rule);margin-top:15px;li
 .sources p{font-size:15px}
 footer{border-bottom:0;border-top:1px solid var(--rule);margin-top:26px;color:var(--muted)}
 small{font-size:13px;color:var(--muted)}
+#caps{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr);align-items:center;gap:clamp(18px,3.6vw,60px);
+  border-top:1px solid var(--rule);margin-top:30px;padding:28px 0 12px}
+#caps img{aspect-ratio:1680/1210;max-height:none}
+#caps h2{margin:8px 0 18px}#caps p{max-width:57ch}
+@media(max-width:850px){#caps{grid-template-columns:1fr}}
 @media (max-width:1000px){.board{grid-template-columns:1fr}.top>p{max-width:70ch}.sources{grid-template-columns:1fr}.top{gap:0}
   img{max-height:none}aside h2{font-size:34px}}
 @media (max-width:680px){.top{padding:16px 0}header{font-size:13px}.eyebrow{font-size:10px}.keys{font-size:13px;gap:6px}.keys b{font-size:18px}
@@ -56,8 +61,10 @@ small{font-size:13px;color:var(--muted)}
 <nav aria-label="Uniform comparison">
 <fieldset><legend>View</legend>
 <button data-view="dress" aria-pressed="true">Portrait</button>
+<button data-view="collar" aria-pressed="false">Collar</button>
 <button data-view="detail" aria-pressed="false">Stitching</button>
 <button data-view="side" aria-pressed="false">Oblique</button>
+<button data-view="back" aria-pressed="false">Back</button>
 <button data-view="full" aria-pressed="false">Full length</button></fieldset>
 <fieldset><legend>Coat pattern</legend><button data-coat="1" aria-pressed="true">Coat 1</button><button data-coat="2" aria-pressed="false">Coat 2</button></fieldset>
 <fieldset><legend>Comparison</legend><button data-mode="pair" aria-pressed="true">Side by side</button><button data-mode="split" aria-pressed="false">Slider</button></fieldset>
@@ -65,7 +72,7 @@ small{font-size:13px;color:var(--muted)}
 <div class="board"><section aria-label="Uniform fitting">
 <div id="pair">
 <figure><img id="a" src="coat1-dress-a.webp" alt="Current Swedish grenadier with paired gold tabs"><figcaption>A</figcaption></figure>
-<figure id="after"><img id="b" src="coat1-dress-b.webp" alt="Study with yellow sewn breast facings"><figcaption>B</figcaption></figure>
+<figure id="after"><img id="b" src="coat1-dress-b.webp" alt="Study with sewn yellow breast facings and a folded yellow collar"><figcaption>B</figcaption></figure>
 </div>
 <div id="slide" hidden><label for="slider">Move the divider to reveal more of either coat</label>
 <input id="slider" type="range" min="0" max="100" step="1" value="50" aria-valuetext="50 percent current and 50 percent study"></div>
@@ -73,18 +80,30 @@ small{font-size:13px;color:var(--muted)}
 <small id="status" role="status">Coat 1 · Portrait</small></section>
 <aside>
 <p class="eyebrow">Historical assessment</p>
-<h2>The lapels are the clearest difference</h2>
-<p>Uppland’s m/1765 infantry coat had yellow cloth sewn onto the breast. The current battle outfit has four pairs of short gold tabs on a dark blue chest.</p>
-<p>Study B replaces the tabs with tapered yellow panels and stitched buttonholes. The shape, shade and four-button layout are an interpretation. The button positions follow the existing coat.</p>
+<h2>Uppland’s yellow collar and facings</h2>
+<p><a href="https://sfhm.se/wp-content/uploads/2021/11/SFHM-skriftserie_Svenska-armens-uniformer-del2-Infanteriet.pdf#page=20" rel="noreferrer" target="_blank">Braunstein dates Uppland’s new coat to 1770.</a> It had yellow breast facings, lining, collar and cuffs. The breeches were yellow too.</p>
+<p>A has four pairs of short gold tabs. B adds sewn yellow panels and a folded yellow collar around the dark neckcloth. The cut, shade and spacing are estimates. The buttons stay in the same places.</p>
+<h3>Where should the coat end?</h3>
+<p>The <a href="https://sfhm.se/wp-content/uploads/2021/11/SFHM-skriftserie_Svenska-armens-uniformer-del2-Infanteriet.pdf#page=18" rel="noreferrer" target="_blank">pattern description</a> puts the hem a little below mid-thigh. In <b>Full length</b>, the lowest points are about three quarters of the way from hip to knee. Both use the same model, so both may run long.</p>
 <h3>What about the cap?</h3>
 <p>Swedish grenadiers elsewhere wore tall caps with front plates. The specific badge, shoulder trim and straps here still need evidence from Uppland.</p>
 <div class="note"><p>Only A is in the 1775 battle kit. The 1712 setup fields musketeers and pikes.</p>
+<a href="../wing/index.html">Inspect the full 48-man wing ↗</a>
 <a href="../grenadier-motion/index.html">Inspect the grenade throw in 3D ↗</a>
+<a href="#caps">Compare the two cap ornaments ↓</a>
 <a href="comparison.png">Open the comparison plate ↗</a></div>
 </aside></div>
+<section id="caps" aria-labelledby="capsHeading">
+<a href="caps.png" aria-label="Open all six cap views at full resolution"><img src="caps.png" width="1680" height="1210" alt="The two installed caps seen from the front, side and back. The lower cap has white lines over the dark crown."></a>
+<div><p class="eyebrow">Headgear &nbsp; / &nbsp; Two installed variants</p>
+<h2 id="capsHeading">Look above the gold band</h2>
+<p>Cap 1 has a plain dark crown behind the tall front. Cap 2 has white lines over the crown and a different front ornament. Both fittings keep the same original head.</p>
+<p>Why does the emblem matter? A <a href="https://commons.wikimedia.org/wiki/File:Grenadj%C3%A4rm%C3%B6ssa_f%C3%B6r_menig_vid_S%C3%B6dermanlands_regemente.jpg" rel="noreferrer" target="_blank">Södermanland cap in Armémuseum</a> bears that province’s arms on its brass plate. The same detail would need an Uppland source before we could identify either option as correct.</p>
+<p><a href="caps.png">Open all six views ↗</a> &nbsp; <a href="../wing/index.html">Switch caps on the wing ↗</a></p>
+</div></section>
 <section class="sources" aria-label="Evidence">
-<div><p class="eyebrow">01 &nbsp; / &nbsp; Regiment</p><h3>Yellow facings</h3>
-<p><a href="https://www.hhogman.se/uniformer_armen_17.htm" rel="noreferrer" target="_blank">Högman’s uniform history</a> names Uppland under <i>Uniform m/1765</i>. The Swedish term <i>gul bröstrevär</i> describes yellow breast facings. The same account describes a medium blue coat.</p></div>
+<div><p class="eyebrow">01 &nbsp; / &nbsp; Regiment</p><h3>The 1765 pattern</h3>
+<p><a href="https://sfhm.se/wp-content/uploads/2021/11/SFHM-skriftserie_Svenska-armens-uniformer-del2-Infanteriet.pdf#page=19" rel="noreferrer" target="_blank">Braunstein’s colour table</a> lists a blue coat with yellow facings, collar, cuffs, lining, waistcoat and breeches for Uppland. <a href="https://www.hhogman.se/uniformer_armen_17.htm" rel="noreferrer" target="_blank">Högman</a> describes medium blue. Both models retain the darker game blue.</p></div>
 <div><p class="eyebrow">02 &nbsp; / &nbsp; Period image</p><h3>Rank and file</h3>
 <p><a href="https://commons.wikimedia.org/wiki/File:Upplands_regemente_1765.jpg" rel="noreferrer" target="_blank">Gillberg’s Uppland plate</a> depicts the m/1765 uniform for privates. Its description leaves the grenadier designation open. The card paintings in Empire are role markers.</p></div>
 <div><p class="eyebrow">03 &nbsp; / &nbsp; Another regiment</p><h3>A cap in 1775</h3>

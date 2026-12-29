@@ -51,12 +51,27 @@ function gallery({files,revision},read){
   for(const ext of ['webp','png'])match('studio/field.'+ext,field[ext]);
   match('motion/index.html',load('motion/report.json').page);
   const coat=load('grenadiers/report.json'),throwing=load('grenadier-motion/report.json');
-  for(const target of ['grenadiers','grenadier-motion'])assert(html.includes('href="'+target+'/index.html"'),target);
+  for(const target of ['grenadiers','grenadier-motion','wing'])assert(html.includes('href="'+target+'/index.html"'),target);
   assert.equal(coat.inPack,false);
   assert.equal(throwing.studyInPack,false);
   assert.equal(throwing.defaultCoat,'A');
   assert.deepEqual(coat.materials,require('./grenadiers/coat.cjs').fitCoat(files).report);
   assert.deepEqual(throwing.materials,coat.materials);
+  const wing=load('wing/report.json');
+  assert.equal(wing.studyInPack,false);
+  assert.deepEqual(wing.materials,coat.materials);
+  assert.deepEqual(wing.source,throwing.textures);
+  assert.deepEqual(wing.study,throwing.studyTextures);
+  for(const k of ['model','pack','kit'])assert.deepEqual(wing[k],throwing[k]);
+  assert.deepEqual(wing.dims,{men:48,rows:3,columns:16,dx:Math.fround(.85),dz:2});
+  assert.equal(wing.seats.length,48);
+  assert.equal(wing.evidence.length,12);
+  for(const [i,s] of wing.seats.entries()){
+    assert.equal(s.r,Math.floor(i/16));assert.equal(s.c,i%16);
+    assert.equal(s.x,(s.c-7.5)*wing.dims.dx);assert.equal(s.z,2-2*s.r);
+    assert(wing.evidence[s.frame]?.grip>0);
+  }
+  match('wing/index.html',wing.page);
   for(const [i,channel] of ['diffuse','normal','gloss_map'].entries()){
     const source=digest(files.get(require('./wardrobe.cjs').texture('gren',channel)));
     assert.equal(throwing.textures[i],source);
@@ -67,8 +82,9 @@ function gallery({files,revision},read){
   match('grenadier-motion/index.html',throwing.page);
   match('grenadiers/index.html',coat.page);
   match('grenadiers/comparison.png',coat.cover);
-  assert.equal(Object.keys(coat.files).length,16);
-  for(const pattern of [1,2])for(const view of ['dress','side','detail','full'])for(const id of ['a','b']){
+  match('grenadiers/caps.png',coat.caps);
+  assert.equal(Object.keys(coat.files).length,24);
+  for(const pattern of [1,2])for(const view of ['dress','side','detail','full','collar','back'])for(const id of ['a','b']){
     const name='coat'+pattern+'-'+view+'-'+id+'.webp';
     match('grenadiers/'+name,coat.files[name]);
   }
@@ -113,7 +129,7 @@ function read(relative){
 function check(){
   const bundle=verifyKit();
   const revision=gallery(bundle,read);
-  console.log(revision,'• two signed local setups, 12 order cards, 9 roles, 96 face plates, 16 coat views, 242 grenade poses, 216 rotations and 141 recordings match. Offline only.');
+  console.log(revision,'• two signed local setups, 12 order cards, 9 roles, 96 face plates, 24 coat views, 6 cap views, 48 wing positions, 242 grenade poses, 216 rotations and 141 recordings match. Offline only.');
 }
 module.exports={check,verifyKit,gallery,read};
 if(require.main===module)check();

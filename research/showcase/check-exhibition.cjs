@@ -35,9 +35,14 @@ function check(){
   const changed=b=>{const copy=Buffer.from(b);copy[copy.length>>1]^=1;return copy};
   corrupt('grenadiers/report.json',alter(r=>r.inPack=true));
   corrupt('grenadiers/coat2-detail-b.webp',changed);
+  corrupt('grenadiers/caps.png',changed);
+  corrupt('grenadiers/coat1-collar-b.webp',changed);
   corrupt('grenadier-motion/report.json',alter(r=>r.studyTextures[2]=r.textures[2]));
   corrupt('grenadier-motion/report.json',alter(r=>r.defaultCoat='B'));
   corrupt('grenadier-motion/index.html',changed);
+  corrupt('wing/index.html',changed);
+  corrupt('wing/report.json',alter(r=>r.seats[33].z=0));
+  corrupt('wing/report.json',alter(r=>r.study[0]=r.source[0]));
   corrupt('studio/turn.json',alter(r=>r.revision='0000000000000000'));
   corrupt('studio/card-1775-1.png',changed);
   corrupt('livery/fit-audit.json',alter(r=>r.summary.head=1));

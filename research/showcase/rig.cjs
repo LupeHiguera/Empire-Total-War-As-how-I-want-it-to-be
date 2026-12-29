@@ -7,7 +7,7 @@ function unit(a){
   const n=Math.hypot(...a);assert(n>1e-8);
   return a.map(v=>v/n);
 }
-function pose(b){
+function pose(b,frame=0){
   assert.equal(b.readUInt32LE(8),41);
   let at=12;
   const bones=Array.from({length:41},(_,i)=>{
@@ -16,7 +16,9 @@ function pose(b){
     const parent=b.readInt32LE(at);at+=4;
     assert(parent>=-1&&parent<i);return {name,parent};
   });
-  assert(b.readUInt32LE(at)>0);at+=4;
+  const count=b.readUInt32LE(at);at+=4;
+  assert(Number.isInteger(frame)&&frame>=0&&frame<count);
+  at+=frame*40*bones.length;
   assert.equal(bones[19].name,'Head');
   for(const bone of bones){
     const f=Array.from({length:7},(_,j)=>b.readFloatLE(at+j*4));at+=40;

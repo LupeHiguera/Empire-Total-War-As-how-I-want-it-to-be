@@ -6,7 +6,7 @@ Drag to orbit, Shift-drag to pan and scroll or pinch to zoom. **Reset** restores
 
 ### Compare the coat
 
-The viewer opens on **A**, the actual 1775 showcase. Choose **Coat** and **Front**, then toggle **B** to inspect the [yellow breast facings](../../../local/showcase/grenadier-motion/study.png). B is a gallery study outside the battle pack. Switching treatments keeps the current motion, frame, camera and playback. The [static uniform gallery](../../../local/showcase/grenadiers/index.html) compares both body patterns. This motion study uses the first pattern.
+The viewer opens on **A**, the actual 1775 showcase. Choose **Coat** and **Front**, then toggle **B** to inspect the [yellow collar and breast facings](../../../local/showcase/grenadier-motion/study.png). B is a gallery study outside the battle pack. Switching treatments keeps the current motion, frame, camera and playback. The [static uniform gallery](../../../local/showcase/grenadiers/index.html) compares both body patterns. This motion study uses the first pattern.
 
 The builder calls the same fitting function as the static gallery. Its report records matching diffuse and gloss hashes and block counts in the materials field. The textures and studyTextures arrays hold the original and proposed hashes in diffuse, normal, gloss order. The normal map stays identical. Only two small regions of the in-memory viewer textures are updated when switching looks. The browser check compares the chest pixels before, during and after the switch, and verifies camera and playback continuity.
 

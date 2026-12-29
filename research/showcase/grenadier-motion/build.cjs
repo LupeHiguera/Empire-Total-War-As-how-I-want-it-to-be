@@ -58,13 +58,14 @@ function sources(){
     return {data,fragments,clips};
   }finally{handles.forEach(fd=>fs.closeSync(fd))}
 }
-function costume(b){
-  // Same LOD, head and cap as the grenadier in studio.cjs.
+function costume(b,{head=3,hat=1,coat=1}={}){
+  // Defaults match the grenadier in studio.cjs. The wing view also checks
+  // the other fitted heads, caps and two sets of matching cloth pieces.
   const result=[],selected=[];
   const vec=at=>[0,4,8].map(k=>b.readFloatLE(at+k));
   for(const [name,part] of parse(b).parts){
     const index=Number(name.match(/\d+$/)?.[0]||1);
-    if(index!==(/^head/i.test(name)?3:1))continue;
+    if(index!==(/^head/i.test(name)?head:/_hat/i.test(name)?hat:/_(arms|cuffs|legs|body)/i.test(name)?coat:1))continue;
     selected.push({name,digest:digest(part.body)});
     const vertices=part.offsets.map(at=>{
       const n=b.readUInt32LE(at+32);assert(n===1||n===2);
@@ -251,5 +252,5 @@ function build(check=false){
   }
   console.log(check?'Verified':'Built',report.revision,(html.length/1048576).toFixed(2)+' MiB',report.evidence);
 }
-module.exports={home,save,sources,sample,motion,costume,model,build};
+module.exports={home,save,sources,sample,motion,costume,model,build,changes};
 if(require.main===module)build();

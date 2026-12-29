@@ -35,7 +35,8 @@ function page(report,root,models){
     ['23','Uppland','Inspect the full Swedish regiment','local/showcase/index.html'],
     ['24','Command','Orbit the captain and ensign','local/showcase/motion/index.html'],
     ['25','Grenadiers','Compare two breast facings','local/showcase/grenadiers/index.html'],
-    ['26','Equipment','Pause the grenade throw','local/showcase/grenadier-motion/index.html']
+    ['26','Equipment','Pause the grenade throw','local/showcase/grenadier-motion/index.html'],
+    ['27','Formation','Inspect 48 grenadiers','local/showcase/wing/index.html']
   ];
   const entries=options.map(([number,topic,label,file,base])=>{
     if(file==='local/coordination/broadside.html'&&

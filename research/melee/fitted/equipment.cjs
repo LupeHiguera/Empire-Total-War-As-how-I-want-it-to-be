@@ -72,4 +72,4 @@ function studioKit(root){
     return true;
   };
 }
-module.exports={studioKit,mounted,layout};
+module.exports={studioKit,mounted,layout,shoulder};

@@ -11,7 +11,7 @@ const steps=[
   'studio','field','hat-preview','turn','identity/distance','livery/proof','livery/movement','markers/proof',
   'motion/build','motion/check','motion/check-view',
   'grenadiers/check','grenadiers/build','grenadier-motion/build','grenadier-motion/check',
-  'grenadier-motion/check-view','grenadiers/check-view',
+  'grenadier-motion/check-view','wing/build','wing/check','wing/check-view','grenadiers/check-view',
   '../melee/check-view','../melee/pair/check','../melee/pair/check-view',
   '../melee/fitted/build','../melee/fitted/check-equipment','../melee/fitted/check','../melee/fitted/check-view',
   '../melee/parade/build','../melee/parade/check','../melee/parade/check-view',

@@ -20,11 +20,15 @@ async function inspect(){
     const r=JSON.parse(fs.readFileSync(path.join(dir,'report.json')));
     assert.equal(r.page,digest(fs.readFileSync(path.join(dir,'index.html'))));
     assert.equal(r.cover,digest(fs.readFileSync(path.join(dir,'comparison.png'))));
+    assert.equal(r.caps,digest(fs.readFileSync(path.join(dir,'caps.png'))));
     assert.equal(r.inPack,false);
     await page.goto(url);
     const $$=s=>page.locator(s);
     const decode=()=>$$('figure img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
     await decode();
+    assert.deepEqual(await $$('#caps img').evaluate(async img=>{
+      await img.decode();return [img.naturalWidth,img.naturalHeight];
+    }),[1680,1210]);
     const snapshot=async name=>{
       const raw=await page.screenshot();
       write(name,raw);
@@ -34,7 +38,7 @@ async function inspect(){
     for(const link of links){
       const u=new URL(link);
       if(u.protocol==='file:')assert(fs.statSync(fileURLToPath(u)).isFile());
-      else assert(u.protocol==='https:'&&['commons.wikimedia.org','www.hhogman.se','sv.wikisource.org'].includes(u.hostname),link);
+      else assert(u.protocol==='https:'&&['commons.wikimedia.org','www.hhogman.se','sv.wikisource.org','sfhm.se'].includes(u.hostname),link);
     }
     let count=0;
     for(const coat of [1,2]){
@@ -75,7 +79,8 @@ async function inspect(){
     await snapshot('mobile.png');
     assert.deepEqual(errors,[]);
     assert(requests.every(s=>s.startsWith('file:')));
-    console.log(r.revision,'• 16 coat views, two layouts at 12 widths, keyboard wipe and offline links passed.');
+    assert.equal(count,24);
+    console.log(r.revision,'• 24 coat views, 6 cap views, two layouts at 12 widths, keyboard wipe and offline links passed.');
   }finally{await browser.close()}
 }
 if(require.main===module)inspect().catch(e=>{console.error(e);process.exitCode=1});
