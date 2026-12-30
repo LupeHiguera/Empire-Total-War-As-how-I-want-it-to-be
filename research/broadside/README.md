@@ -72,6 +72,48 @@ The optional geometry check reads exact floating-point carriage positions and th
 
 For each sample the test clips the line against the prism above and below a triangle, then measures the distance to its three edges. It distinguishes centre line contact from the thicker envelope touching the hull. The checks include tangency, reversed winding, degenerate edges and 600 comparisons with a slower independent convex search. It cannot establish whether the game turns a gun this far, moves it back, blocks a shot or allows the barrel to clip through a fitting. No animated rig, crew, sea state or collision mesh is included.
 
+## Test the height assumption
+
+Open [How high is the gun?](../../local/coordination/gunports.html). With the local Swedish build, the first view shows **station 8, +2° heel, +2° aim**. Switch from **Hull study** to **Fire tag** and **Muzzle**. At that angle, the first centre obstruction in the displayed height range starts near **0.7273**. The tag at 0.74 reaches it. The light muzzle estimate at 0.7205 clears it, though its surrounding radius touches. **Other side** selects station 16. At +4° heel and +2° aim, both higher centre lines reach a surface.
+
+The grid distinguishes four results. Clear means both rounded envelopes missed. Wide only means the original envelope touched. Rim touches means even the smaller estimate touched. Line crosses means contact with the line itself, including tangency. Select a cell or use the arrow keys. The height ruler shades the starting heights where the line would meet the display surface at that angle. **Next change** cycles through the cases in which varying the height alone can change the centre result. The totals table can also include either envelope.
+
+### What changes on the Swedish hull?
+
+Each row below covers the same 70 stations, seven heel values from −6° to +6° and nine aim values from −8° to +8°. The first three counts are **centre contacts** among 4,410 samples per height. The last column counts **stations** with a numerical clearance bound across the entire height and angle range, including the gaps between grid points.
+
+| Hull | 0.60 | 0.74 | Measured muzzle | Clear throughout |
+|---|---:|---:|---:|---:|
+| Current Nordstjernan | 0 | 12 | 8 | 68 of 70 |
+| Private refit | 0 | 0 | 0 | 70 of 70 |
+| Raised fittings | 0 | 0 | 0 | 70 of 70 |
+| Empire British third rate | 78 | 180 | 122 | 49 of 70 |
+| DarthMod British third rate | 78 | 180 | 122 | 49 of 70 |
+
+All twelve Swedish tag contacts occur at **8 and 16**, the aftermost light guns, at positive heels of 2°, 4° and 6° with aim 2° or 4° toward the bow. The measured 9 lb muzzle height drops the four contacts at 2° heel. At level aim and no heel, the wide and narrower envelopes can touch there, but the centre stays clear.
+
+The two British references use the same third-rate gun assignments from DarthMod and the same station definitions. Only the hull file changes. The identical sample counts are a useful control. At the tag height even the installed Empire model shows two level centre contacts, stations 15 and 43. We have no observed in-game result for those positions. A warning identifies a camera angle to inspect. It cannot establish that a gun cannot fire.
+
+Keep **only the current Swedish hull** for the existing attended request. Check the two aftermost light guns against their neighbours at rest and during a slight roll. Try level aim and then just toward the bow. Track the muzzle, flash and return as separate observations. The link under the study opens [two empty deck slots](../contact/index.html#decks) for game-window recordings. The original wide-envelope bound for the raised fittings applies only at 0.60. No result here changes a mount or selects a different pack.
+
+### What the rig tells us
+
+The reader follows eleven ordinary naval gun records to their animated models. The 6 lb load uses the 9 lb model and the 42 lb load uses the 32 lb model. It inspects 24 model files across six weights, including a 3 lb model without an ordinary naval link. The two carronade records belong to another model family. It checks the model links against the base table and three patch snapshots, then checks the firing and return paths in Empire and DarthMod. Only the step and turn blend settings differ between those action lists.
+
+The reader composes bone translations and normalized quaternions at rest. It leaves the three unclassified values per transform unused. The barrel group’s foremost indexed vertices within 0.001 of the tip give a vertical midpoint. The high-detail values for 9, 12 and 24 lb are 0.7205, 0.7344 and 0.7372. The rim estimate uses the largest sampled radial distance within 0.10 of the tip over all four levels of detail. The outer radius remains the first study’s deck allowance. Neither radius models the entire moving gun.
+
+The firing marker reads 0.74 up and 1.00 forward in the clip’s coordinates. The visible tips are roughly 0.99 forward in the rest pose. The longer 2.55 line tests a route through the hull and can extend well beyond the muzzle. The game may apply a different origin, scale or aim transform.
+
+At 20 samples per second, the base first passes half of its one-unit recoil at 0.30 s in the one-second fire clip. In the separate 5.30 s return clip it first recovers 0.01 at 2.45 s and reaches halfway at 3.15 s. These are clip-local thresholds. The intervals cannot establish the game’s firing cadence. The extra idle clip after firing exists on disk but is absent from the inspected action list.
+
+### Cross-checking the geometry
+
+For each fixed direction the reader slices triangles in the vertical plane of aim, clips to the finite line length and merges the blocked height intervals. It checks the three centre results independently with the original triangle-distance test. Swedish cases at 0.60 must reproduce the original survey exactly. The ruler covers heights 0.40–1.00. Its rounded endpoints have no effect on scoring.
+
+For the continuous check, zero-width paths from 0.60 through 0.74 fit inside a capsule of radius 0.07 at height 0.67 for any given direction. The angular bound below expands that capsule and subdivides uncertain cells. Clearance of the enclosing shape covers the full range. A nearby lateral surface can touch the capsule without reaching any centre line. In that case a separate line intersection is required to confirm a contact. Otherwise the station remains unresolved. The continuous result covers the centre only.
+
+Run `node research/broadside/check-height.cjs` for synthetic cases without game files. These include malformed input, a surface between sampled heights, a sideways near miss and 1,600 comparisons with an independent convex distance search. The main study command adds the installed files, both reference hulls when available and any verified local Swedish comparisons. The browser check exercises the angle grid, keyboard, contacts table, opposite side and review link. The generated page contains only measurements and classifications. No gun mesh, texture, clip, frame track or recording is exported.
+
 ### Inspecting the aftermost lower guns
 
 With the matching local builds, open [When the ship heels](../../local/coordination/broadside.html#hull). Select **Aft hinge · 6°**. Look at the lower gun nearest the stern and switch between **Refit** and **Raised fittings**. Select **−X side** to check its opposite. **Light deck · 2°** returns to the current hull and **Beyond 6°** shows a case where clipping remains a concern. The ammunition and geometry controls are independent.

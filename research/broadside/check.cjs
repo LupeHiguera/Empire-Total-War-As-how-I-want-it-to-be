@@ -93,13 +93,16 @@ function assemble(){
   assert.equal(short,summary.ports);
   summary.ambiguous=ambiguous;
   const base=readBase(data);
+  const calibration=require('./height.cjs').start(data,base);
+  result.height=calibration.study;
   if(base){
     const geometry=inspect(base);
     const local=verifyLocal(base,prepare(base,data.source));
     const {active,candidateMatches,comparison,digest}=base;
     const ship=result.ship={active,candidateMatches,comparison,digest,geometry,local};
     const {inspectRefit,describe}=require('./refit.cjs');
-    const refit=inspectRefit(base,geometry);
+    calibration.current(geometry);
+    const refit=inspectRefit(base,geometry,false,calibration.observe);
     if(refit){
       result.refit=refit;
       require('./check-fittings.cjs').checkDistances(refit);
@@ -143,6 +146,7 @@ function check(){
   require('./check-fittings.cjs')();
   const result=assemble();
   require('./check-reach.cjs')(result);
+  require('./check-height.cjs').verify(result.height);
   console.log('39 installed models, 132 naval records. 47 records use the shorter grape range across 427 positions on one side.');
   console.log('Five cross-calibre links, '+checks+' reference distances, damaged pack checks and a disposable build rehearsal passed.');
   return result;

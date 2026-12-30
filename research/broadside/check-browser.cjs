@@ -32,7 +32,7 @@ async function check(){
     assert.equal(await id('layers').isVisible(),hasRefit);
     assert.equal(await id('metal').isVisible(),hasRefit);
     assert.equal(await id('portLink').isVisible(),custom);
-    assert(await id('source').evaluate(el=>!('refit' in JSON.parse(el.textContent))));
+    assert(await id('source').evaluate(el=>['refit','height'].every(k=>!(k in JSON.parse(el.textContent)))));
     const totals=()=>page.locator('#modelRows td:nth-child(2)').allTextContents();
     const battery=()=>page.locator('#modelRows td:last-child').allTextContents();
     const click=k=>id(k).click();
@@ -218,6 +218,8 @@ async function check(){
       await select(custom?'gnw_nordstjernan':'3rd_rate');
       await page.evaluate(()=>window.scrollTo(0,0));
     }
+    assert.deepEqual(errors,[]);
+    await require('./check-height-browser.cjs')(page,output,preview,custom,hasRefit);
     assert.deepEqual(errors,[]);
     console.log('Broadside report passed '+widths.length+' widths, '+count+' records, plan export, deck handoff, keyboard and ammunition boundaries'+
       (custom?', alternative fittings and both hull sides':'')+(hasRefit?', paired hinge views and wider-angle warnings.':'.'));

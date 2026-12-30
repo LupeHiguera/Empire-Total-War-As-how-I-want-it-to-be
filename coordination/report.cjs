@@ -56,7 +56,8 @@ function page(report,root,models){
     ['26','Equipment','Pause the grenade throw','local/showcase/grenadier-motion/index.html'],
     ['27','Formation','Inspect 48 grenadiers','local/showcase/wing/index.html'],
     ['28','Movement','Compare ready poses and movement cards','local/coordination/movement.html'],
-    ['29','Reload','Tell the two standing motions apart','local/coordination/reload.html']
+    ['29','Reload','Tell the two standing motions apart','local/coordination/reload.html'],
+    ['30','Gunports','Compare the gun height and recoil','local/coordination/gunports.html']
   ];
   const entries=options.map(([number,topic,label,file,base,example])=>{
     if(file==='research/doctrine/index.html'&&
@@ -65,7 +66,7 @@ function page(report,root,models){
       !report.results.some(r=>r.name==='Standing reload cards and sound comparison'&&r.status==='PASS'))return '';
     if(file==='local/coordination/movement.html'&&
       !report.results.some(r=>r.name==='Swedish movement cards and guard poses'&&r.status==='PASS'))return '';
-    if(file==='local/coordination/broadside.html'&&
+    if(['local/coordination/broadside.html','local/coordination/gunports.html'].includes(file)&&
       !report.results.some(r=>r.name==='Broadside ranges and hull clearance'&&r.status==='PASS'))return '';
     if(file==='local/coordination/musket.html'&&
       !report.results.some(r=>r.name==='Musket sound cues and motion timing'&&r.status==='PASS'))return '';

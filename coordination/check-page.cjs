@@ -51,6 +51,7 @@ async function test(){
     assert.equal(await tab.locator('details').count(),json.results.length);
     const hasBroadside=json.results.some(t=>t.name==='Broadside ranges and hull clearance'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="broadside.html"]').count(),Number(hasBroadside));
+    assert.equal(await tab.locator('a[href="gunports.html"]').count(),Number(hasBroadside));
     const hasMusket=json.results.some(t=>t.name==='Musket sound cues and motion timing'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="musket.html"]').count(),Number(hasMusket));
     const hasCompany=json.results.some(t=>t.name==='Kneeling reload joins and Swedish command roles'&&t.status==='PASS');

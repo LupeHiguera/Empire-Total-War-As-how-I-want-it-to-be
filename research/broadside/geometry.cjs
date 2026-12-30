@@ -3,7 +3,7 @@
 // moving gun models, crew and engine hit boxes are outside this computation.
 const assert=require('node:assert/strict');
 const {dot,sub,cross,len2,gap2}=require('../spatial.cjs');
-function decodeDisplay(buf,allowPanels){
+function decodeDisplay(buf,allowPanels,installed=false){
   let at=0;
   const n=(max=1000000)=>{const v=buf.readUInt32LE(at);at+=4;assert(v<=max);return v;};
   const f=()=>{const v=buf.readFloatLE(at);at+=4;assert(Number.isFinite(v));return v;};
@@ -46,7 +46,7 @@ function decodeDisplay(buf,allowPanels){
     for(let j=0;j<count;j+=3){
       const a=n(size-1),b=n(size-1),c=n(size-1);
       if(output)output.push([points[a],points[b],points[c]]);
-      if(output===damage){
+      if(output===damage&&!installed){
         const key=uv[a].layer;
         // The local refit atlas reserves separate horizontal strips. A
         // triangle crossing strips would invalidate the layer comparison.
@@ -61,7 +61,7 @@ function decodeDisplay(buf,allowPanels){
     }
     return {triangles:count/3,sphere};
   }
-  const groups=n(120);
+  const groups=n(installed?230:120);
   for(let i=0;i<groups;i++){
     const role=text();
     const panel=role==='damage';
@@ -69,7 +69,7 @@ function decodeDisplay(buf,allowPanels){
     assert.equal(n(0xffffffff),0x12345678);
     assert.equal(n(),4);
     const name=text(),textures=[];
-    if(panel)assert.match(name,/^damage_panel_[0-9]{2}$/);
+    if(panel)assert.match(name,installed?/^damage_panel(s_motif_britain)?_[0-9]+$/:/^damage_panel_[0-9]{2}$/);
     else assert.equal(name,'compound');
     for(let k=0;k<4;k++){
       if(k<3)at++;
@@ -79,12 +79,13 @@ function decodeDisplay(buf,allowPanels){
       const count=n(64);
       for(let k=0;k<count;k++){text();for(let j=0;j<width;j++)f();}
     }
-    const side=allowPanels&&/^gnwr_side[1-3]_diffuse$/.test(textures[0]);
-    assert.equal(n(),side?3:1);
+    const side=allowPanels&&!installed&&/^gnwr_side[1-3]_diffuse$/.test(textures[0]);
+    if(installed)assert([1,3,4].includes(n()));
+    else assert.equal(n(),side?3:1);
     assert.equal(n(),1);
     const meta=mesh(20,role==='display'?faces:panel?damage:null,side?{role,name,texture:textures[0]}:null);
     if(panel){
-      assert(side);
+      assert(installed||side);
       panels.push({name,texture:textures[0],...meta});
     }
   }
@@ -92,7 +93,17 @@ function decodeDisplay(buf,allowPanels){
   mesh(6);mesh(6);
   assert.equal(at,buf.length);
   assert(faces.length>0);
+  if(installed){
+    assert.equal(groups,230);
+    assert.equal(faces.length,19278);assert.equal(damage.length,1809);
+  }
   return {faces,damage,panels,vertices,maps,layers,uvBounds,hardware};
+}
+// The British reference has its own panel names and atlas. It never enters
+// the Swedish refit code or relaxes the checks on a custom pack.
+function reference(buf){
+  const {faces,damage}=decodeDisplay(buf,true,true);
+  return faces.concat(damage);
 }
 function display(buf){return decodeDisplay(buf,false).faces;}
 function panelMesh(buf){return decodeDisplay(buf,true);}
@@ -161,4 +172,4 @@ function survey(faces,guns){
   }
   return {angles,views,faces:faces.length,radii:RADII,length:LENGTH};
 }
-module.exports={display,panelMesh,gap2,contact,direction,survey};
+module.exports={display,panelMesh,gap2,contact,direction,survey,reference};

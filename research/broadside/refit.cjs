@@ -127,7 +127,7 @@ function previews(){
   }
   return result;
 }
-function inspectRefit(base,geometry,build=false){
+function inspectRefit(base,geometry,build=false,observe=null){
   function skip(message){
     if(build)throw Error(message);
     if(fs.existsSync(folder))console.log('Optional refit omitted. '+message);
@@ -173,6 +173,10 @@ function inspectRefit(base,geometry,build=false){
   // Do not write a derivative if the source changed during the sweep.
   if(build)assert.equal(archive.digest(readStable(name(pack),64*1024*1024)),target);
   const local=verifyLocal({digest:target},[item],build);
+  if(observe){
+    observe('refit',mesh.faces.concat(mesh.damage),refit,target);
+    observe('fittings',faces,fittings,sha256);
+  }
   return {parent:signed,digest:target,sha256,refit,fittings,stats,details,bound,changes,
     rise:F.rise,aft:F.aft,positions:before.selected.length,fields:ops.length,local,previews:previews()};
 }

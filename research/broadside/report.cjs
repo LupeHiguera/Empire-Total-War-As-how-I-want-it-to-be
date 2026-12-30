@@ -4,15 +4,19 @@ const {randomUUID}=require('node:crypto');
 module.exports=function(data,folder){
   const source=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
   // Other offline tools consume #source. Keep optional refit geometry separate.
-  const {refit=null,...existing}=data;
+  const {refit=null,height,...existing}=data;
+  assert(height&&height.hulls.length);
   const encode=value=>JSON.stringify(value).replaceAll('<','\\u003c').replaceAll('\u2028','\\u2028').replaceAll('\u2029','\\u2029');
   const tokens={logic:source('study.js'),reach:source('reach.js'),trial:source('trial.js'),
     data:encode(existing),refit:encode(refit),ports:source('ports.js'),view:source('view.js')};
-  const template=source('view.html');
-  const html=template.replace(/\{\{(\w+)\}\}/g,(_,k)=>{
-    assert(Object.hasOwn(tokens,k));return tokens[k];
-  });
-  const temp=path.join(folder,randomUUID()+'.tmp');
-  fs.writeFileSync(temp,html,{flag:'wx'});
-  fs.renameSync(temp,path.join(folder,'broadside.html'));
+  function write(file,template,parts){
+    const html=source(template).replace(/\{\{(\w+)\}\}/g,(_,k)=>{
+      assert(Object.hasOwn(parts,k));return parts[k];
+    });
+    const temp=path.join(folder,randomUUID()+'.tmp');
+    fs.writeFileSync(temp,html,{flag:'wx'});
+    fs.renameSync(temp,path.join(folder,file));
+  }
+  write('gunports.html','height.html',{study:encode(height),script:source('height.js')});
+  write('broadside.html','view.html',tokens);
 };
