@@ -5,6 +5,9 @@ const contactFixture=(()=>{
   const preset=t=>t==='ranks'?[[52,65],[119,67],[187,63]]:[[119,34],[121,68],[149,102]];
   const pulses={ranks:[[0,8,2],[1,10,1],[2,12,1],[0,34,1],[1,34,1],[2,34,1]],
     decks:[[0,8,1],[2,10,1],[0,34,1],[1,38,1],[2,42,1]]};
+  // One light per firing rank at the times of the doctrine page's Last
+  // call example. The cross-check reconstructs these from individual shots.
+  const rally={frames:181,a:[[0,60,1],[1,142,1]],b:[[0,60,1],[0,142,1],[1,142,1]]};
   function paint(b,x,y,width,height,color=[255,187,43]){
     for(let yy=Math.max(y,0);yy<Math.min(h,y+height);yy++)for(let xx=Math.max(x,0);xx<Math.min(w,x+width);xx++){
       const k=(yy*w+xx)*4;
@@ -19,12 +22,14 @@ const contactFixture=(()=>{
     }
     return b;
   }
-  function field(mode,f){
+  function field(mode,f,take=null){
+    if(take!==null&&(mode!=='ranks'||!['a','b'].includes(take)))throw Error('Unknown rank example');
     const b=base(f);
     const points=preset(mode);
-    for(const [j,start,duration] of pulses[mode])if(f>=start&&f<start+duration){
+    for(const [j,start,duration] of (take?rally[take]:pulses[mode]))if(f>=start&&f<start+duration){
       const [x,y]=points[j];paint(b,x-4,y-4,9,9);
     }
+    if(take)return b;
     // A white smoke-like block, a persistent glow, one white blink and a cut.
     if(f>=16&&f<=21)paint(b,points[1][0]-4,points[1][1]-5,19,10,[242,242,242]);
     if(f>=19&&f<=27)paint(b,points[0][0]-10,points[0][1]-4,9,9);
@@ -32,6 +37,6 @@ const contactFixture=(()=>{
     if(f===49)paint(b,0,0,w,h,[225,184,114]);
     return b;
   }
-  return {w,h,frames,step,paint,base,preset,pulses,field};
+  return {w,h,frames,step,paint,base,preset,pulses,rally,field};
 })();
 if(typeof module!=='undefined')module.exports=contactFixture;

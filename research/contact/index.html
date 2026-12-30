@@ -47,6 +47,35 @@ button.star{border-color:#9e7331;color:#735120;background:#fff2ce}
 #oneCycle .note{max-width:90ch}
 #oneCycle .time-note{color:#185842;font-weight:600}
 #cycleSummary{margin-bottom:.4rem}
+#sequence{margin-top:1.15rem;padding-top:.95rem;border-top:1px solid var(--line)}
+#sequence p{margin:.45rem 0 .7rem}
+#runs{display:grid;gap:.35rem;max-height:22rem;overflow:auto;padding:3px}
+#runs div{display:grid;grid-template-columns:6.4rem minmax(0,1.6fr) minmax(0,1fr);gap:.7rem;align-items:center}
+#runs strong{font-size:.86rem}
+#runs .buttons{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+#runs .axis span{display:flex;justify-content:space-between;font-size:.76rem;color:var(--dim);font-variant-numeric:tabular-nums}
+#runs .rail{position:relative;height:1.3rem;background:linear-gradient(to right,#d5ded7 1px,transparent 1px) 0 0/25% 100%,#ebefe8;border-right:1px solid #d5ded7;border-radius:2px}
+#runs .rail i{position:absolute;top:.24rem;bottom:.24rem;background:#9fcbbc;min-width:1px}
+#runs .rail i.again{background:#e1b977}
+#runs .rail i:after{position:absolute;content:'';width:.55rem;height:.55rem;background:#185842;border-radius:50%;right:0;top:50%;transform:translate(50%,-50%)}
+#runs .rail i.again:after{background:#965916}
+#runs .rail i.gap{background:repeating-linear-gradient(120deg,#d3b0a0,#d3b0a0 2px,#f6e1d7 2px,#f6e1d7 5px);top:0;bottom:0}
+#runs .rail .gap:after{display:none}
+@media(max-width:750px){
+ #runs div{grid-template-columns:5.5rem minmax(0,1fr);gap:.25rem .6rem}
+ #runs .buttons{grid-column:2}
+ #runs .rail{height:.95rem}
+ #runs .axis{padding-bottom:.1rem}
+ #runs{max-height:29rem}
+}
+@media(max-width:450px){#runs .axis span b:nth-child(2){display:none}}
+#runs button{font-size:.85rem;padding:.35rem .64rem;font-variant-numeric:tabular-nums}
+#runs button:before{content:none}
+#runs button.later{color:#693f1b;background:#fff0ca;border-color:#ae8049}
+#runs button[aria-current=true]{box-shadow:0 0 0 2px var(--accent)}
+#runs .note{font-size:.8rem}
+#rallyTip{border-left:.26rem solid #ae8049;padding:.3rem .85rem;max-width:85ch;margin:.6rem 0 1rem}
+#rallyTip a{font-weight:600;color:var(--accent)}
 @media(max-width:520px){#oneCycle td,#oneCycle th{padding:.46rem .15rem;font-size:.76rem}}
 #selected{padding:1rem 1.1rem;background:#e2ece5;border-radius:.32rem;margin:.6rem 0 .75rem}
 #selected p{font-size:.93rem;margin:.25rem 0 .5rem}
@@ -90,6 +119,7 @@ details summary{color:var(--accent)}footer{align-items:flex-start}
 <p class="sub">Find brief flashes in three ranks or three decks. Review the suggested moments and compare two runs from the same reference point.</p>
 <div class="toolbar">
 <article class="box">
+<p class="note" hidden id="rallyTip"><strong>Last call · synthetic example.</strong> The first two ranks show the same first flashes in A and B. Look for a second front flash at 7.100 s in B. The initial marks and reviews come from the planted light pulses. <a href="#sequence">Compare sequences</a> · <a href="../doctrine/index.html#rally" target="_blank" rel="noopener">See the 36 muskets</a></p>
 <div id="sources"><label class="file">Open game clip<input type="file" id="file" accept=".mp4,.webm,video/mp4,video/webm"></label>
 <button id="demo">Try sample</button><p class="note" id="status" role="status"></p></div>
 <div class="plate"><canvas width="720" height="405" id="field" aria-label="Frame with three selectable regions. Numeric adjustments are available under Edit areas."></canvas></div>
@@ -162,6 +192,11 @@ details summary{color:var(--accent)}footer{align-items:flex-start}
 <table id="cycleRows"><thead><tr><th>Area</th><th id="columnA">Seen</th><th id="columnB">Offset</th><th id="columnD">Review</th></tr></thead><tbody></tbody></table>
 <p id="cycleNote" class="note mt"></p>
 <p id="cycleQuality" class="note mt"></p>
+<section id="sequence" hidden aria-labelledby="sequenceTitle">
+<h3 id="sequenceTitle">All confirmed flashes</h3>
+<p class="note" id="runNote"></p>
+<div id="runs"></div>
+</section>
 </article>
 <div class="log">
 <article class="box"><h3 id="single">First observations · whole scan</h3>

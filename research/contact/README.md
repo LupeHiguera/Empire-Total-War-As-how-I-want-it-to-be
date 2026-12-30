@@ -13,6 +13,14 @@ The useful question for Österbottens is **which ranks show a flash before the h
 
 The examples are test signals. No Empire footage was used to tune the detector. Its accuracy on real battles is unknown.
 
+### Why record more than the first flash?
+
+Open [Last call](index.html#rally) in a fresh tab. Both slots start with a known synthetic signal at 3.000 s in Front and at 7.100 s in Second. The first offsets agree. Only B has another front signal at 7.100 s. Choose its gold button under **All confirmed flashes** to inspect the three sampled pictures. Exclude it, then confirm it again. You can see the sequence change while the first offsets stay the same.
+
+The [36-man exercise](../doctrine/index.html#rally) gives the reason for the extra pulse. Four men miss their front rank's first release and join the second rank later. The plans contain 6 and 10 shots respectively. A camera cannot recover those counts from the flashes alone.
+
+Only this example starts with known marks and reviews. The first two synthetic scans have one light per rank at each firing time. A new scan requires review. Opening a recording in either slot clears the sample data from that slot. The two synthetic examples have different clocks, so their results cannot be paired.
+
 ## Compare two recordings
 
 Use existing clips of the game window alone. MP4 and WebM require a compatible decoder, a finite timeline and files up to 1 GiB. Set the camera and keep it still for each interval. Match the game speed, opponent, orders, formation, strength and period. Write down which pack and run correspond to A and B separately.
@@ -35,6 +43,10 @@ Use the timing marks to isolate a single approach or broadside. **End cycle** is
 Once a start and stop are marked, the green band shows the interval in the active scan. If a stop comes before the start, check for leftover marks. A flash counts here only if the previous picture is at or after the start and the first lit picture is strictly before the stop. A flash crossing a boundary needs separate review. The whole-scan results remain available below.
 
 **Inside the marked interval** uses the shorter duration when both slots have the same start and stop labels, study, source type, filter and framing. The offsets run from each clip’s own start mark. An interruption or missing coverage inside that shared interval leaves the timing difference blank. An earlier unresolved or boundary flash also withholds the difference for its area. The export keeps each full interval under `cycle` and the matched part under `cycleComparison`. A blank value cannot show that a gun or soldier failed to fire.
+
+**All confirmed flashes** shows each visible onset wholly inside the marked interval. On paired recordings both timelines start at the same relative zero and use the shorter duration. A dot marks the first bright sample. The strip leading to the dot spans the sampling interval. Hatching marks coverage gaps. Select an offset to switch to the corresponding slot and inspect the candidate. Gold identifies later onsets in the same area. It cannot distinguish a late group from a second cycle, a different gun or a reflection. Leave ambiguous candidates unconfirmed.
+
+Every row in `cycle.rows` and the matched `cycleComparison.a.rows` and `cycleComparison.b.rows` has a `flashes` array. Each entry keeps its zero-based candidate index, absolute clip time `at`, offset from the start mark and the relative sampling `interval`, all times in milliseconds. The onset is after the lower endpoint and no later than the upper one. These arrays exclude unconfirmed, rejected and boundary signals. The scan and quality flags remain available when an interval has gaps.
 
 Select **Try sample** in both deck slots. In A mark **Order** at 0.300 s and **End cycle** at 1.000 s. In B mark them at 1.600 s and 2.200 s. Confirm the visible sample pulses. The tool compares 600 ms on each side. The middle pulse at 1.900 s counts in B at +300 ms. The same pulse lies outside A’s interval. It stays visible in A’s whole-scan summary.
 
@@ -71,5 +83,7 @@ node coordination/check-page.cjs
 ~~~
 
 The unit checks include 288 planted pulses, dark and white blocks, travelling light, motion, gaps, ambiguous timing, unequal sample windows and crop coordinates. The browser test checks local decoding, stopping a scan, retaining prior decisions, two layouts, privacy of exported notes and widths from 320 to 3840 pixels. The optional preview writes synthetic screenshots and `local/coordination/contact-resolution.json` locally.
+
+The same command runs `node research/contact/check-doctrine.cjs`. This compares 213 onsets in 83 synthetic scans with the [firing model](../doctrine/README.md). Two scans check the 20 fps example. The other 81 test three decisions in each of 27 situations at 10 fps, one sample per model tick. Every pulse is planted, bright and unobstructed. Use real footage to assess false positives and missed flashes.
 
 The resolution chart uses solid warm squares at four positions per size without video compression. On the development browser a 3840 × 2160 full frame retained one of four 8-pixel squares and four of four 10-pixel squares. A second chart put three 3-pixel squares close together. The full view found none and a tight native-size crop found all three. These are illustrative sampling tests. Use a recording to evaluate the actual game.

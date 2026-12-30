@@ -104,6 +104,59 @@ details p{margin:8px 0}
 @media(max-width:1010px){.boards{grid-template-columns:1fr}.panel + .panel{border-left:0;border-top:1px solid var(--rule);padding-top:14px;margin-top:14px}.field{padding:6px 12px}.desk button.man{aspect-ratio:auto;height:28px}.man span{font-size:15px}.why{min-height:0}}
 @media(max-width:760px){main{padding-top:12px}.layout{display:flex;flex-direction:column;gap:18px}article,.aside{width:100%}.aside{order:2}.aside h2,.foot h3{font-size:23px}.foot{grid-template-columns:auto;gap:14px}.desk{padding:12px}.panel{padding:0 6px}.focus{display:block}.focus strong{display:block;margin-bottom:5px}.event-row{grid-template-columns:85px 1fr}.strip .eyebrow{display:none}.strip button{font-size:13px;padding:5px 7px}.timeline{gap:8px}.timeline label{display:none}.timeline{grid-template-columns:auto 1fr}.strip a{display:inline}}
 @media(min-width:761px){.strip a{display:none}}
+.invited{color:#b3d5ff}
+.timeline .steps{display:flex;gap:5px}
+.timeline .steps button{padding:4px 8px;font-size:13px}
+.event-row button.call,.event-row button.steady{background:#e2e9ea;border-color:#91a8ad}
+.event-row button.joined{background:#f7e7be;border-color:#b28b46}
+.event-row button[aria-current=true]{box-shadow:0 0 0 2px var(--red)}
+#bursts{margin-top:10px}
+#bursts summary{letter-spacing:.065em}
+#bursts table{width:100%;border-collapse:collapse;font-size:13px}
+#bursts td,#bursts th{border-bottom:1px solid var(--edge);text-align:left;padding:4px 7px}
+#bursts td{width:44%}
+#bursts button{margin:2px 4px 2px 0;font-size:12px;background:#fffef8;padding:4px 6px;font-variant-numeric:tabular-nums}
+#bursts button.later{background:#f7e7be;border-color:#b28b46}
+#bursts button:hover{border-color:var(--ink)}
+#bursts a{color:#16465b;font-weight:600}
+#bursts p.note{margin:.45rem 0}
+@media(max-width:480px){#bursts td,#bursts th{padding:4px 3px}#bursts button{margin:2px 0}}
+#margin,.cases{font-size:14px;margin-top:14px}
+#margin{padding:14px 17px;background:#e9ede5;border-radius:5px}
+#margin h3{font-size:19px}
+#margin .line{font-size:13px;margin:0;width:min(100%,260px)}
+#margin p{margin:6px 0 0}
+#margin .choice{margin:11px 0 0}
+#margin .choice input{flex:none}
+#score{font-variant-numeric:tabular-nums}
+#deadline:focus-visible{outline-offset:2px}
+#margin button{font-size:13px;padding:4px 9px;background:#fffef8}
+#margin button:hover{background:var(--paper)}
+.cases{border-block:1px solid var(--edge);padding-bottom:0}
+.cases[open]{padding-bottom:16px}
+.cases summary{letter-spacing:.07em;font-size:12px}
+.cases label{font-weight:600}
+.cases select{width:auto;display:inline;margin-left:6px}
+.cases p{max-width:83ch;margin:7px 0 12px}
+.cases table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%}
+.cases td,.cases th{text-align:center;padding:5px 8px;border-top:1px solid var(--edge)}
+.cases th{font-size:12px;font-weight:600;color:var(--muted)}
+.cases :is(th,td):first-child{text-align:left}
+.cases a{font-weight:600;color:#16465b;text-underline-offset:3px}
+.cases .loss{color:#a13b28;font-weight:600}
+.cases tr:has([aria-current=true]){background:#eee2c4}
+.cases tr:hover{background:#e5e8dd}
+.cases .case-name{font-size:12px;margin-left:10px;color:var(--muted)}
+#case-title{font-weight:600;font-size:13px;color:#8d361e;margin-bottom:5px}
+#case-title:empty{display:none}
+@media(max-width:600px){
+  .timeline{gap:6px}
+  .timeline .steps{gap:3px}
+  .timeline .steps button{padding:4px 7px}
+  .cases .case-name{display:none}
+  .cases td,.cases th{padding:6px 3px;font-size:12px}
+  .cases select{width:100%;margin-left:0}
+}
 </style>
 <body>
 <main>
@@ -122,7 +175,9 @@ details p{margin:8px 0}
 <nav class="strip" aria-label="Example situations">
   <span class="eyebrow">Try a situation</span>
   <button data-case="charge">Cavalry charge</button><button data-case="blocked">Kneel under charge</button>
-  <button data-case="exchange">Slow reloads</button><button data-case="trade">One late man</button>
+  <button data-case="rally">Last call</button><button data-case="trade">One late man</button>
+  <button data-case="early">Too soon</button><button data-case="pressure">Early contact</button>
+  <button data-case="exchange">Slow reloads</button>
   <button data-case="switch">Sudden charge</button><button data-case="lanes">Straight files</button>
   <button data-case="shaken">Officer losses</button> <a href="#controls">Adjust orders</a>
 </nav>
@@ -141,15 +196,16 @@ details p{margin:8px 0}
     </label>
     <label class="line"><span class="across">Travel to contact <output for="travel"></output></span><input id="travel" type="range" min="1" max="12"></label>
     <label class="line">Compare with
-      <select id="compare"><option value="formed">Wait for every man to form</option><option value="loaded">Wait for every reload</option><option value="front">Front rank only vs horse</option><option value="clock">Choose by time alone</option></select>
+      <select id="compare"><option value="formed">Wait for every man to form</option><option value="loaded">Wait for every reload</option><option value="front">Front rank only vs horse</option><option value="clock">Choose by time alone</option><option value="lanes">Earlier AI without last call</option></select>
     </label>
     <label class="line"><span class="across">Still forming <output for="forming"></output></span><input id="forming" type="range" min="0" max="12"></label>
     <label class="line"><span class="across">Still loading <output for="loading"></output></span><input id="loading" type="range" min="0" max="12"></label>
+    <label class="line"><span class="across">Delay pattern <output for="draw"></output></span><input id="draw" type="range" min="0" max="99" title="Change which men arrive or reload late. Pattern zero restores the original line."></label>
     <label class="choice"><input type="checkbox" id="stagger">Stagger the files</label>
     <label class="choice"><input type="checkbox" id="kneel">Kneeling opens a lane after firing</label>
     <details id="staff" open><summary>Training &amp; command</summary>
       <label class="line">Training<select id="training"><option value="recruit">Recruits</option><option value="trained">Trained regulars</option><option value="veteran">Veterans</option></select></label>
-      <label class="line"><span class="across">Morale <output for="morale"></output></span><input id="morale" type="range" min="0" max="100" step="5"></label>
+      <label class="line"><span class="across">Morale <output for="morale"></output></span><input id="morale" type="range" min="0" max="100" step="1"></label>
       <label class="line"><span class="across">Officers lost <output for="officers"></output></span><input id="officers" type="range" min="0" max="2"></label>
       <label class="line"><span class="across">NCOs lost <output for="ncos"></output></span><input id="ncos" type="range" min="0" max="6"></label>
       <label class="choice"><input id="retreat" type="checkbox">Allow the AI to withdraw</label>
@@ -162,7 +218,7 @@ details p{margin:8px 0}
     </details>
   </section>
   <article>
-    <div class="status" aria-live="polite"><h2 id="outcome"></h2><p id="summary"></p></div>
+    <div class="status" aria-live="polite"><div id="case-title"></div><h2 id="outcome"></h2><p id="summary"></p></div>
     <div class="desk">
       <div class="across">
         <span class="threat"><svg viewBox="0 0 30 18" aria-hidden="true"><path d="M2 2l13 6 13-6M2 9l13 6 13-6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="threat"></span></span>
@@ -171,7 +227,7 @@ details p{margin:8px 0}
       <div class="boards" id="boards"></div>
       <div class="legend" id="legend"></div>
       <div class="timeline">
-        <button id="play">Play</button><input id="seek" aria-label="Simulation time" type="range" min="0" step="1">
+        <div class="steps"><button id="back" aria-label="Back one tenth of a second">−</button><button id="play">Play</button><button id="forward" aria-label="Forward one tenth of a second">+</button></div><input id="seek" aria-label="Simulation time" type="range" min="0" step="1">
         <label for="seek">Scrub time</label>
       </div>
     </div>
@@ -182,6 +238,32 @@ details p{margin:8px 0}
       <div class="event-row"><span>Reference</span><div id="events1" class="events"></div></div>
       <p class="note">Totals show the whole cycle. The formations show the selected instant. Select any man to see his timing and lane.</p>
     </section>
+    <details id="bursts">
+      <summary>Who fired in each rank?</summary>
+      <table aria-label="Planned discharges by rank"><thead><tr><th>Rank</th><th>Responsive</th><th>Reference</th></tr></thead><tbody id="shots"></tbody></table>
+      <p class="note" id="firstOnly"></p>
+      <p class="note">Each button gives the time and number of muskets in the model. Gold marks another discharge in the same rank. A recording cannot tell you the number of men from one flash.</p>
+      <p class="note"><a href="../contact/index.html#rally" target="_blank" rel="noopener">Inspect the Last call example in Volley review</a> · Synthetic light pulses from that preset</p>
+    </details>
+    <section id="margin" aria-labelledby="stress-title">
+      <div class="across">
+        <h3 id="stress-title">What if contact comes early?</h3>
+        <label class="line"><span class="across">Earlier by <output for="error" id="errorValue"></output></span><input id="error" type="range" min="0" max="10" step="1" value="5"></label>
+      </div>
+      <div class="across"><p id="score" aria-live="polite"></p><button id="deadline">Inspect cutoff</button></div>
+      <p class="note">The slider scores the plans on the boards. Only shots strictly before the earlier 0.6 s brace period count here.</p>
+      <label class="choice"><input type="checkbox" id="guard">Allow for half a second of uncertainty before pausing to aim</label>
+      <p class="note">This changes the AI plan. It can shorten or cancel the last pause. It cannot protect a shot that was already late.</p>
+    </section>
+    <details class="cases" id="review">
+      <summary>Revisit the cases where the earlier AI fired fewer muskets</summary>
+      <label>Lineups <select id="series"><option value="case">Original placements</option><option value="draw">Shuffled placements</option></select></label>
+      <p id="case-notes"></p>
+      <table aria-label="Opening muskets under three rules">
+        <thead><tr><th scope="col">Case</th><th scope="col">Time only</th><th scope="col">Earlier AI</th><th scope="col">Last call</th></tr></thead>
+        <tbody id="cases"></tbody>
+      </table>
+    </details>
   </article>
 </div>
 <footer class="foot" id="evidence">
@@ -191,6 +273,7 @@ details p{margin:8px 0}
   </section>
   <section><h3>What this exercise assumes</h3>
     <p>All clocks, signal delays, staffing, skipped shots and AI choices are hypothetical. A man needs a clear lane, a loaded musket and time to aim. Staggering opens lanes in this simplified plan view. Kneeling can clear a lane 0.6 seconds after a rank fires.</p>
+    <p>With both drills learned, the AI can invite men who missed an earlier rank to join one final release. A late man still needs time to hear the call. Only the main group can earn a brief pause to finish aiming. Try <a href="#trade">one late man</a> and <a href="#pressure">early contact</a>.</p>
     <p>No connection to the game. The reference rules isolate individual behaviors. No casualties, hit chances, retreat success or second volleys are predicted.</p>
   </section>
 </footer>
@@ -204,29 +287,64 @@ const Drill = (() => {
   const FILES=12, COUNT=3*FILES, BRACE=6, TURN=30, KNEEL=6;
   const defaults=Object.freeze({
     target:'charge', travel:4, order:'auto', compare:'formed',
-    forming:3, loading:2, training:'trained', morale:80, officers:0, ncos:0,
-    stagger:true, kneel:false, retreat:false, rank:true, volley:true
+    forming:3, loading:2, draw:0, training:'trained', morale:80, officers:0, ncos:0,
+    stagger:true, kneel:false, retreat:false, rank:true, volley:true, guard:false
   });
   const scenarios={
     charge:{},
     blocked:{forming:0,loading:0,stagger:false,kneel:true,compare:'clock'},
-    trade:{target:'turn',travel:3,training:'veteran',forming:6,loading:4,stagger:false,kneel:true,compare:'clock'},
+    trade:{target:'turn',travel:3,training:'veteran',forming:6,loading:4,stagger:false,kneel:true,compare:'lanes'},
+    rally:{travel:9,training:'recruit',forming:12,loading:11,stagger:false,kneel:true,officers:1,ncos:2,morale:60,compare:'lanes'},
+    pressure:{target:'turn',travel:3,forming:0,loading:9,stagger:false,kneel:true,morale:34,officers:2,compare:'lanes'},
+    early:{target:'turn',travel:5,forming:0,loading:12,stagger:true,kneel:true,ncos:6,morale:59,compare:'clock'},
     exchange:{target:'foot',forming:0,loading:7,compare:'loaded'},
     switch:{target:'turn',travel:2,forming:0,loading:0,compare:'front'},
     lanes:{target:'horse',order:'rank',forming:0,loading:0,stagger:false,kneel:true,compare:'front'},
     shaken:{target:'charge',travel:5,forming:6,loading:4,training:'recruit',morale:20,officers:2,ncos:4}
   };
+  // The original matched trials. The review list uses one-based case numbers.
+  // These generators are only used by the comparison page and tests.
+  const review=[711,876,1121,1255,1345,1510,1830,1844,1854,1876,2022,2121,2386,2409,2664,2672,2683,2867];
+  function trials(){
+    const rows=[],grades=['recruit','trained','veteran'];
+    for(const target of ['charge','turn'])for(const stagger of [true,false])for(const kneel of [false,true])
+      for(let travel=2;travel<=12;travel++)for(const training of grades)for(const [forming,loading] of [[0,0],[3,2],[6,4]])
+        rows.push({target,travel,training,forming,loading,stagger,kneel});
+    let seed=765;
+    const draw=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/2**32*n);};
+    for(let i=0;i<2100;i++)rows.push({
+      target:['turn','charge','rush'][draw(3)],travel:draw(12)+1,forming:draw(13),loading:draw(13),
+      stagger:draw(4)===0,kneel:draw(4)!==0,officers:draw(3),ncos:draw(7),morale:draw(101),training:grades[draw(3)]
+    });
+    return rows;
+  }
+  function shuffled(){
+    // Different placements and a separate stream of command and threat settings.
+    const rows=[];
+    let state=48017;
+    function pick(n){
+      state=(Math.imul(state,22695477)+1)>>>0;
+      return Math.floor(state/2**32*n);
+    }
+    for(let draw=1;draw<=99;draw++)for(let travel=1;travel<=12;travel++)rows.push({
+      draw,travel,target:['charge','turn','rush'][pick(3)],forming:pick(13),loading:pick(13),
+      stagger:!!pick(2),kneel:!!pick(2),officers:pick(3),ncos:pick(7),morale:pick(101),
+      training:['recruit','trained','veteran'][pick(3)]
+    });
+    return rows;
+  }
+  const otherReview=[51,197,593,774,917,929,953,965,1000];
   const settings=patch=>{
     const s={...defaults,...patch};
     for (const key in s) if(!Object.hasOwn(defaults,key))throw Error('Unknown setting '+key);
     for(const [key,options] of Object.entries({
       target:['charge','horse','foot','rush','turn'],order:['auto','rank','volley','hold'],
-      compare:['formed','loaded','front','clock'],training:['recruit','trained','veteran']
+      compare:['formed','loaded','front','clock','lanes'],training:['recruit','trained','veteran']
     })) if(!options.includes(s[key]))throw Error('Invalid '+key);
-    for(const [key,min,max] of [['travel',1,12],['forming',0,12],['loading',0,12],['morale',0,100],['officers',0,2],['ncos',0,6]]){
+    for(const [key,min,max] of [['travel',1,12],['forming',0,12],['loading',0,12],['morale',0,100],['officers',0,2],['ncos',0,6],['draw',0,99]]){
       if(!Number.isInteger(s[key]) || s[key]<min || s[key]>max)throw Error('Invalid '+key);
     }
-    for(const key of ['stagger','kneel','retreat','rank','volley']){
+    for(const key of ['stagger','kneel','retreat','rank','volley','guard']){
       if(typeof s[key]!=='boolean')throw Error('Invalid '+key);
     }
     return s;
@@ -243,9 +361,19 @@ const Drill = (() => {
   function muster(s,staff){
     // Two disjoint, repeatable samples. A delayed soldier occupies his lane
     // throughout, even while he is moving. This errs on the side of holding.
-    return Array.from({length:COUNT},(_,id)=>{
+    const slots=Array.from({length:COUNT},(_,id)=>(id*13+7)%COUNT);
+    // Draw zero preserves the original line. A different draw redistributes
+    // the same delays among the men without changing their positions.
+    if(s.draw){
+      let seed=Math.imul(s.draw,0x9e3779b1)>>>0;
+      for(let i=COUNT-1;i>0;i--){
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        const j=Math.floor(seed/2**32*(i+1));
+        [slots[i],slots[j]]=[slots[j],slots[i]];
+      }
+    }
+    return slots.map((slot,id)=>{
       const rank=1+Math.floor(id/FILES), file=1+id%FILES;
-      const slot=(id*13+7)%COUNT;
       const formed=slot<s.forming?42+(slot%6)*7:0;
       const loaded=slot>=COUNT-s.loading?39+(slot%7)*6:0;
       const aim=Math.max(formed,loaded)+staff.aim+id%3;
@@ -316,7 +444,7 @@ const Drill = (() => {
       ['rank',time===Infinity?'No closing threat. Keep the ranks in sequence.':'Time remains for the rank sequence.'];
   }
   function simulate(patch={},rule='responsive'){
-    if(!['responsive','formed','loaded','front','clock'].includes(rule))throw Error('Unknown comparison');
+    if(!['responsive','formed','loaded','front','clock','lanes'].includes(rule))throw Error('Unknown comparison');
     const s=settings(patch), command=staff(s), men=muster(s,command);
     const impact=contact(s), end=impact??130;
     const mounted=['horse','charge','turn'].includes(s.target);
@@ -325,6 +453,11 @@ const Drill = (() => {
     const fired=men.map(()=>null), crouch=men.map(()=>Infinity), decisions=[],frames=[];
     const gate=rule==='formed'?Math.max(...men.map(m=>m.formed)):
       rule==='loaded'?Math.max(...men.map(m=>m.loaded)):0;
+    const adaptive=rule!=='clock'&&rule!=='lanes'&&s.order==='auto'&&s.rank&&s.volley;
+    // An unfired file can receive a conditional call after a partial rank.
+    // It never contributes to the main group's quorum or gets a separate shot.
+    const leftBehind=new Set(),called=new Map();
+    let watch=null,opened=false;
     let mode=null, reason='',due=command.signal, phase='',scope=[],withdrawn=false;
     const event=(at,kind,detail={})=>decisions.push({at,kind,mode,...detail});
     for(let t=0;t<=end;t++){
@@ -332,7 +465,7 @@ const Drill = (() => {
       const pending=men.filter(m=>waiting.has(m.id));
       const ranks=[...new Set(pending.map(m=>m.rank))];
       const group=()=>mode==='rank'?pending.filter(m=>m.rank===ranks[0]):pending;
-      let sent=0, need=0, ready=0;
+      let sent=0, need=0, ready=0, joined=0;
       scope=[];
       if(withdrawn)phase='withdraw';
       else if(time<=0){
@@ -374,34 +507,103 @@ const Drill = (() => {
             pending.filter(m=>m.aim<=t).length>=Math.ceil(pending.length*command.threshold);
           const skip=mode==='rank'&&depleted&&ranks.length>1&&
             pending.some(m=>m.rank>ranks[0]&&m.aim<=t);
+          // A new volley could arrive a tick after this shot plus the signal
+          // delay, even when a whole rank interval would no longer fit.
+          const last=mode==='volley'||ranks.length===1||time<=BRACE+1+command.signal;
+          const close=adaptive&&opened&&last&&time<=BRACE+command.cadence;
+          // Send only if a primary shooter and a man from a missed rank
+          // could both have clear lanes. Project only kneels already begun.
+          if(leftBehind.size&&time>BRACE+command.signal&&time<=BRACE+command.signal+command.cadence){
+            const cutoff=t+time-BRACE,first=Math.max(t,due);
+            const open=m=>!blocker(men,m,crouch,cutoff-1);
+            const finalGroup=mode==='volley'||ranks.length===1;
+            const alreadyEarly=finalGroup&&first+command.cadence<cutoff&&t>=gate&&
+              (enough||first>=due+command.grace)&&allowed.length>0;
+            if(!alreadyEarly&&pending.some(open)){
+              const ids=[...leftBehind].filter(id=>open(men[id])),arrival=t+command.signal;
+              if(ids.length){
+                event(t,'call',{ids,arrival});
+                for(const id of ids)called.set(id,arrival);
+              }
+            }
+            leftBehind.clear();
+          }
           if(t<due)phase='signal';
           else if(t<gate)phase=rule;
           else if(!enough&&!lineReady&&!depleted&&!urgent)phase='gather';
           else if(!allowed.length&&!skip)phase=prepared.length?'blocked':'gather';
+          else if(close&&allowed.length&&steady())phase='steady';
           else{
+            const extra=close&&allowed.length?men.filter(m=>called.get(m.id)<=t&&
+              m.aim<=t&&!blocker(men,m,crouch,t)):[];
+            if(adaptive&&mode==='rank'&&!last&&allowed.length){
+              for(const m of candidates)if(!allowed.includes(m))leftBehind.add(m.id);
+            }
             for(const m of candidates)waiting.delete(m.id);
             for(const m of allowed){
               fired[m.id]=t;
               if(s.kneel&&mode==='rank'&&m.rank<3)crouch[m.id]=t+KNEEL;
             }
-            sent=allowed.length;
+            for(const m of extra)fired[m.id]=t;
+            joined=extra.length;
+            sent=allowed.length+joined;
             phase=sent?'fire':'skip';
-            event(t,phase,{ids:allowed.map(m=>m.id),scope,ready,need,
+            event(t,phase,{ids:[...allowed,...extra].map(m=>m.id),scope,ready,need,
+              closing:close,joined:extra.map(m=>m.id),wait:watch?t-watch.at:0,
               rank:mode==='rank'?ranks[0]:null,trigger:enough?'quorum':lineReady?'line':urgent?'urgency':'wait limit'});
+            if(sent)opened=true;
+            watch=null;
             due=t+command.cadence;
+          }
+          // A single bounded pause, only for clear men already near the end
+          // of aiming. Use elapsed preparation and the drill's upper bound.
+          // Never look up a future completion or extend the original budget.
+          function steady(){
+            if(!watch){
+              // Caution protects only this optional pause. The shot must
+              // precede even a brace that starts five ticks earlier.
+              const buffer=s.guard?6:3;
+              const budget=Math.min(time-BRACE-buffer,2+Math.round(2*command.cohesion));
+              if(budget<=0)return false;
+              const started=t-(command.aim+2-budget);
+              const ids=candidates.filter(m=>m.aim>t&&m.formed<=started&&m.loaded<=started&&
+                !blocker(men,m,crouch,t)).map(m=>m.id);
+              if(!ids.length)return false;
+              watch={at:t,ids,until:t+budget};
+              event(t,'steady',{ids,until:watch.until});
+            }
+            return t<watch.until&&watch.ids.some(id=>men[id].aim>t);
           }
         }
       }
-      frames.push({phase,mode,reason,due,ready,need,sent,scope});
+      frames.push({phase,mode,reason,due,ready,need,sent,joined,scope});
     }
     const volleys=decisions.filter(e=>e.kind==='fire');
     const count=fired.filter(t=>t!==null).length;
     return {s,rule,men,command,frontOnly,impact,end,gate,fired,crouch,frames,decisions,volleys,count};
   }
+  // One entry per firing rank at each instant. In the model we know
+  // exactly who fired. A camera can at best resolve some of the onsets.
+  function bursts(run){
+    return [1,2,3].map(rank=>run.volleys.map(event=>({
+      at:event.at,ids:event.ids.filter(id=>run.men[id].rank===rank)
+    })).filter(group=>group.ids.length));
+  }
+  // Score a frozen plan against a stricter deadline. No change to the orders
+  // and no hidden warning of an early approach for either formation.
+  function margin(run,early){
+    if(!Number.isInteger(early)||early<0||early>10)throw Error('Invalid early approach');
+    if(run.impact===null)return null;
+    const cutoff=Math.max(0,run.impact-BRACE-early);
+    const count=run.fired.filter(t=>t!==null&&t<cutoff).length;
+    return {cutoff,count,exposed:run.count-count};
+  }
   function inspect(run,t,id){
     if(!Number.isInteger(t)||t<0||t>run.end||!Number.isInteger(id)||id<0||id>=COUNT)throw Error('Invalid selection');
     const m=run.men[id], frame=run.frames[t], shot=run.fired[id];
     const hit=blocker(run.men,m,run.crouch,t);
+    const call=run.decisions.find(e=>e.kind==='call'&&e.ids.includes(id)&&e.arrival<=t);
+    const invited=call&&frame.phase!=='complete'&&!run.volleys.some(e=>e.at<=t&&e.closing);
     let state;
     if(shot!==null&&shot<=t){
       const low=run.crouch[id]<=t&&(run.impact===null||t<run.impact);
@@ -409,15 +611,15 @@ const Drill = (() => {
     }
     else if(['brace','melee','withdraw','hold'].includes(frame.phase))state=frame.phase;
     else if(run.frontOnly&&m.rank>1)state='excluded';
-    else if(run.decisions.some(e=>e.at<=t&&e.scope?.includes(id)))state='missed';
+    else if(!invited&&run.decisions.some(e=>e.at<=t&&e.scope?.includes(id)))state='missed';
     else if(t<m.formed)state='forming';
     else if(t<m.loaded)state='loading';
     else if(t<m.aim)state='aim';
     else if(hit)state='blocked';
-    else state='ready';
+    else state=invited?'invited':'ready';
     return {state,blocker:hit?.id};
   }
-  return {settings,defaults,scenarios,simulate,inspect,order,staff,eta,contact,blocker,FILES,COUNT,BRACE,TURN};
+  return {settings,defaults,scenarios,trials,review,shuffled,otherReview,simulate,bursts,inspect,margin,order,staff,eta,contact,blocker,FILES,COUNT,BRACE,TURN};
 })();
 </script>
 <script id="interface">
@@ -430,21 +632,26 @@ const Drill = (() => {
   const states={
     forming:['◌','Forming'],loading:['↻','Loading'],aim:['↑','Aiming'],ready:['●','Ready'],
     blocked:['×','Blocked'],flash:['✴','Firing'],spent:['◆','Fired'],kneeling:['▼','Kneeling'],
-    missed:['–','Missed release'],excluded:['–','Front only'],hold:['–','Holding'],
+    invited:['◇','Called and ready'],missed:['–','Missed release'],excluded:['–','Front only'],hold:['–','Holding'],
     brace:['∧','Bracing'],melee:['+','In melee'],withdraw:['↓','Retiring']
   };
-  const comparison={formed:'Wait for alignment',loaded:'Wait for reloads',front:'Front vs horse',clock:'Time alone'};
+  const comparison={formed:'Wait for alignment',loaded:'Wait for reloads',front:'Front vs horse',clock:'Time alone',lanes:'Earlier AI'};
   const description={
     formed:'The reference holds until the last man is in position.',
     loaded:'The reference holds until the last musket is loaded.',
     front:'The reference admits only the front rank against mounted targets.',
-    clock:'The earlier AI uses time alone to choose a drill. Both lines need a clear lane to fire.'
+    clock:'The reference chooses by time alone. Both lines need clear lanes.',
+    lanes:'The earlier AI checks lanes but gives each rank one chance. It has no final call or short pause.'
   };
   const fields=Object.keys(Drill.defaults).filter(k=>k!=='order');
   const presets=[...document.querySelectorAll('[data-case]')];
   const radios=[...document.querySelectorAll('input[name="order"]')];
   const boards=[[],[]];
-  let runs,selected=0,person=0,playing=null;
+  let runs,selected=0,person=0,playing=null,activeCase=null;
+  const lists={};
+  function series(key){
+    return lists[key]??=(key==='case'?Drill.trials():Drill.shuffled());
+  }
   for(const side of [0,1]){
     const panel=document.createElement('section');
     panel.className='panel';
@@ -474,13 +681,16 @@ const Drill = (() => {
       $('field'+side).append(row);
     }
   }
-  for(const state of ['forming','loading','aim','ready','blocked','flash','spent','kneeling','missed']){
+  for(const state of ['forming','loading','aim','ready','blocked','flash','spent','kneeling','missed','invited']){
     const key=document.createElement('span');
     key.innerHTML='<span class="key '+state+'">'+states[state][0]+'</span>'+states[state][1];
     $('legend').append(key);
   }
-  function setExample(key){
-    const opts=Drill.settings(Drill.scenarios[key]);
+  function setExample(key,sample=null){
+    const opts=Drill.settings(sample?.opts??Drill.scenarios[key]);
+    activeCase=sample;
+    if(sample)$('series').value=sample.series;
+    $('error').value=key==='pressure'?4:5;
     for(const k of fields){
       if(typeof opts[k]==='boolean')$(k).checked=opts[k];
       else $(k).value=opts[k];
@@ -488,7 +698,9 @@ const Drill = (() => {
     for(const r of radios)r.checked=r.value===opts.order;
     person=0;selected=0;
     if(key==='shaken')$('staff').open=true;
+    $('bursts').open=!!sample||['rally','trade','early','pressure'].includes(key);
     render(key);
+    if($('review').open)review();
   }
   function read(){
     const o={order:radios.find(r=>r.checked).value};
@@ -500,7 +712,9 @@ const Drill = (() => {
   }
   function eventLabel(e){
     if(e.kind==='order')return orders[e.mode];
-    if(e.kind==='fire')return (e.rank?'Rank '+e.rank:'Volley')+' · '+e.ids.length;
+    if(e.kind==='call')return 'Invite '+e.ids.length+' to join';
+    if(e.kind==='steady')return 'Steady';
+    if(e.kind==='fire')return (e.joined.length?'Together':e.rank?'Rank '+e.rank:'Volley')+' · '+e.ids.length;
     return {skip:'Rank '+e.rank+' held',brace:'Brace',melee:'Contact'}[e.kind];
   }
   function report(run,side){
@@ -514,10 +728,15 @@ const Drill = (() => {
     for(const e of run.decisions){
       const button=document.createElement('button');
       button.innerHTML='<b>'+format(e.at)+'</b> '+eventLabel(e);
+      if(e.joined?.length)button.className='joined';
+      else if(['call','steady'].includes(e.kind))button.className=e.kind;
+      button.dataset.at=e.at;
       if(e.reason)button.title=e.reason;
+      if(e.kind==='call')button.title='Permission reaches the earlier files at '+format(e.arrival);
+      if(e.kind==='steady')button.title='Finish aiming by '+format(e.until);
       button.onclick=()=>{
         pause();selected=side;
-        person=e.ids?.[0]??e.scope?.[0]??person;
+        person=e.joined?.[0]??e.ids?.[0]??e.scope?.[0]??person;
         $('seek').value=e.at;
         draw();
       };
@@ -531,10 +750,14 @@ const Drill = (() => {
     const a=Drill.simulate(s), b=Drill.simulate(s,s.compare);
     runs=[a,b];
     $('travel').disabled=a.impact===null;
+    $('margin').hidden=a.impact===null;
+    $('case-title').textContent=activeCase?(activeCase.series==='case'?'Original':'Shuffled')+' · Case '+activeCase.number+
+      (s.guard?' · Cautious pause':''):'';
     const units={travel:' s',forming:' / 36',loading:' / 36',officers:' / 2',ncos:' / 6',morale:' / 100'};
     for(const k in units){
       document.querySelector('output[for="'+k+'"]').value=$(k).disabled?'No contact':s[k]+units[k];
     }
+    document.querySelector('output[for="draw"]').value=s.draw?'Draw '+s.draw:'Original';
     const c=a.command;
     $('command').textContent='Signal delay '+format(c.signal)+' · Rank interval '+format(c.cadence)+
       ' · Initial readiness target '+Math.ceil(c.threshold*36)+' of 36 or '+Math.ceil(c.threshold*12)+' of 12.';
@@ -547,24 +770,37 @@ const Drill = (() => {
     if(t1!==undefined&&t2!==undefined&&t1!==t2)diff+=' Its first shot is '+format(Math.abs(t1-t2))+(t2>t1?' later.':' earlier.');
     let note=description[s.compare];
     if(s.compare==='front'&&!b.frontOnly)note='Both rules include every rank against infantry.';
-    if(s.compare==='clock'&&s.order!=='auto')note='Both formations follow the same manual order. Select AI to compare their choices.';
+    if(['clock','lanes'].includes(s.compare)&&s.order!=='auto')note='Both formations follow the same manual order. Select AI to compare their choices.';
     else if(s.compare==='clock'&&a.volleys[0]?.mode==='rank'&&b.volleys[0]?.mode==='volley'&&!s.stagger&&s.kneel)
       note='The front kneels after firing by rank. The earlier AI calls a standing volley that leaves the next rank blocked.';
+    else if(s.compare==='lanes'&&(!s.rank||!s.volley))
+      note='The last call needs both drills. Both formations use the same available orders.';
+    else if(s.compare==='lanes'){
+      const v=a.volleys.at(-1);
+      const changes=[];
+      if(v?.joined.length)changes.push(v.joined.length===1?'One man from an earlier rank joins the last release.':
+        v.joined.length+' men from earlier ranks join the last release.');
+      if(v?.wait)changes.push('The last group takes '+format(v.wait)+' longer to finish aiming.');
+      if(changes.length)note=changes.join(' ');
+    }
     $('summary').textContent=diff+' '+note;
     $('seek').max=a.end;
     $('seek').value=key==='switch'||key==='blocked'?a.volleys.at(-1)?.at??0:t1??t2??a.end;
-    if(key==='trade'){
-      person=a.fired.findIndex((at,i)=>at===null&&b.fired[i]!==null);
-      if(person===-1)person=0;
-      else{
-        $('seek').value=b.fired[person];
-        $('summary').textContent=diff+' The earlier second release leaves one man still aiming. Select his counterpart in the other line to compare.';
-      }
+    if(activeCase||['trade','rally','early','pressure'].includes(key)){
+      const gained=a.fired.findIndex((at,i)=>at!==null&&b.fired[i]===null);
+      const missed=b.fired.findIndex((at,i)=>at!==null&&a.fired[i]===null);
+      person=missed>=0?missed:gained>=0?gained:a.volleys.at(-1)?.ids[0]??0;
+      $('seek').value=a.fired[person]??b.fired[person]??0;
+      if(key==='trade')$('summary').textContent=diff+' Rank II gives file 5 another 0.2 s to aim. Both lines fired the first rank at 1.7 s.';
+      if(key==='early')$('summary').textContent=diff+' The earlier release still costs a shot. Select the last volley on each side to compare.';
+      if(key==='pressure')$('summary').textContent=diff+' The extra 0.1 s helps on schedule. Inspect the cutoff below to see what happens if contact comes 0.4 s early.';
     }
     if(key==='charge')person=a.men.find(m=>m.formed>0).id;
     if(key==='exchange')person=a.men.find(m=>m.loaded>0).id;
     if(key==='lanes'||key==='switch'||key==='blocked')person=Drill.FILES;
     runs.forEach(report);
+    rankReport();
+    score();
     draw();
   }
   function draw(){
@@ -577,11 +813,14 @@ const Drill = (() => {
     $('until').textContent=time===Infinity?'No approach':time===0?'Contact':format(time)+' to contact';
     for(const [side,run] of runs.entries()){
       const frame=run.frames[t], name=orders[frame.mode];
-      const title={formed:'Waiting for alignment',loaded:'Waiting for reloads',hold:'Holding fire',
+      for(const button of $('events'+side).children)button.setAttribute('aria-current',String(Number(button.dataset.at)===t));
+      const title={steady:'Finish aiming',formed:'Waiting for alignment',loaded:'Waiting for reloads',hold:'Holding fire',
         signal:'Awaiting the signal',gather:'Gathering the line',blocked:'Lane obstructed',
-        fire:frame.sent+' muskets discharge',skip:'No clear shot',complete:'Cycle complete',
+        fire:frame.sent+(frame.sent===1?' musket fires':' muskets fire'),skip:'No clear shot',complete:'Cycle complete',
         brace:'Prepare for melee',melee:'Melee',withdraw:'Withdrawal ordered'};
       const fired=run.decisions.find(e=>e.at===t&&e.kind==='fire');
+      const watch=run.decisions.find(e=>e.kind==='steady'&&e.at<=t&&t<e.until);
+      const call=run.decisions.find(e=>e.kind==='call'&&e.at===t);
       const release={quorum:'Readiness target met.',line:'The line met its readiness target. Only the front has a clear lane.',
         urgency:'Contact is imminent.','wait limit':'Waiting time expired.'};
       const why={formed:'Last man due in place at '+format(run.gate)+'.',
@@ -589,13 +828,17 @@ const Drill = (() => {
         gather:frame.ready+' aimed, seeking '+frame.need+'. Waiting is limited once a clear shot is available.',
         blocked:'A standing man ahead blocks every prepared musket in this group.',
         complete:'All groups had their turn. Men who missed the release wait for the next cycle.',
-        fire:fired?frame.ready+' aimed. '+(frame.ready-frame.sent)+' blocked. '+release[fired.trigger]:'',
+        steady:watch?'Hold for '+watch.ids.length+' nearly level. Release by '+format(watch.until)+'.':'',
+        fire:fired?(frame.joined?(frame.sent-frame.joined)+' in the main group and '+frame.joined+' from earlier ranks. ':
+          frame.ready+' aimed. '+(frame.ready-frame.sent)+' blocked. ')+(fired.wait?'Waited '+format(fired.wait)+'. ': '')+release[fired.trigger]:'',
         skip:'This rank has no safe, aimed muskets. Give the next rank its turn.',
         brace:'No more releases. The last 0.6 seconds are reserved for contact.',
         melee:'Fire control passes to melee. No damage is estimated.',
         withdraw:'Withdrawal is permitted. The exercise stops issuing orders here.'};
-      $('phase'+side).textContent=(frame.mode&& !['hold','withdraw','brace','melee'].includes(frame.phase)?name+' · ':'')+title[frame.phase];
-      $('why'+side).textContent=why[frame.phase]||frame.reason;
+      const drill=frame.joined?'Last call':name;
+      $('phase'+side).textContent=(frame.mode&&!['hold','withdraw','brace','melee'].includes(frame.phase)?drill+' · ':'')+title[frame.phase];
+      const notice=call?'Call sent to '+call.ids.length+'. It arrives at '+format(call.arrival)+'. ':'';
+      $('why'+side).textContent=notice+(why[frame.phase]||frame.reason);
       for(const [id,button] of boards[side].entries()){
         const {state}=Drill.inspect(run,t,id);
         const [symbol,text]=states[state], active=id===person&&side===selected;
@@ -616,10 +859,14 @@ const Drill = (() => {
     details.push('Earliest aim at '+format(m.aim));
     if(info.blocker!==undefined)details.push('Lane blocked by '+label(info.blocker).toLowerCase());
     const released=r.decisions.find(e=>e.scope?.includes(person));
+    const call=r.decisions.find(e=>e.kind==='call'&&e.ids.includes(person));
+    if(released&&!released.ids.includes(person))details.push('Missed '+format(released.at)+' release'+(released.at<m.aim?' while unready':' with lane blocked'));
+    if(call)details.push('Call arrives at '+format(call.arrival));
     if(r.fired[person]!==null)details.push('Shot at '+format(r.fired[person]));
-    else if(released)details.push('Missed '+format(released.at)+' release'+(released.at<m.aim?' while unready':' with lane blocked'));
     else details.push('No shot this cycle');
     if(r.crouch[person]<(r.impact??r.end+1))details.push('Kneels at '+format(r.crouch[person]));
+    $('back').disabled=t===0;
+    $('forward').disabled=t===base.end;
     $('selected').textContent=(selected?'Reference':'Responsive')+' · '+label(person);
     $('detail').textContent=details.join(' · ');
   }
@@ -638,15 +885,120 @@ const Drill = (() => {
     },100);
   };
   $('seek').oninput=()=>{pause();draw();};
-  $('controls').oninput=()=>render();
-  for(const p of presets)p.onclick=()=>setExample(p.dataset.case);
+  function seek(t){
+    pause();
+    $('seek').value=t;
+    draw();
+  }
+  function rankReport(){
+    const [a,b]=runs.map(Drill.bursts),body=$('shots');
+    body.replaceChildren();
+    for(let i=0;i<3;i++){
+      const row=body.insertRow();
+      const label=document.createElement('th');
+      label.scope='row';label.textContent=['I','II','III'][i];row.append(label);
+      for(const [side,list] of [a[i],b[i]].entries()){
+        const cell=row.insertCell();
+        if(!list.length)cell.textContent='—';
+        for(const [j,set] of list.entries()){
+          const button=document.createElement('button');
+          if(j)button.className='later';
+          button.textContent=format(set.at)+' · '+set.ids.length;
+          button.setAttribute('aria-label',(side?'Reference':'Responsive')+' · Rank '+label.textContent+
+            ' · '+set.ids.length+' fired at '+format(set.at));
+          button.onclick=()=>{person=set.ids[0];selected=side;seek(set.at);};
+          cell.append(button);
+        }
+      }
+    }
+    const sameFirst=a.every((rank,i)=>rank[0]?.at===b[i][0]?.at);
+    const sameAll=a.every((rank,i)=>rank.length===b[i].length&&rank.every((v,j)=>v.at===b[i][j].at));
+    $('firstOnly').textContent=!(runs[0].count||runs[1].count)?'Neither formation fired.':
+      !sameFirst?'At least one rank has a different opening time or only fires on one side.':
+      !sameAll?'First shots match by rank. Only the later shots reveal a difference in timing.':
+      'The rank timings match on both sides.';
+  }
+  function score(){
+    if($('margin').hidden)return;
+    const early=Number($('error').value);
+    const [a,b]=runs.map(run=>Drill.margin(run,early));
+    $('errorValue').value=format(early);
+    $('error').setAttribute('aria-valuetext',format(early));
+    $('score').textContent='Before '+format(a.cutoff)+' · Responsive '+a.count+' of '+runs[0].count+
+      ' planned shots · Reference '+b.count+' of '+runs[1].count+'.';
+  }
+  $('error').oninput=score;
+  $('guard').oninput=()=>{
+    const t=Number($('seek').value);
+    render();
+    seek(t);
+  };
+  $('deadline').onclick=()=>seek(Drill.margin(runs[0],Number($('error').value)).cutoff);
+  $('back').onclick=()=>seek(Number($('seek').value)-1);
+  $('forward').onclick=()=>seek(Number($('seek').value)+1);
+
+  // Load just the known counterexamples on demand. The checks independently
+  // enumerate both complete samples and verify the two lists of row numbers.
+  function review(){
+    const k=$('series').value,rows=series(k),ids=k==='case'?Drill.review:Drill.otherReview;
+    const table=$('cases');
+    table.replaceChildren();
+    let behind=0;
+    for(const number of ids){
+      const opts=rows[number-1];
+      const [clock,lanes,now]=['clock','lanes','responsive'].map(rule=>Drill.simulate(opts,rule).count);
+      const tr=table.insertRow(),first=tr.insertCell(),link=document.createElement('a');
+      link.textContent='#'+number;
+      link.href='#'+k+'-'+number;
+      link.setAttribute('aria-current',String(activeCase?.series===k&&activeCase?.number===number));
+      first.append(link);
+      const name=document.createElement('span');
+      name.className='case-name';
+      name.textContent=({turn:'Sudden charge',charge:'Cavalry',rush:'Infantry'})[opts.target]+' · '+opts.travel+' s';
+      first.append(name);
+      for(const count of [clock,lanes,now])tr.insertCell().textContent=count;
+      if(now<clock){tr.cells[3].className='loss';behind++;}
+    }
+    $('case-notes').textContent='These '+ids.length+' of '+rows.length.toLocaleString('en-US')+
+      ' cases favoured time alone over the earlier AI. With the standard pause, last call still trails time alone in '+behind+
+      '. Select a case number to inspect it. Change the reference under Orders to compare either rule.';
+  }
+  $('review').ontoggle=()=>{if($('review').open)review();};
+  $('series').onchange=review;
+  $('controls').oninput=event=>{
+    if(event.target.id!=='compare'){
+      activeCase=null;
+      const current=$('cases').querySelector('[aria-current=true]');
+      if(current)current.setAttribute('aria-current','false');
+      if(location.hash)history.replaceState(null,'','#controls');
+    }
+    render();
+  };
+  for(const p of presets)p.onclick=()=>{
+    history.replaceState(null,'','#'+p.dataset.case);
+    setExample(p.dataset.case);
+  };
   function linkedExample(){
-    const example=location.hash.slice(1);
-    if(!Object.hasOwn(Drill.scenarios,example))return false;
-    setExample(example);
+    const key=location.hash.slice(1),match=/^(case|draw)-([1-9][0-9]{0,3})$/.exec(key);
+    if(match){
+      const [,k,n]=match,number=Number(n),sample=series(k)[number-1];
+      if(!sample)return false;
+      setExample(null,{series:k,number,opts:{...sample,compare:'lanes'}});
+    }else if(Object.hasOwn(Drill.scenarios,key))setExample(key);
+    else return false;
     return true;
   }
-  window.addEventListener('hashchange',linkedExample);
+  $('cases').onclick=event=>{
+    const a=event.target.closest('a');
+    if(a&&a.hash===location.hash){
+      event.preventDefault();
+      linkedExample();
+      $('outcome').scrollIntoView({block:'start'});
+    }
+  };
+  window.addEventListener('hashchange',()=>{
+    if(linkedExample())$('outcome').scrollIntoView({block:'start'});
+  });
   if(!linkedExample())setExample('charge');
 })();
 </script>

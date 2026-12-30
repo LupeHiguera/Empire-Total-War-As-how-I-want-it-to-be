@@ -28,7 +28,7 @@ function page(report,root,models){
     return h(base===root?path.relative(folder,file).split(path.sep).map(encodeURIComponent).join('/'):pathToFileURL(file).href);
   };
   const options=[
-    ['01','Infantry','Try the cavalry response','research/doctrine/index.html'],
+    ['01','Infantry','Try the last signal against cavalry','research/doctrine/index.html',root,'rally'],
     ['02','Animation','Watch the fall study','local/animation/Svea_Fall_01.mp4'],
     ['03','Models','Inspect the Uppland lineup','local/swedish-line/mixed/index.html',models||null],
     ['04','Sound','Listen to company calls','Sound/Brothers/Listen.html'],
@@ -58,7 +58,9 @@ function page(report,root,models){
     ['28','Movement','Compare ready poses and movement cards','local/coordination/movement.html'],
     ['29','Reload','Tell the two standing motions apart','local/coordination/reload.html']
   ];
-  const entries=options.map(([number,topic,label,file,base])=>{
+  const entries=options.map(([number,topic,label,file,base,example])=>{
+    if(file==='research/doctrine/index.html'&&
+      !report.results.some(r=>r.name==='Threat-aware infantry decisions'&&r.status==='PASS'))return '';
     if(file==='local/coordination/reload.html'&&
       !report.results.some(r=>r.name==='Standing reload cards and sound comparison'&&r.status==='PASS'))return '';
     if(file==='local/coordination/movement.html'&&
@@ -79,7 +81,8 @@ function page(report,root,models){
       !report.results.some(r=>r.name==='Uppland regiment and exhibition'&&r.status==='PASS'))return '';
     const link=url(file,base);
     if(!link)return '';
-    return '<a class="item" href="'+link+'"><small>'+number+' &nbsp; '+topic+'</small><span>'+label+'</span></a>';
+    const href=example?link+'#'+encodeURIComponent(example):link;
+    return '<a class="item" href="'+href+'"><small>'+number+' &nbsp; '+topic+'</small><span>'+label+'</span></a>';
   }).join('');
   const count=type=>report.results.filter(r=>r.status===type).length;
   const top=count('FAIL')?'Needs review':count('SKIP')?'Partial coverage':'All checks passed';

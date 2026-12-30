@@ -319,8 +319,78 @@ async function run(){
     assert(await get('cycleRows').isHidden());assert.equal(await get('cycleBand').count(),0);
     await click('clearMarks');assert(await get('oneCycle').isHidden());
     await get('mode').selectOption('ranks');assert(await get('deckTip').isHidden());
+    // New tab state only. Opening a recording must discard all planted
+    // marks, reviews and candidate identities from its previous sample.
+    await page.goto('about:blank');
+    await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'#rally');
+    assert(await get('rallyTip').isVisible());
+    assert.equal(await get('b').getAttribute('aria-pressed'),'true');
+    assert.match(await read('eventTitle'),/Front.*7.100 s.*Visible/);
+    await checkCrops();
+    const sequence=page.locator('#runs button'),repeated=page.locator('#runs .later');
+    assert.equal(await sequence.count(),5);
+    assert.equal(await repeated.count(),1);
+    assert.equal(await repeated.textContent(),'+7100 ms');
+    assert.equal(await page.locator('#runs .rail i:not(.gap)').count(),5);
+    assert.equal(await page.locator('#runs .rail .gap').count(),0);
+    assert.equal(await page.locator('#runs .rail .again').count(),1);
+    const positions=await page.locator('#runs .rail i').evaluateAll(nodes=>nodes.map(el=>{
+      const end=el.getBoundingClientRect().right,rail=el.parentElement.getBoundingClientRect();
+      return Math.round((end-rail.left)/(rail.width-1)*9000/100)*100;
+    }));
+    assert.deepEqual(positions,[3000,3000,7100,7100,7100]);
+    assert.equal(await repeated.getAttribute('aria-current'),'true');
+    const rally=await exportNotes();
+    for(const record of [rally.a,rally.b]){
+      assert.equal(record.source,'sample');assert.equal(record.example,'rally');
+      assert.equal(record.result.frames,181);
+    }
+    assert.deepEqual(rally.cycleComparison.rows.map(r=>r.delta),[0,0,null]);
+    const secondFront=rally.cycleComparison.b.rows[0].flashes[1];
+    assert.deepEqual(secondFront,{index:1,at:7100,offset:7100,interval:[7050,7100]});
+    for(const width of widths){
+      await page.setViewportSize({width,height:900});
+      assert.deepEqual(await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('#oneCycle,#runs,#runs div,#rallyTip')]
+        .filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.id||n.tagName)),[],width+'px signal overflow');
+      if(process.argv.includes('--preview')&&[390,1440].includes(width)){
+        await get('oneCycle').screenshot({path:path.join(out,'contact-rally-'+width+'.png')});
+      }
+    }
+    await sequence.first().click();
+    assert.equal(await get('a').getAttribute('aria-pressed'),'true');
+    assert.match(await read('eventTitle'),/Front.*3.000 s/);await checkCrops();
+    await repeated.click();
+    assert.equal(await get('b').getAttribute('aria-pressed'),'true');
+    assert.match(await read('eventTitle'),/Front.*7.100 s/);
+    await click('exclude');
+    assert.equal(await repeated.count(),0);assert.equal(await sequence.count(),4);
+    await click('uncertain');
+    assert.equal(await repeated.count(),0);
+    assert.match(await read('runNote'),/unresolved/);
+    await click('visible');assert.equal(await repeated.count(),1);
+    await markAt('Contact','7.1');
+    assert.equal(await sequence.count(),2);
+    assert.equal(await repeated.count(),0);
+    assert.equal((await exportNotes()).cycleComparison.b.rows[0].edges,1);
+    await markAt('Contact','9');
+    assert.equal(await repeated.count(),1);
+    await click('redraw');assert(await repeated.isDisabled());await click('redraw');
+    await get('light').selectOption('both');
+    assert.equal(await sequence.count(),0);
+    assert.equal(await page.locator('#events .yes').count(),0);
+    await click('demo');
+    assert(await get('rallyTip').isHidden());
+    assert.equal(await page.locator('#events button').count(),7);
+    assert.equal((await exportNotes()).cycleComparison,null);
+    await click('a');await get('file').setInputFiles(testFile);
+    await page.waitForFunction(()=>!document.querySelector('#file').disabled,null,{timeout:14000});
+    assert.match(await read('status'),/Local recording/);
+    assert.equal(await page.locator('#events button').count(),0);
+    assert.equal(await page.locator('#marks [aria-pressed=true]').count(),0);
+    assert(await get('sequence').isHidden());
+    assert.equal((await exportNotes()).a,null);
     assert.deepEqual(errors,[]);
-    console.log('Frame review • 11 widths, both layouts, empty deck slots, local A/B notes, cancellation and silent video. '+
+    console.log('Frame review • 11 widths, matched repeat signals, both layouts, empty deck slots, local A/B notes, cancellation and silent video. '+
       video.a.result.frames+' rank and '+cropped.b.result.frames+' deck samples, eight expected signals.');
   }finally{await browser.close();}
 }

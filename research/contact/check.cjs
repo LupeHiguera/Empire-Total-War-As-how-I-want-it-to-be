@@ -52,11 +52,18 @@ function testCycles(){
   assert.deepEqual(matched.rows.map(r=>r.delta),[0,null,300]);
   assert.deepEqual(matched.rows.map(r=>r.bounds),[[-50,50],null,[250,350]]);
   assert.equal(api.cycle(a).duration,700);
+  assert.deepEqual(matched.a.rows[0].flashes,[{index:0,at:400,offset:100,interval:[50,100]}]);
+  assert.deepEqual(matched.b.rows[1].flashes,[{index:3,at:1900,offset:300,interval:[250,300]}]);
+  assert.deepEqual(matched.a.rows[1].flashes,[]);
+  assert.equal(api.cyclePair({...a,example:'rally'},b).state,'settings');
+  assert.throws(()=>api.manualPair({...a,example:'rally'},b),/Match/);
+  assert.throws(()=>api.compare({...a,example:'rally'},b,'Order'),/same type/);
   assert.equal(api.summarize(sea,a.marks,a.reviews).rows[1].visible,1900);
   // A flash at the earlier clip's full end never slips into the shorter view.
   const short=api.cyclePair(a,make(sea,{Order:1600,'End cycle':1800}));
   assert.equal(short.a.rows[2].edges,1);assert.equal(short.a.rows[2].offset,null);
   assert.equal(short.rows[2].delta,null);
+  assert.deepEqual(short.a.rows[2].flashes,[]);
   const turn=api.cycle(make(sea,{'In range':1600,Order:200,Turn:1880,'Out of range':2150,'End cycle':2300}));
   assert.equal(turn.start,'In range');assert.equal(turn.stop,'Turn');
   assert.equal(turn.rows[0].at,1700);assert.equal(turn.rows[1].at,null);
@@ -75,7 +82,11 @@ function testCycles(){
   const blocked=api.cyclePair(make(sea,interval),late);
   assert.equal(blocked.b.rows[0].at,1700);assert(blocked.b.rows[0].blocked);
   assert.equal(blocked.rows[0].delta,null);assert.equal(blocked.rows[1].delta,0);
+  assert.deepEqual(blocked.a.rows[0].flashes.map(v=>v.index),[0,2]);
+  assert.deepEqual(blocked.b.rows[0].flashes.map(v=>v.index),[2]);
+  assert.deepEqual(blocked.b.rows[0].flashes[0].interval,[1350,1400]);
   late.reviews[0]='exclude';
+  assert.deepEqual(api.cycle(late).rows[0].flashes.map(v=>v.index),[2]);
   assert.equal(api.cyclePair(make(sea,interval),late).rows[0].delta,1300);
   const interrupted=make(sea,{Order:300,'End cycle':2500});
   assert.equal(api.cycle(interrupted).gaps,2);
@@ -271,3 +282,4 @@ for(let trial=0;trial<96;trial++){
   }
 }
 console.log('Frame review • '+pulses+' synthetic pulses, two timing layouts, glare, cuts, movement and missing frames checked. Actual battle footage unverified.');
+require('./check-doctrine.cjs');

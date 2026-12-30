@@ -8,6 +8,8 @@ const root=path.resolve(__dirname,'..');
 const folder=path.join(root,'local/coordination');
 const example={queue:[{name:'test',note:'<script>bad</script>'}],at:new Date(),results:[]};
 assert(!page(example,root).includes('<script>'));
+const failed=page({...example,results:[{name:'Threat-aware infantry decisions',status:'FAIL'}]},root);
+assert(!failed.includes('doctrine/index.html'));
 const malicious={state:'same',label:'<script>unsafe</script>',current:'<img src=x>',presets:1};
 const examplePage=page({...example,kits:{rows:[malicious]}},root);
 assert(!examplePage.includes('<script>')&&!examplePage.includes('<img src=x>'));
@@ -62,6 +64,9 @@ async function test(){
     const hasReload=json.results.some(t=>t.name==='Standing reload cards and sound comparison'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="reload.html"]').count(),Number(hasReload));
     assert.equal(json.kits.rows.filter(r=>r.mode==='reload').length,1);
+    const doctrine=tab.locator('a[href="../../research/doctrine/index.html#rally"]');
+    const hasDoctrine=json.results.some(t=>t.name==='Threat-aware infantry decisions'&&t.status==='PASS');
+    assert.equal(await doctrine.count(),Number(hasDoctrine));
     const hasReview=json.results.some(t=>t.name==='Local frame review for ranks and decks'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="../../research/contact/index.html"]').count(),Number(hasReview));
     await tab.locator('summary').first().click();
@@ -83,6 +88,13 @@ async function test(){
       }
     }
     await layouts('preview');
+    if(hasDoctrine){
+      await doctrine.click();
+      assert.equal(await tab.textContent('#count0'),'10');
+      assert.equal(await tab.textContent('#count1'),'6');
+      assert.equal(await tab.locator('#shots .later').count(),1);
+      await tab.goBack();
+    }
     if(json.results.some(t=>t.name==='Saved setup inventory'&&t.status==='PASS')){
       await tab.locator('a[href="replays.html"]').click();
       assert.equal(await tab.locator('h1').innerText(),'Saved battle setups');

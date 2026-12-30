@@ -18,17 +18,20 @@
     $(id).replaceChildren(...names.map((s,i)=>new Option(s,String(i))));
     if(value&&+value<names.length)$(id).value=value;
   };
-  function slot(mode,demo=false){
-    return {mode,light:'warm',focus:false,source:demo?'sample':'empty',w:fx.w,h:fx.h,duration:demo?(fx.frames-1)*fx.step:0,
+  function slot(mode,demo=false,take=null){
+    const duration=demo?((take?fx.rally.frames:fx.frames)-1)*fx.step:0;
+    return {mode,light:'warm',focus:false,source:demo?'sample':'empty',w:fx.w,h:fx.h,duration,
+      example:take?'rally':undefined,take,
       at:0,result:null,marks:{},reviews:[],selected:null,zones:api.presets(mode),active:0,
-      start:0,length:demo?(fx.frames-1)*fx.step/1000:10,step:demo?'50':'33.333',thumbs:new Map(),media:null,url:null};
+      start:0,length:demo?duration/1000:10,step:demo?'50':'33.333',thumbs:new Map(),media:null,url:null};
   }
   // A link from the range planner only sets the initial study. No plan,
   // recording, sample or inferred observation is transferred to either slot.
   const slots=location.hash==='#decks'?{a:slot('decks'),b:slot('decks')}:
+    location.hash==='#rally'?{a:slot('ranks',true,'a'),b:slot('ranks',true,'b')}:
     {a:slot('ranks',true),b:slot('ranks')};
   const hasNotes=d=>!!d.result||Object.keys(d.marks).length>0;
-  const sameStudy=(a,b)=>a.mode===b.mode&&a.source===b.source&&a.source!=='empty';
+  const sameStudy=(a,b)=>a.mode===b.mode&&a.source===b.source&&a.example===b.example&&a.source!=='empty';
   let key='a',current=slots.a,busy=null,pending=null,drag=null,draft=null;
   function message(msg,warn=false){
     put('status',msg);$('status').classList.toggle('warn',warn);
@@ -64,7 +67,7 @@
     $('copy').disabled=lock||empty||key!=='b'||slots.a.mode!==current.mode||slots.a.source!==current.source;
     $('scan').hidden=!!busy;$('halt').hidden=!busy;
     $('export').disabled=lock||(!hasNotes(slots.a)&&!hasNotes(slots.b));
-    for(const b of document.querySelectorAll('#marks button,#events button,#selected button'))b.disabled=lock;
+    for(const b of document.querySelectorAll('#marks button,#events button,#selected button,#runs button'))b.disabled=lock;
     if(empty)for(const b of $('marks').children)b.disabled=true;
     preview();
   }
@@ -123,8 +126,8 @@
   function draw(){
     const d=current;
     if(d.source==='sample'){
-      const f=Math.min(fx.frames-1,Math.round(d.at/fx.step));
-      pixels.putImageData(new ImageData(fx.field(d.mode,f),fx.w,fx.h),0,0);
+      const f=Math.round(Math.min(d.at,d.duration)/fx.step);
+      pixels.putImageData(new ImageData(fx.field(d.mode,f,d.take),fx.w,fx.h),0,0);
     }else if(d.media?.readyState>=2)pixels.drawImage(d.media,0,0,d.w,d.h);
     else{
       pixels.fillStyle='#133e35';pixels.fillRect(0,0,d.w,d.h);
@@ -233,17 +236,20 @@
   function frame(n){
     seek(current.at+Math.round(n*Number(current.step)));
   }
-  function analyzeDemo(){
-    const d=current;
+  function scanExample(d){
+    if(d.source!=='sample')throw Error('A synthetic study requires a sample slot');
     const s=api.scan({mode:d.mode,light:d.light,zones:d.zones,width:d.w,height:d.h});
     const b={thumbs:new Map(),boxes:api.bounds(d.w,d.h,d.zones),rises:[]};
-    for(let i=0;i<fx.frames;i++){
-      const frame=new ImageData(fx.field(d.mode,i),d.w,d.h);
+    for(let i=0;i*fx.step<=d.duration;i++){
+      const frame=new ImageData(fx.field(d.mode,i,d.take),d.w,d.h);
       keepFrames(b,frame,s.push(i*fx.step,frame.data),i*fx.step);
     }
     d.result=s.finish();d.thumbs=b.thumbs;d.reviews=d.result.events.map(()=>'uncertain');
     d.selected=d.result.events.length?0:null;
-    report();seek(d.result.events[0]?.at??0);
+  }
+  function analyzeDemo(){
+    scanExample(current);
+    report();seek(current.result.events[0]?.at??0);
   }
   function setAreas(zones,next){
     if(busy||pending)return;
@@ -386,8 +392,61 @@
     const own=pair.rows?pair[key]:api.cycle(current);
     return {own,pair};
   }
+  function showSequences(observations,both){
+    const box=$('runs');
+    box.replaceChildren();
+    if(!observations.some(o=>o.rows.some(r=>r.flashes.length)))return;
+    $('sequence').hidden=false;
+    const limited=observations.some(o=>o.state!=='ready'||o.rows.some(r=>r.pending||r.edges));
+    put('runNote','Select an offset to inspect the original candidate. Each dot marks the first bright frame of a flash. Gold marks later flashes in the same area. '+
+      (observations.some(o=>o.partial||o.gaps)?'Hatching marks gaps. ':'')+
+      (limited?'Some frames or candidates remain unresolved. ':'')+
+      'One light can represent many muskets or guns. Repeated light cannot identify a second volley.');
+    const axis=node('div','','axis'),times=node('span','');
+    axis.setAttribute('aria-hidden','true');
+    for(const v of [0,.5,1])times.append(node('b',fmt(v*observations[0].duration)));
+    axis.append(node('span',''),times);box.append(axis);
+    for(let i=0;i<3;i++)for(const [j,o] of observations.entries()){
+      const side=both?(j?'b':'a'):key;
+      const row=o.rows[i],group=node('div',''),title=side.toUpperCase()+' · '+row.name;
+      const rail=node('span','','rail'),buttons=node('span','','buttons');
+      rail.setAttribute('aria-hidden','true');
+      function segment(start,end,cls){
+        if(end<=start)return;
+        const mark=node('i','',cls);
+        mark.style.left=(100*start/o.duration)+'%';
+        mark.style.width=(100*(end-start)/o.duration)+'%';
+        rail.append(mark);
+      }
+      const r=slots[side].result;
+      for(const gap of [...r.gaps,{from:o.from,to:r.start},{from:r.end,to:o.to}]){
+        segment(Math.max(0,gap.from-o.from),Math.min(o.duration,gap.to-o.from),'gap');
+      }
+      group.append(node('strong',title),rail,buttons);
+      if(!row.flashes.length)buttons.append(node('span','Unconfirmed','note'));
+      for(const [k,p] of row.flashes.entries()){
+        const b=node('button',signed(p.offset),k?'later':'');
+        b.dataset.slot=side;b.dataset.index=p.index;
+        b.setAttribute('aria-label',title+' at '+fmt(p.at)+' · '+signed(p.offset)+' from '+o.start);
+        b.title='Onset after '+signed(p.interval[0])+' and by '+signed(p.interval[1]);
+        b.onclick=()=>{
+          if(busy||pending||draft)return;
+          if(key!==side)$(side).click();
+          select(p.index);
+          $('selected').scrollIntoView({block:'center'});
+          $('jump').focus({preventScroll:true});
+        };
+        segment(p.interval[0],p.interval[1],k?'again':'');
+        buttons.append(b);
+      }
+      box.append(group);
+    }
+  }
   function cycleReport(){
     const {own,pair}=watch(),both=!!pair.rows;
+    $('sequence').hidden=true;
+    $('runs').replaceChildren();
+    $('rallyTip').hidden=true;
     $('oneCycle').hidden=['marks','unscanned'].includes(own.state);
     if($('oneCycle').hidden)return;
     const source=current.source==='sample'?'Synthetic sample':'Local recording';
@@ -413,6 +472,8 @@
       else caveats.push('Scan a second clip for an equal-duration comparison.');
     }
     const observations=both?[pair.a,pair.b]:[own];
+    showSequences(observations,both);
+    $('rallyTip').hidden=!(current.example==='rally'&&both&&!$('sequence').hidden);
     for(const [i,row] of observations.entries()){
       const notes=[],sum=k=>row.rows.reduce((n,r)=>n+r[k],0);
       if(row.partial)notes.push('part of this interval was outside the scan');
@@ -477,6 +538,8 @@
     put('eventTitle',labels()[e.area]+' · '+fmt(e.at)+' · '+({uncertain:'Unsure',visible:'Visible',exclude:'Excluded'})[d.reviews[d.selected]]);
     put('interval','Previous frame '+fmt(e.from)+' · faded by '+fmt(e.until));
     for(const b of $('events').children)b.setAttribute('aria-current',String(+b.value===d.selected));
+    for(const b of $('runs').querySelectorAll('button'))
+      b.setAttribute('aria-current',String(b.dataset.slot===key&&+b.dataset.index===d.selected));
     preview();
   }
   function select(i){
@@ -502,7 +565,7 @@
     put('relative',rel.length?'From '+anchor+' · '+rel.join(' · '):'');
     const unavailable=msg=>{table('compare',[]);put('comparison',msg);};
     if(!a.result||!b.result)return unavailable('Load and scan both slots. Mark the same event in both, then confirm visible flashes.');
-    if(a.mode!==b.mode||a.source!==b.source)return unavailable('Use the same study and two recordings, or two synthetic samples.');
+    if(!sameStudy(a,b))return unavailable('Use the same study and two recordings, or the same synthetic example.');
     if(a.light!==b.light)return unavailable('Use the same light filter in both slots.');
     if(a.focus!==b.focus)return unavailable('Use the same framing option in both slots.');
     const report=api.compare(a,b,anchor);
@@ -520,7 +583,8 @@
       'Full view':'Tight view')+' · '+view.w+' × '+view.h+' → '+view.width+' × '+view.height+
       (d.focus&&view.w===view.sourceWidth?' · No extra detail at this scale.':''):
       'For small flashes in a 4K clip, draw three close areas and try Around areas.');
-    put('cursor',d.source==='sample'?'Synthetic pulses and a cut illustrate the review. The sample uses all 56 frames at 50 ms intervals.':
+    put('cursor',d.example==='rally'?'Last call · planted rank signals. The sample uses 181 frames at 50 ms intervals.':
+      d.source==='sample'?'Synthetic pulses and a cut illustrate the review. The sample uses all 56 frames at 50 ms intervals.':
       d.source==='video'?'Seek and step by approximate clip time. Select a candidate to inspect its area. The original clip stays on this device.':
       'MP4 or WebM · up to 1 GiB · game window only');
     $('marks').replaceChildren();
@@ -570,7 +634,7 @@
     function record(d){
       if(!hasNotes(d))return null;
       const {source,mode,zones,result,reviews,marks}=d;
-      return {source,mode,zones,marks,reviews,result,manual:api.manual(mode,marks),cycle:api.cycle(d),
+      return {source,example:d.example,mode,zones,marks,reviews,result,manual:api.manual(mode,marks),cycle:api.cycle(d),
         summary:result?api.summarize(result,marks,reviews):null};
     }
     const {a,b}=slots,anchor=marks()[+$('anchor').value];
@@ -592,6 +656,9 @@
   };
   $('mode').onchange=()=>{
     const d=current;
+    if(d.take){
+      place({...slot($('mode').value,true),light:d.light});analyzeDemo();return;
+    }
     d.mode=$('mode').value;d.zones=api.presets(d.mode);d.active=0;
     d.result=null;d.reviews=[];d.marks={};d.selected=null;d.thumbs.clear();setup();
     if(d.source==='sample')analyzeDemo();
@@ -646,5 +713,20 @@
     if(busy)stop(false,'Page closed.');
     if(!e.persisted){for(const s of Object.values(slots))release(s);if(pending)release(pending);}
   });
-  setup();if(current.source==='sample')analyzeDemo();
+  if(current.example==='rally'){
+    // Only the two generated fixtures have known pulse times. Starting a
+    // fresh scan, changing a region or opening a recording clears reviews.
+    for(const d of Object.values(slots)){
+      scanExample(d);
+      d.reviews=d.result.events.map(e=>fx.rally[d.take].some(([area,f])=>
+        area===e.area&&f*fx.step===e.at)?'visible':'uncertain');
+      d.marks={'In range':0,Contact:d.duration};
+      d.selected=d.result.events.findIndex(e=>e.at===7100);
+      if(d.selected<0)d.selected=null;
+      d.at=d.result.events[d.selected]?.at??0;
+    }
+    key='b';current=slots.b;setup();
+  }else{
+    setup();if(current.source==='sample')analyzeDemo();
+  }
 })();

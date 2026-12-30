@@ -193,7 +193,7 @@ const reviewSignals=(()=>{
     return waits;
   }
   function manualPair(a,b){
-    ok(a.mode===b.mode&&a.source===b.source,'Match the two studies and sources');
+    ok(a.mode===b.mode&&a.source===b.source&&a.example===b.example,'Match the two studies and sources');
     const first=manual(a.mode,a.marks),second=manual(b.mode,b.marks);
     return Object.keys(first).filter(key=>Object.hasOwn(second,key)).map(name=>
       ({name,a:first[name],b:second[name],delta:second[name]-first[name]}));
@@ -229,7 +229,7 @@ const reviewSignals=(()=>{
   // Compare clips from a deliberately aligned event. An offset is a
   // difference between marked pictures in the clips, never a game timer.
   function compare(a,b,anchor){
-    ok(a.result.mode===b.result.mode&&markNames[a.result.mode].includes(anchor),'Choose the same type of comparison');
+    ok(a.result.mode===b.result.mode&&a.example===b.example&&markNames[a.result.mode].includes(anchor),'Choose the same type of comparison');
     ok(a.result.light===b.result.light,'Use the same light filter');
     const summaries=[a,b].map(d=>summarize(d.result,d.marks,d.reviews));
     return areas[a.result.mode].map((label,i)=>{
@@ -250,7 +250,7 @@ const reviewSignals=(()=>{
     if(!r)return {state:'unscanned'};
     ok(r.mode===mode&&Array.isArray(r.gaps)&&inTime(r.start)&&inTime(r.end)&&r.start<r.end,'Invalid cycle scan');
     ok(cap===null||integer(cap,1,86400000),'Invalid cycle duration');
-    const {events}=summarize(r,m,reviews);
+    const events=summarize(r,m,reviews).events.map((event,index)=>({...event,index}));
     const land=mode==='ranks';
     const present=key=>m[key]!=null;
     const start=['In range',land?'Fire order':'Order'].filter(present).sort((a,b)=>m[b]-m[a])[0];
@@ -269,7 +269,10 @@ const reviewSignals=(()=>{
       // A review near either edge may fall on the wrong side of the mark.
       // Earlier unresolved candidates make an earliest-time delta unreliable.
       const blocked=!!first&&relevant.some(e=>e.at<first.at&&(e.review!=='visible'||e.from<from));
-      return {name,at:first?.at??null,offset:first?first.at-from:null,
+      // Preserve every confirmed onset in the common interval. The first
+      // one alone can hide a return from an earlier rank or gun deck.
+      const flashes=clear.map(e=>({index:e.index,at:e.at,offset:e.at-from,interval:[e.from-from,e.at-from]}));
+      return {name,flashes,at:first?.at??null,offset:first?first.at-from:null,
         interval:first?[first.from-from,first.at-from]:null,blocked,
         edges:visible.length-clear.length,pending:relevant.length-visible.length};
     });
@@ -278,7 +281,7 @@ const reviewSignals=(()=>{
   }
   function cyclePair(a,b){
     if(!a.result||!b.result)return {state:'unscanned'};
-    if(a.mode!==b.mode||a.source!==b.source||!['sample','video'].includes(a.source)||
+    if(a.mode!==b.mode||a.source!==b.source||a.example!==b.example||!['sample','video'].includes(a.source)||
        a.result.light!==b.result.light||a.focus!==b.focus)return {state:'settings'};
     const ca=cycle(a),cb=cycle(b);
     if(!ca.duration||!cb.duration||ca.start!==cb.start||ca.stop!==cb.stop)return {state:'marks'};
