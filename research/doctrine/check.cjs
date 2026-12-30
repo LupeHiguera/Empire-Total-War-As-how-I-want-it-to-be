@@ -13,6 +13,7 @@ const {simulate,scenarios,inspect,margin,COUNT,BRACE,TURN,FILES}=model;
 const orders=run=>Array.from(run.decisions.filter(e=>e.kind==='order'),e=>e.mode);
 const compare=(s,rule=simulate(s).s.compare)=>simulate(s,rule);
 const fresh={forming:0,loading:0};
+const exhaustive=process.argv.includes('--all-allowances');
 
 const charge=simulate();
 assert.equal(charge.count,31);
@@ -123,11 +124,25 @@ assert.equal(margin(pressure,4).cutoff,50);
 assert.equal(margin(simulate({travel:1}),10).cutoff,0);
 assert.equal(margin(simulate({target:'foot'}),5),null);
 for(const bad of [-1,11,0.5,NaN,'3'])assert.throws(()=>margin(rally,bad),/Invalid/);
-for(const config of [scenarios.trade,scenarios.rally,scenarios.early,scenarios.pressure]){
+const reserve=simulate(scenarios.reserve),unchanged=compare(scenarios.reserve);
+assert.deepEqual(reserve.s,model.settings({...model.shuffled()[412],compare:'lanes',guard:true}));
+assert.equal(reserve.s.allowance,5);
+assert.deepEqual([reserve.count,unchanged.count],[31,29]);
+assert.deepEqual([margin(reserve,5).count,margin(reserve,6).count,margin(unchanged,6).count],[31,10,29]);
+assert.equal(reserve.volleys[1].at,margin(reserve,6).cutoff);
+for(let allowance=6;allowance<=10;allowance++){
+  const longer=simulate({...scenarios.reserve,allowance});
+  assert.deepEqual([longer.count,longer.volleys[1].at,margin(longer,6).count],[30,66,30]);
+  assert.equal(margin(longer,8).count,10);
+  assert.deepEqual(simulate({...scenarios.reserve,allowance,guard:false}).decisions,
+    simulate({...scenarios.reserve,guard:false}).decisions);
+}
+for(const config of [scenarios.trade,scenarios.rally,scenarios.early,scenarios.pressure,scenarios.reserve]){
   for(const patch of [{order:'volley'},{order:'hold'},{order:'rank'},{volley:false},{rank:false},
     {target:'horse'},{target:'foot'},{target:'charge',retreat:true,morale:0,training:'recruit',officers:2,ncos:6,travel:7}]){
     const s={...config,...patch};
     assert.deepEqual(simulate(s).decisions,simulate(s,'lanes').decisions);
+    assert.deepEqual(simulate({...s,guard:true,allowance:10}).decisions,simulate(s,'lanes').decisions);
   }
   const a=simulate({...config,target:'turn'}),b=simulate({...config,target:'horse'});
   assert.deepEqual(a.frames.slice(0,TURN),b.frames.slice(0,TURN));
@@ -152,7 +167,8 @@ for(const patch of [{training:'recruit'},{morale:30},{officers:2},{ncos:5}]){
 }
 assert(simulate({training:'veteran'}).command.signal<charge.command.signal);
 for(const invalid of [{travel:0},{forming:-1},{morale:101},{loading:0.5},{stagger:0},
-  {order:'unknown'},{training:'elite'},{target:'ships'},{officers:3},{ncos:7},{draw:-1},{draw:100},{draw:2.2},{guard:'yes'},{unlisted:1}]){
+  {order:'unknown'},{training:'elite'},{target:'ships'},{officers:3},{ncos:7},{draw:-1},{draw:100},{draw:2.2},{guard:'yes'},
+  {allowance:4},{allowance:11},{allowance:'6'},{allowance:5.1},{allowance:NaN},{unlisted:1}]){
   assert.throws(()=>simulate(invalid),/Invalid|Unknown/);
 }
 assert.throws(()=>simulate({},'missing'),/Unknown/);
@@ -225,7 +241,7 @@ function audit(run){
     const fire=run.volleys.at(-1);
     assert(fire.closing&&fire.wait>0);
     assert.equal(fire.at-pause.at,fire.wait);
-    assert(pause.until>pause.at&&pause.until<=pause.at+4&&pause.until<=run.impact-BRACE-(patch.guard?6:3));
+    assert(pause.until>pause.at&&pause.until<=pause.at+4&&pause.until<=run.impact-BRACE-(patch.guard?patch.allowance+1:3));
     assert.equal(fire.at,Math.max(...pause.ids.map(id=>run.men[id].aim)));
     assert(fire.at<=pause.until);
     for(const id of pause.ids){
@@ -281,11 +297,47 @@ console.log('Doctrine • scenarios passed, '+cases+' seeded comparisons, '+shot
 
 // Keep both references fixed. Compare the same delays, staff, frontage and
 // approach across all three decisions, including each individual discharge.
+// Enlarging the allowance shrinks both the pause budget and the set of
+// eligible men. Without a pause at 0.5 s, intermediate settings cannot add
+// one. Still run the 1.0 s endpoint on every lineup to check that invariant.
+// --all-allowances also reruns each intermediate plan even without a pause.
+function checkAllowances(t,patch,prior,half){
+  const waiting=half.volleys.some(v=>v.wait);
+  for(const [k,allowance] of [5,6,7,8,9,10].entries()){
+    const reuse=k===0||(!exhaustive&&!waiting&&allowance<10);
+    const test=reuse?half:simulate({...patch,guard:true,allowance});
+    if(test!==half){
+      audit(test);
+      assert.equal(test.volleys.length,prior.volleys.length);
+      assert.equal(test.volleys[0]?.at,prior.volleys[0]?.at);
+      assert.deepEqual(orders(test),orders(prior));
+      if(!waiting)assert.deepEqual(test.fired,half.fired);
+      for(const [i,v] of test.volleys.entries()){
+        const p=prior.volleys[i];
+        assert.equal(v.at,p.at+v.wait);
+        assert(v.wait<=half.volleys[i].wait);
+        for(const id of p.ids)assert(v.ids.includes(id));
+      }
+    }
+    t.planTotals[k]+=test.count;
+    t.pauseCount[k]+=Number(test.volleys.some(v=>v.wait));
+    if(reuse&&k!==0)continue;
+    for(let j=0;j<=10;j++){
+      const shots=margin(test,j).count;
+      const direct=test.volleys.reduce((n,v)=>n+(v.at<test.impact-BRACE-j?v.ids.length:0),0);
+      assert.equal(shots,direct);
+      const delta=shots-margin(prior,j).count;
+      if(j<=allowance)assert(delta>=0,'A later release missed the protected cutoff');
+      if(delta<0)t.shortfalls[k][j]++;
+    }
+  }
+}
 function compareTrials(rows,review,expected){
   const clockLosses=[],laneLosses=[];
   const diff=()=>({more:0,same:0,fewer:0});
   const record=(out,n,b)=>out[n>b?'more':n<b?'fewer':'same']++;
   const t={rows:rows.length,calls:0,unused:0,clock:0,lanes:0,now:0,prior:diff(),vsClock:diff(),vsLanes:diff(),
+    planTotals:Array(6).fill(0),pauseCount:Array(6).fill(0),shortfalls:Array.from({length:6},()=>Array(11).fill(0)),
     early:diff(),guarded:0,protectedEarly:diff(),sameFirst:0,firstEarlier:0,firstLater:0,reversed:0,joined:0,waits:0,ticks:0};
   for(const [index,patch] of rows.entries()){
     const a=simulate(patch,'clock'),b=simulate(patch,'lanes'),c=simulate(patch);
@@ -298,7 +350,7 @@ function compareTrials(rows,review,expected){
       assert.equal(v.at,b.volleys[i].at+v.wait);
       for(const id of b.volleys[i].ids)assert(v.ids.includes(id));
     }
-    for(let j=0;j<=5;j++)assert(margin(safe,j).count>=margin(b,j).count);
+    checkAllowances(t,patch,b,safe);
     record(t.protectedEarly,margin(safe,5).count,margin(b,5).count);
     record(t.prior,b.count,a.count);
     record(t.vsClock,c.count,a.count);
@@ -374,14 +426,31 @@ for(let draw=0;draw<=99;draw++){
 assert.equal(layouts.size,100);
 const original=compareTrials(rows,model.review,[876,2409,2683]);
 assert.deepEqual(original,{rows:2892,calls:1280,unused:317,clock:49550,lanes:51359,now:54109,
+  planTotals:[54095,54090,54084,54082,54074,54074],pauseCount:[30,26,21,20,15,15],
+  shortfalls:[
+    [0,0,0,0,0,0,0,3,8,10,3],
+    [0,0,0,0,0,0,0,0,6,9,3],
+    [0,0,0,0,0,0,0,0,1,5,3],
+    [0,0,0,0,0,0,0,0,0,4,2],
+    [0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0]],
   prior:{more:304,same:2570,fewer:18},vsClock:{more:802,same:2087,fewer:3},
   vsLanes:{more:679,same:2213,fewer:0},early:{more:441,same:2443,fewer:8},
   sameFirst:638,guarded:54095,protectedEarly:{more:444,same:2448,fewer:0},firstEarlier:88,firstLater:0,reversed:21,joined:2704,waits:41,ticks:56});
 const alternate=compareTrials(shuffled,model.otherReview,[51,593,917,929,953,1000]);
 assert.deepEqual(alternate,{rows:1188,calls:476,unused:96,clock:19475,lanes:19872,now:21118,
+  planTotals:[21107,21105,21099,21095,21091,21089],pauseCount:[34,32,28,24,21,19],
+  shortfalls:[
+    [0,0,0,0,0,0,1,3,2,8,6],
+    [0,0,0,0,0,0,0,1,2,8,6],
+    [0,0,0,0,0,0,0,0,1,5,6],
+    [0,0,0,0,0,0,0,0,0,1,3],
+    [0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0]],
   prior:{more:69,same:1110,fewer:9},vsClock:{more:305,same:877,fewer:6},
   vsLanes:{more:285,same:903,fewer:0},early:{more:198,same:986,fewer:4},
   sameFirst:243,guarded:21107,protectedEarly:{more:202,same:986,fewer:0},firstEarlier:21,firstLater:0,reversed:12,joined:1201,waits:42,ticks:70});
+if(exhaustive)console.log('Checked all '+(rows.length+shuffled.length)*6+' plans at eleven cutoffs each without reusing intermediate plans.');
 for(const t of [original,alternate]){
   const v=t.vsClock;
   console.log(t.rows+' matched approaches • '+t.now+' opening shots. Versus time alone, '+v.more+
@@ -390,4 +459,6 @@ for(const t of [original,alternate]){
     ' short waits. At a 0.5 s earlier cutoff, '+t.early.fewer+' losses versus the previous AI, '+
     t.protectedEarly.fewer+' with the cautious pause. '+t.sameFirst+' of '+t.vsLanes.more+
     ' gains versus the previous AI show identical first times in every rank.');
+  console.log('Planning allowance • 0.5 to 1.0 s in six steps • '+t.planTotals.join(' / ')+
+    ' on-time shots. At 1.0 s no losses versus the previous AI across eleven early cutoffs.');
 }

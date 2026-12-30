@@ -104,7 +104,28 @@ async function test(){
     assert.match(await page.textContent('#firstOnly'),/different opening time/);
     assert.equal(await page.inputValue('#morale'),'59');
     assert.match(await page.textContent('#detail'),/Missed 5.6 s/);
+    await preset('reserve');await count(31,29);
+    assert.equal(await page.inputValue('#error'),'6');
+    assert.equal(await page.inputValue('#allowance'),'5');
+    assert.equal(await page.isChecked('#guard'),true);
+    assert.match(await page.textContent('#score'),/Before 6.8 s.*10 of 31.*29 of 29/);
+    assert.match(await page.textContent('#reserveStatus'),/First deficit.*0.6 s/);
+    await page.click('#deadline');
+    await page.focus('#allowance');await page.keyboard.press('ArrowRight');
+    await count(30,29);
+    assert.equal(await page.textContent('#clock'),'6.8 s');
+    assert.equal(await page.inputValue('#error'),'6');
+    assert.equal(await page.getAttribute('#allowance','aria-valuetext'),'0.6 s');
+    assert.match(await page.textContent('#score'),/Before 6.8 s.*30 of 30.*29 of 29/);
+    await range('allowance',10);await count(30,29);
+    assert.match(await page.textContent('#reserveStatus'),/No deficit/);
+    await range('error',8);await count(30,29);
+    assert.match(await page.textContent('#score'),/10 of 30.*10 of 29/);
+    await page.uncheck('#guard');await count(31,29);
+    assert.equal(await page.isEnabled('#allowance'),false);
     await preset('pressure');await count(19,18);
+    assert.equal(await page.inputValue('#allowance'),'5');
+    assert.equal(await page.isEnabled('#allowance'),false);
     assert.match(await page.textContent('#score'),/Before 5.0 s.*10 of 19.*18 of 18/);
     await page.click('#deadline');
     assert.equal(await page.textContent('#clock'),'5.0 s');
@@ -181,7 +202,7 @@ async function test(){
     await count(24,12);
     const out=path.resolve(__dirname,'../../local/coordination');
     const widths=[320,360,375,390,480,600,760,761,768,960,1010,1011,1180,1340,1440,2194,3840];
-    for(const key of ['blocked','rally','pressure']){
+    for(const key of ['blocked','rally','pressure','reserve']){
       await preset(key);
       assert(page.url().endsWith('#'+key));
       const muted=await page.evaluate(()=>[...document.querySelectorAll('.events button')].some(
@@ -207,7 +228,7 @@ async function test(){
         }
       }
     }
-    console.log('Interaction, keyboard, presets, final signals, manual orders, early contact, case links, playback and '+widths.length+' responsive widths passed.');
+    console.log('Interaction, keyboard, presets, final signals, manual orders, early contact, planning allowances, case links, playback and '+widths.length+' responsive widths passed.');
     assert.deepEqual(errors,[]);
   } finally {
     await browser.close();

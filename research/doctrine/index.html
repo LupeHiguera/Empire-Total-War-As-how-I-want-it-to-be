@@ -126,7 +126,10 @@ details p{margin:8px 0}
 #margin h3{font-size:19px}
 #margin .line{font-size:13px;margin:0;width:min(100%,260px)}
 #margin p{margin:6px 0 0}
-#margin .choice{margin:11px 0 0}
+#margin .choice{margin:0}
+#planGuard{margin-top:11px;padding-top:11px;border-top:1px solid #b2bfb6;gap:10px}
+#reserveStatus{font-weight:600}
+#margin .line[aria-disabled=true] output{color:var(--muted)}
 #margin .choice input{flex:none}
 #score{font-variant-numeric:tabular-nums}
 #deadline:focus-visible{outline-offset:2px}
@@ -177,7 +180,7 @@ details p{margin:8px 0}
   <button data-case="charge">Cavalry charge</button><button data-case="blocked">Kneel under charge</button>
   <button data-case="rally">Last call</button><button data-case="trade">One late man</button>
   <button data-case="early">Too soon</button><button data-case="pressure">Early contact</button>
-  <button data-case="exchange">Slow reloads</button>
+  <button data-case="reserve">Narrow escape</button><button data-case="exchange">Slow reloads</button>
   <button data-case="switch">Sudden charge</button><button data-case="lanes">Straight files</button>
   <button data-case="shaken">Officer losses</button> <a href="#controls">Adjust orders</a>
 </nav>
@@ -251,9 +254,13 @@ details p{margin:8px 0}
         <label class="line"><span class="across">Earlier by <output for="error" id="errorValue"></output></span><input id="error" type="range" min="0" max="10" step="1" value="5"></label>
       </div>
       <div class="across"><p id="score" aria-live="polite"></p><button id="deadline">Inspect cutoff</button></div>
-      <p class="note">The slider scores the plans on the boards. Only shots strictly before the earlier 0.6 s brace period count here.</p>
-      <label class="choice"><input type="checkbox" id="guard">Allow for half a second of uncertainty before pausing to aim</label>
-      <p class="note">This changes the AI plan. It can shorten or cancel the last pause. It cannot protect a shot that was already late.</p>
+      <p class="note">Earlier by scores the existing plans. Shots must precede the start of the 0.6 s brace period. A shot exactly at the cutoff misses it.</p>
+      <div class="across" id="planGuard">
+        <label class="choice"><input type="checkbox" id="guard">Allow for early contact before pausing to aim</label>
+        <label class="line"><span class="across">Plan allowance <output for="allowance" id="allowanceValue"></output></span><input id="allowance" type="range" min="5" max="10" step="1" value="5" aria-describedby="allowanceInfo"></label>
+      </div>
+      <p class="note" id="allowanceInfo">The plan allowance can shorten or cancel the last pause. It cannot recover a shot the unit had already planned too late.</p>
+      <p id="reserveStatus" aria-live="polite"></p>
     </section>
     <details class="cases" id="review">
       <summary>Revisit the cases where the earlier AI fired fewer muskets</summary>
@@ -288,7 +295,7 @@ const Drill = (() => {
   const defaults=Object.freeze({
     target:'charge', travel:4, order:'auto', compare:'formed',
     forming:3, loading:2, draw:0, training:'trained', morale:80, officers:0, ncos:0,
-    stagger:true, kneel:false, retreat:false, rank:true, volley:true, guard:false
+    stagger:true, kneel:false, retreat:false, rank:true, volley:true, guard:false, allowance:5
   });
   const scenarios={
     charge:{},
@@ -296,6 +303,9 @@ const Drill = (() => {
     trade:{target:'turn',travel:3,training:'veteran',forming:6,loading:4,stagger:false,kneel:true,compare:'lanes'},
     rally:{travel:9,training:'recruit',forming:12,loading:11,stagger:false,kneel:true,officers:1,ncos:2,morale:60,compare:'lanes'},
     pressure:{target:'turn',travel:3,forming:0,loading:9,stagger:false,kneel:true,morale:34,officers:2,compare:'lanes'},
+    // Shuffled case 413 shows why early arrival and the planning allowance
+    // must be independent. Keep the same delay placement as the linked case.
+    reserve:{...shuffled()[412],compare:'lanes',guard:true},
     early:{target:'turn',travel:5,forming:0,loading:12,stagger:true,kneel:true,ncos:6,morale:59,compare:'clock'},
     exchange:{target:'foot',forming:0,loading:7,compare:'loaded'},
     switch:{target:'turn',travel:2,forming:0,loading:0,compare:'front'},
@@ -341,7 +351,7 @@ const Drill = (() => {
       target:['charge','horse','foot','rush','turn'],order:['auto','rank','volley','hold'],
       compare:['formed','loaded','front','clock','lanes'],training:['recruit','trained','veteran']
     })) if(!options.includes(s[key]))throw Error('Invalid '+key);
-    for(const [key,min,max] of [['travel',1,12],['forming',0,12],['loading',0,12],['morale',0,100],['officers',0,2],['ncos',0,6],['draw',0,99]]){
+    for(const [key,min,max] of [['travel',1,12],['forming',0,12],['loading',0,12],['morale',0,100],['officers',0,2],['ncos',0,6],['draw',0,99],['allowance',5,10]]){
       if(!Number.isInteger(s[key]) || s[key]<min || s[key]>max)throw Error('Invalid '+key);
     }
     for(const key of ['stagger','kneel','retreat','rank','volley','guard']){
@@ -560,9 +570,9 @@ const Drill = (() => {
           // Never look up a future completion or extend the original budget.
           function steady(){
             if(!watch){
-              // Caution protects only this optional pause. The shot must
-              // precede even a brace that starts five ticks earlier.
-              const buffer=s.guard?6:3;
+              // Count only shots strictly before bracing. Add one tick to
+              // the planned allowance. The scoring slider is never an input.
+              const buffer=s.guard?s.allowance+1:3;
               const budget=Math.min(time-BRACE-buffer,2+Math.round(2*command.cohesion));
               if(budget<=0)return false;
               const started=t-(command.aim+2-budget);
@@ -690,7 +700,7 @@ const Drill = (() => {
     const opts=Drill.settings(sample?.opts??Drill.scenarios[key]);
     activeCase=sample;
     if(sample)$('series').value=sample.series;
-    $('error').value=key==='pressure'?4:5;
+    $('error').value=key==='reserve'?6:key==='pressure'?4:5;
     for(const k of fields){
       if(typeof opts[k]==='boolean')$(k).checked=opts[k];
       else $(k).value=opts[k];
@@ -698,7 +708,7 @@ const Drill = (() => {
     for(const r of radios)r.checked=r.value===opts.order;
     person=0;selected=0;
     if(key==='shaken')$('staff').open=true;
-    $('bursts').open=!!sample||['rally','trade','early','pressure'].includes(key);
+    $('bursts').open=!!sample||['rally','trade','early','pressure','reserve'].includes(key);
     render(key);
     if($('review').open)review();
   }
@@ -751,8 +761,14 @@ const Drill = (() => {
     runs=[a,b];
     $('travel').disabled=a.impact===null;
     $('margin').hidden=a.impact===null;
+    const permitted=a.impact!==null&&s.order==='auto'&&s.rank&&s.volley;
+    $('guard').disabled=!permitted;
+    $('allowance').disabled=!permitted||!s.guard;
+    $('allowanceValue').value=format(s.allowance);
+    $('allowance').setAttribute('aria-valuetext',format(s.allowance));
+    $('allowance').closest('label').setAttribute('aria-disabled',String($('allowance').disabled));
     $('case-title').textContent=activeCase?(activeCase.series==='case'?'Original':'Shuffled')+' · Case '+activeCase.number+
-      (s.guard?' · Cautious pause':''):'';
+      (s.guard&&permitted?' · Allowance '+format(s.allowance):''):'';
     const units={travel:' s',forming:' / 36',loading:' / 36',officers:' / 2',ncos:' / 6',morale:' / 100'};
     for(const k in units){
       document.querySelector('output[for="'+k+'"]').value=$(k).disabled?'No contact':s[k]+units[k];
@@ -786,13 +802,14 @@ const Drill = (() => {
     $('summary').textContent=diff+' '+note;
     $('seek').max=a.end;
     $('seek').value=key==='switch'||key==='blocked'?a.volleys.at(-1)?.at??0:t1??t2??a.end;
-    if(activeCase||['trade','rally','early','pressure'].includes(key)){
+    if(activeCase||['trade','rally','early','pressure','reserve'].includes(key)){
       const gained=a.fired.findIndex((at,i)=>at!==null&&b.fired[i]===null);
       const missed=b.fired.findIndex((at,i)=>at!==null&&a.fired[i]===null);
       person=missed>=0?missed:gained>=0?gained:a.volleys.at(-1)?.ids[0]??0;
       $('seek').value=a.fired[person]??b.fired[person]??0;
       if(key==='trade')$('summary').textContent=diff+' Rank II gives file 5 another 0.2 s to aim. Both lines fired the first rank at 1.7 s.';
       if(key==='early')$('summary').textContent=diff+' The earlier release still costs a shot. Select the last volley on each side to compare.';
+      if(key==='reserve')$('summary').textContent=diff+' In shuffled case 413 the second release lands exactly at the early cutoff. Raise Plan allowance from 0.5 s to 0.6 s and compare the score.';
       if(key==='pressure')$('summary').textContent=diff+' The extra 0.1 s helps on schedule. Inspect the cutoff below to see what happens if contact comes 0.4 s early.';
     }
     if(key==='charge')person=a.men.find(m=>m.formed>0).id;
@@ -926,9 +943,21 @@ const Drill = (() => {
     $('error').setAttribute('aria-valuetext',format(early));
     $('score').textContent='Before '+format(a.cutoff)+' · Responsive '+a.count+' of '+runs[0].count+
       ' planned shots · Reference '+b.count+' of '+runs[1].count+'.';
+    const run=runs[0],s=run.s,wait=run.volleys.at(-1)?.wait||0;
+    let note=wait?'Last release delayed by '+format(wait)+'.':'No extra pause in this plan.';
+    if($('guard').disabled)note='A pause requires the automatic order and both drills.';
+    else if(s.compare==='lanes'){
+      let first=null;
+      for(let i=0;i<=10;i++){
+        if(Drill.margin(run,i).count<Drill.margin(runs[1],i).count){first=i;break;}
+      }
+      note+=first===null?' No deficit against the earlier AI across the eleven tested cutoffs.':
+        ' First deficit against the earlier AI when contact comes '+format(first)+' early.';
+    }
+    $('reserveStatus').textContent=note;
   }
   $('error').oninput=score;
-  $('guard').oninput=()=>{
+  $('allowance').oninput=$('guard').oninput=()=>{
     const t=Number($('seek').value);
     render();
     seek(t);
