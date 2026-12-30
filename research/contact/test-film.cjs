@@ -1,6 +1,7 @@
 'use strict';
 // Browser integration fixture only. Pack tiny opaque VP8 test frames from the
-// browser's WebP encoder into one silent, seekable WebM cluster in memory.
+// browser's WebP encoder into one seekable WebM cluster in memory. The reload
+// test can include a mono Opus track of synthetic impulses. Default is silent.
 const assert=require('node:assert/strict');
 const fx=require('./fixture.js');
 function number(value){
@@ -15,7 +16,7 @@ function ebml(id,bytes){
   return Buffer.concat([number(id),number(0x200000+payload.length),payload]);
 }
 const group=(id,...values)=>ebml(id,Buffer.concat(values));
-function film(images,width,height){
+function film(images,width,height,sound=null){
   const block=images.map((s,i)=>{
     assert(s.startsWith('data:image/webp;base64,'));
     const b=Buffer.from(s.split(',')[1],'base64');
@@ -37,9 +38,25 @@ function film(images,width,height){
     ebml(0x4282,'webm'),ebml(0x4287,2),ebml(0x4285,2));
   const length=Buffer.alloc(8);length.writeDoubleBE(images.length*fx.step);
   const info=group(0x1549a966,ebml(0x2ad7b1,1000000),ebml(0x4d80,'signal'),ebml(0x5741,'signal'),ebml(0x4489,length));
+  const audio=[];
+  let packets=block;
+  if(sound){
+    const info=Buffer.from(sound.header);
+    assert.equal(info.toString('ascii',0,8),'OpusHead');assert.equal(info[9],1);
+    const delay=Math.round(info.readUInt16LE(10)*1e9/48000);
+    const hz=Buffer.alloc(8);hz.writeDoubleBE(48000);
+    audio.push(group(0xae,ebml(0xd7,2),ebml(0x73c5,2),ebml(0x83,2),ebml(0x86,'A_OPUS'),
+      ebml(0x63a2,info),ebml(0x56aa,delay),ebml(0x56bb,80000000),group(0xe1,ebml(0xb5,hz),ebml(0x9f,1))));
+    const chunks=sound.parts.map(({ms,data})=>{
+      const h=Buffer.from([0x82,0,0,0x80]);h.writeInt16BE(ms,1);
+      return {ms,payload:ebml(0xa3,Buffer.concat([h,Buffer.from(data)]))};
+    });
+    packets=block.map((payload,i)=>({ms:i*fx.step,payload})).concat(chunks)
+      .sort((a,b)=>a.ms-b.ms).map(r=>r.payload);
+  }
   const tracks=group(0x1654ae6b,group(0xae,ebml(0xd7,1),ebml(0x73c5,1),ebml(0x83,1),
-    ebml(0x86,'V_VP8'),ebml(0x23e383,fx.step*1000000),group(0xe0,ebml(0xb0,width),ebml(0xba,height))));
-  const cluster=group(0x1f43b675,ebml(0xe7,0),...block);
+    ebml(0x86,'V_VP8'),ebml(0x23e383,fx.step*1000000),group(0xe0,ebml(0xb0,width),ebml(0xba,height))),...audio);
+  const cluster=group(0x1f43b675,ebml(0xe7,0),...packets);
   const cues=group(0x1c53bb6b,group(0xbb,ebml(0xb3,0),group(0xb7,ebml(0xf7,1),ebml(0xf1,info.length+tracks.length))));
   return Buffer.concat([header,group(0x18538067,info,tracks,cluster,cues)]);
 }

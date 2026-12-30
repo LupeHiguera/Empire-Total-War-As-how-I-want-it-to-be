@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Watch the barrel rise · Österbottens</title>
+<style>
+:root{color-scheme:light;--paper:#f6f3eb;--white:#fffdf8;--ink:#142d38;--muted:#526064;--rule:#d4d6cd;--green:#006e60;--rust:#984634;--aqua:#82e1cc;--gold:#ffc579;--deep:#0d2531}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1240px,92vw);margin:0 auto}
+header,nav,.line,footer,.run,.actions,.legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,footer,.line{justify-content:space-between}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+nav{gap:8px 22px}
+footer{margin:40px 0 0;border-top:1px solid var(--rule)}
+a{color:var(--green);text-underline-offset:4px;font-size:.92rem;font-weight:640}
+a:hover{text-decoration-thickness:2px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Georgia,serif;font-weight:500;letter-spacing:-.035em;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(2.65rem,6.2vw,5.6rem)}
+h2{font-size:clamp(2rem,4.2vw,3.6rem)}
+h3{font-size:1.55rem}
+p{color:var(--muted);max-width:78ch}
+p+p{margin-top:.7em}
+.kicker,small,.mono{font-family:Consolas,ui-monospace,monospace;font-size:.79rem;letter-spacing:.09em;text-transform:uppercase;font-weight:680}
+.kicker{color:var(--green)}
+small{color:var(--muted)}
+.mono{letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
+section{margin:50px 0 0;scroll-margin-top:22px}
+.intro{margin:34px 0 24px}
+.intro p{font-size:clamp(1rem,1.45vw,1.2rem);margin-top:13px;max-width:79ch}
+.heading{display:grid;gap:9px;margin-bottom:20px}
+.sheet,.board,details{border-radius:14px;border:1px solid var(--rule);background:var(--white)}
+.sheet,details{padding:clamp(15px,2.15vw,27px)}
+.board{padding:clamp(15px,2.4vw,32px);background:var(--deep);color:white;border-color:var(--deep)}
+.board p,.board small{color:#c2d3dc}
+.board strong{color:#fff}
+.legend{font-size:.88rem;gap:20px}
+.label{display:inline-flex;align-items:center;gap:8px}
+.label::before{content:'';height:11px;width:11px;border-radius:50%;background:var(--aqua)}
+.label.long::before{border-radius:1px;background:var(--gold)}
+.compare,.split,.two{display:grid;gap:20px;grid-template-columns:1fr 1fr}
+.compare{margin-top:14px}
+.split{grid-template-columns:1.16fr 1fr}
+.compare>*,.split>*,.two>*{min-width:0}
+.inset{border-top:1px solid #385361;padding:18px 0 0;display:grid;grid-template-columns:minmax(110px,32%) 1fr;align-items:center;gap:10px 20px;color:var(--aqua)}
+.inset.long{color:var(--gold)}
+.dial{align-self:center;width:100%;max-width:210px;margin:auto}
+.degrees{display:block;font:500 clamp(2rem,4vw,3.6rem)/1.12 Georgia,serif;letter-spacing:-.02em;color:inherit}
+.inset p{font-size:.92rem}
+.caption{margin:9px 0 0;font-size:.88rem}
+.traces{margin:13px 0 0;width:100%;height:clamp(125px,13vw,174px);display:block}
+.range{margin:0 18px 0 22px}
+input[type=range]{width:100%;height:36px;cursor:pointer;margin:0;min-width:0;accent-color:var(--aqua)}
+button,select,input[type=number],input[type=file]::file-selector-button{background:var(--white);border:1px solid #9eaaa7;border-radius:7px;min-height:39px;font:inherit;font-size:.91rem;color:var(--ink);padding:8px 12px}
+button,input[type=file]::file-selector-button{font-weight:630;cursor:pointer}
+button:hover:not(:disabled),button[aria-pressed=true],.solid{border-color:var(--green);background:var(--green);color:white}
+button:disabled{opacity:.48;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #cd6921;outline-offset:3px}
+.board button{background:#173744;border-color:#57717b;color:#f2fcff}
+.board button:hover:not(:disabled){background:var(--aqua);border-color:var(--aqua);color:var(--deep)}
+.board output{font:1.6rem/1.2 Consolas,monospace;color:white}
+.board .actions{margin:15px 0 0;gap:8px}
+#steps{display:contents}
+.board .run{margin-top:15px;border-top:1px solid #385361;padding-top:14px}
+.ratio{display:grid;gap:19px}
+.ratio b{font-size:1.5rem}
+.strip{height:12px;background:#e1e5e1;border-radius:3px;position:relative;margin:6px 0}
+.strip span{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--green)}
+.strip i{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.ratio :nth-child(2) .strip span{background:var(--rust)}
+.tiny{font-size:.86rem;color:var(--muted)}
+.accent{border-left:3px solid var(--green);padding-left:16px;margin-top:16px}
+.warning,.late{color:var(--rust)}
+.note{margin:18px 0 0;padding:16px;border-radius:10px;background:#edf1eb}
+.note p{font-size:.94rem}
+.note p+strong{margin-top:.7em;display:block}
+.info{margin-bottom:13px}
+.actions{gap:8px}
+.actions+.actions{margin-top:9px}
+table{border-collapse:collapse;font-size:.93rem;width:100%;margin:14px 0 8px;text-align:right}
+th,td{padding:.68em .28em;border-bottom:1px solid var(--rule);font-weight:480}
+th{font-size:.85em;color:var(--muted);font-weight:680}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+td.em{color:var(--green);font-weight:720}
+tr.active td{background:#e8f2ed}
+.cell{padding:4px 7px;font-size:.87rem;min-height:32px}
+details{margin-top:14px}
+summary{font-weight:650;cursor:pointer}
+details[open] summary{margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{padding:18px}
+.card h3{margin:10px 0}
+.card .mono{margin-top:14px;display:block}
+.card p{font-size:.93rem}
+.card .line{gap:6px}
+form{margin:0}
+label{font-size:.92rem;font-weight:620}
+select,input[type=number],input[type=file]{min-width:0;max-width:100%;width:100%}
+input[type=file]{font:inherit;font-size:.87rem}
+input[type=file]::file-selector-button{margin-right:10px}
+input[type=checkbox]{height:1.05rem;width:1.05rem;margin:0;accent-color:var(--green)}
+input[type=number],select{padding:7px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.fields label{display:grid;gap:4px}
+.mark{display:grid;grid-template-columns:1fr minmax(70px,106px) auto;align-items:center;gap:9px;margin-top:8px}
+.mark label{font-weight:520}
+.mark button{padding:7px 10px}
+.mark+.tiny{margin-top:14px}
+.tick{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:9px;margin:19px 0 12px}
+.tick input{margin-top:3px}
+#compareSection{margin-top:18px}
+#compareSection p{font-size:.94rem}
+#compareSection h3{margin-bottom:10px}
+#compareSection .actions{margin:14px 0}
+#compareSection .tick{margin:12px 0}
+#wait{font-weight:600}
+#lens{overflow-x:auto}
+#lens table{border-collapse:separate;border-spacing:3px;min-width:440px;margin-top:8px}
+#lens th,#lens td{text-align:center;padding:6px 2px}
+#lens td{font-size:.87rem;border:0;border-radius:4px}
+#lens td.good{background:#cef0e2}
+#lens td.full{background:#006e60;color:white}
+#lens td.warn{background:#ffdeb5;color:#753b06;font-weight:700}
+#lens td.low{background:#eff1ee}
+#middle{margin-top:15px;padding:12px 0 0;border-top:1px solid var(--rule)}
+#middle label{display:block;margin:9px 0 0}
+#middle select{margin-top:4px}
+#middle .line{flex-wrap:wrap}
+#middleNote{font-size:.87rem;flex:1 1 160px}
+#screen{display:grid;place-items:center;background:var(--deep);border-radius:9px;margin:14px 0 10px;overflow:hidden}
+video{display:block;width:100%;max-height:440px}
+#empty{color:#d6e3e8;padding:26px 20px;font-size:.94rem;text-align:center}
+[hidden]{display:none!important}
+#videoStatus{margin-top:10px}
+#scanStatus{margin:8px 0}
+#scan{margin-top:16px}
+#envelope{width:100%;height:83px;display:block;background:var(--deep);border-radius:7px}
+#peaks{margin:8px 0 0;gap:6px}
+#peaks button{font: .83rem Consolas,monospace;padding:3px 8px;min-height:33px}
+#review{margin-top:18px}
+#review h3{margin-bottom:7px}
+#review.good{background:#e6f2ee}
+#review.caution{background:#f8eddf}
+#exportStatus{margin-top:8px}
+#revision{font-weight:550}
+@media(max-width:900px){
+ .split{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}
+ .inset{grid-template-columns:110px 1fr;gap:8px}
+ .two{gap:14px}.two.cues{grid-template-columns:1fr}
+}
+@media(max-width:690px){
+ main{width:93vw}.two{grid-template-columns:1fr}
+ header,footer{padding:15px 0}section{margin-top:36px}
+ .inset{grid-template-columns:1fr;align-content:start;gap:6px;padding-top:5px}
+ .dial{max-width:128px}.inset p{font-size:.84rem}
+ .legend{font-size:.82rem;gap:12px}
+ .compare{gap:14px}.board .actions{gap:6px}.board button{font-size:.8rem;padding:6px 9px}
+ .board output{font-size:1.35rem}
+ .actions button{font-size:.85rem;padding:7px}
+ .traces{height:132px}
+ th,td{font-size:.8rem}.cell{padding:4px 6px;font-size:.79rem}
+ .mark{grid-template-columns:1fr 83px auto;gap:6px}.mark button{font-size:.8rem;padding:5px}
+ .mark label,.fields label{font-size:.84rem}
+ nav{gap:8px 14px}
+}
+@media(max-width:460px){.cards{grid-template-columns:1fr}.fields{grid-template-columns:1fr}}
+@media(max-width:575px){
+ #lens table{min-width:0;table-layout:fixed;border-spacing:1px}
+ #lens td,#lens th{padding:7px 0;font-size:clamp(10px,3.25vw,13px)}
+ #lens .pc{display:none}
+}
+@media(max-width:385px){th,td{font-size:.72rem}.cell{padding:3px;font-size:.72rem}.mark{grid-template-columns:1fr 70px auto}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="kicker">Österbottens &nbsp; / &nbsp; Drill 29</span>
+<nav><a href="#cards">Setups</a><a href="#sounds">Sound cues</a><a href="#clip">Review a clip</a><a href="index.html">Field report ↗</a></nav></header>
+<div class="intro">
+<h1>Watch the barrel rise</h1>
+<p>Both standing reloads bring the right hand near the head at 1.35 seconds. Then they diverge. In the longer motion the barrel rises first. Scrub through the two installed movements to see where to look in battle.</p>
+</div>
+<div class="board" id="motion">
+<div class="line"><div class="legend"><span class="label">R02 · Short</span><span class="label long">R03 · Long</span></div>
+<output id="clock" for="frame"></output></div>
+<div class="compare" id="instruments"></div>
+<svg id="trace" role="img" class="traces" aria-label="Barrel elevation over the two motions in seconds. The short motion ends at 4.90 seconds, the long at 6.50."></svg>
+<div class="range"><input id="frame" type="range" min="0" max="6500" step="50" value="3500" aria-label="Seconds into both preparations"></div>
+<div class="actions"><button id="back" aria-label="Back 50 milliseconds">−50 ms</button><button id="next" aria-label="Forward 50 milliseconds">+50 ms</button><div class="actions" id="steps"></div></div>
+<div class="run"><p id="contrast"></p></div>
+<p class="caption">Measured at 20 Hz. The dials show the estimated elevation above horizontal. The two motions start together here to make their poses easier to compare. Empire can blend, interrupt or change their speed.</p>
+</div>
+<section aria-labelledby="tell">
+<div class="heading"><span class="kicker">A clue you can see</span><h2 id="tell">How long does he hold the musket low?</h2></div>
+<div class="two">
+<div class="sheet ratio" id="ratios"></div>
+<div class="sheet"><h3>Follow one soldier from the side</h3>
+<p class="info" style="margin-top:12px">Start when his right hand first comes closest to his face. Mark the barrel nearly upright. Stop at the transition into the first ramrod stroke. Divide the time to the rise by the whole interval.</p>
+<p>At a steady playback speed the fraction stays the same. The shaded bands show how the estimate changes when the landmarks shift. Splices, speed changes or an obscured hand can spoil the comparison.</p>
+<p class="accent"><a href="#clip">Try the three marks ↓</a></p></div>
+</div>
+<div class="note">
+<p><b>Quick check</b> · Pause halfway between hand and rod. From a low side view Short still holds the barrel low. Long has it nearly vertical. In 192 modeled views close to broadside the two angle ranges stayed separate, about 3–19° versus 80–88° with ±75 ms of timing latitude.</p>
+</div>
+<details id="angles">
+<summary>When can the camera fool you?</summary>
+<p>Keep the camera low and close to perpendicular to the barrel’s initial direction. A steep view can make a level barrel look upright. The table projects 230 poses through 1,088 viewing geometries per motion. A view includes one side of the line, a heading, a height angle and a distance.</p>
+<div class="fields">
+<label>Uncertainty per mark<select id="lensError"></select></label>
+<label>Check to apply<select id="lensRule"><option value="2">Time and barrel at midpoint</option><option value="0">Time alone</option></select></label>
+</div>
+<p id="lensText"></p>
+<div id="lens" tabindex="0" aria-label="Camera comparison by tilt and turn"></div>
+<p class="tiny">Each cell gives the percentage of views that identified the correct motion. Rows go up from eye level. Columns turn away from a side view. Amber with ! means at least one view gave the wrong answer. Unresolved views lower the percentage. The model assumes a constant speed, a visible arm and no obstruction.</p>
+<p class="tiny">Both sides are tested at distances of 3, 6 and 12 clip units plus a parallel projection. The midpoint rule calls for the barrel to stay within 35° of level for Short or at least 65° up for Long through the marked window. The counts measure geometric sensitivity on these samples. They cannot predict accuracy in game footage.</p>
+</details>
+</section>
+<section id="cards" aria-labelledby="roster">
+<div class="heading"><span class="kicker">Late &nbsp; / &nbsp; Sweden and Bavaria</span><h2 id="roster">One roster, two preparations</h2>
+<p>Use a clean DarthMod baseline first. Compare fresh single-unit battles on flat ground with the same three-rank line. Only score a standing reload. Keep kneeling observations separate.</p></div>
+<div class="cards" id="list"></div>
+<div class="sheet" style="margin-top:14px"><div class="line"><h3>For a quick look</h3><span id="revision" class="mono"></span></div>
+<p id="preview" style="margin-top:10px"></p><p id="kitNote"></p>
+<p class="accent">These cards change which motion the two standing preparation commands request. Both keep the same 0.65 blend. Weapon, training, firing flags, ammunition, ramrod actions, sound files and reload statistics stay the same. The effect on the next shot is open.</p></div>
+<div class="sheet" style="margin-top:14px" id="session">
+<div class="line"><h3>Last session</h3><small id="when"></small></div>
+<p id="last" style="margin-top:10px"></p><div id="results"></div>
+<p class="tiny">Save one fresh replay per setup. The check compares starting conditions and keeps group previews separate. Verify Late, time changes, orders and the actual poses on screen. A matching roster cannot establish the movement or sound played.</p>
+</div>
+<details id="joins"><summary>Why the two lengths should be considered separately</summary>
+<p>Each preparation ends close to the start of either ramrod motion. Joining one preparation straight to the other leaves a much larger pose gap. That supports testing alternatives. Only live observations can establish the engine’s actual sequence.</p>
+<div id="joinTable"></div>
+<p class="tiny">Values are root mean square distances across 22 body joints in clip units before blending. The 4.70 s motion has no direct reference in the scanned command fragments and a much larger gap. It stays out of both trials.</p>
+<p id="return"></p></details>
+</section>
+<section id="sounds" aria-labelledby="audioTitle">
+<div class="heading"><span class="kicker">Six markers &nbsp; / &nbsp; Short preparation only</span><h2 id="audioTitle">Where would the cartridge tear fit?</h2>
+<p>Three marker times lie past the 4.90 s motion. Compare the installed schedule with two what-if timings. Nothing on this page changes or plays the game’s sound files. The 6.50 s alternative has no matching event file in this lookup.</p></div>
+<div class="two cues">
+<div class="sheet"><h3>Timing in seconds</h3><div id="cueTable"></div>
+<p class="tiny">Choose a row to inspect it. Red values run past the nominal end. The longer sound schedule could belong to a larger sequence. Actual playback remains unknown.</p></div>
+<div class="sheet"><h3 id="cueName"></h3><p id="cueNote" style="margin-top:10px"></p><div id="gaps"></div>
+<p class="tiny" id="cueGap"></p>
+<div class="note"><p><b>Uniform</b> squeezes the entire schedule so the last cue falls one sample before the end.</p><p><b>Gesture</b> places preparation just after the blend, lines up the tear with the hand near the head and tries the pour when the hand returns near the weapon root.</p></div></div>
+</div>
+<details><summary>Why the experiment leaves shared sounds alone</summary>
+<p id="scope"></p>
+<p>The short motion has matching text and binary times. Four of its six event numbers differ between the base and patch. This check uses the patch for comparison. Hearing a trigger or its absence in a game recording requires a separate check.</p>
+<div id="kneelTable"></div>
+<p class="tiny">Kneeling reference clips offer a clue about the pour. All three pour cues occur with the hand much closer to the weapon root than the estimated muzzle. The root is a rig point. It does not locate the lock or prove where the powder goes.</p></details>
+</section>
+<section id="clip" aria-labelledby="reviewTitle">
+<div class="heading"><span class="kicker">Local review &nbsp; / &nbsp; One uninterrupted take</span><h2 id="reviewTitle">Which motion fits the recording?</h2>
+<p>Enter times in seconds or pick a local video and pause at each mark. No clip leaves your computer. The examples use calculated landmarks and an invented nine-second firing interval. They contain no game footage.</p></div>
+<div class="split">
+<div class="sheet">
+<div class="line"><h3>Source</h3><small id="source">Manual times</small></div>
+<div class="actions" style="margin:14px 0"><button id="exampleA">Short example</button><button id="exampleB">Long example</button><button id="clear">Reset</button></div>
+<label for="file">Optional video · WebM, MP4 or MOV</label>
+<input type="file" id="file" accept="video/webm,video/mp4,video/quicktime,.webm,.mp4,.mov">
+<div id="screen"><p id="empty">The review also works with timestamps alone.</p>
+<video id="film" hidden controls playsinline muted preload="metadata" aria-label="Local review video"></video></div>
+<div class="line"><div class="actions"><button id="earlier" disabled>−50 ms</button><button id="later" disabled>+50 ms</button></div><output id="now">—</output></div>
+<p id="videoStatus" class="tiny" role="status">Opening a video clears the old marks. Play starts only when you choose it.</p>
+<p class="tiny">Use one soldier with a clear right hand and visible barrel. Only mark a sound if you can distinguish it from neighbouring muskets and other effects.</p>
+<button id="scan" disabled>Find sudden sounds</button>
+<p id="scanStatus" class="tiny" role="status">Optional local scan for a clip up to 60 seconds and 64 MiB. No playback needed.</p>
+<div id="wave" hidden>
+<svg id="envelope" role="img" aria-label="Relative sound levels. Gold lines mark sudden increases."></svg>
+<div id="peaks" class="actions"></div>
+<p class="tiny">Select a time to pause there. Gold lines flag changes in the entire mix, including other soldiers. Confirm the sound yourself before marking it. Audio and picture may start at different times.</p>
+</div>
+</div>
+<div class="sheet">
+<h3>Three visual marks</h3>
+<div class="fields"><label>Unit seen<select id="unit"><option value="">Unconfirmed</option></select></label>
+<label>Uncertainty per mark<select id="error"><option value="25">±25 ms</option><option value="50">±50 ms</option><option selected value="75">±75 ms</option><option value="100">±100 ms</option><option value="150">±150 ms</option><option value="250">±250 ms</option><option value="500">±500 ms</option></select></label></div>
+<div id="marks"></div>
+<div id="middle">
+<div class="line"><p id="middleNote"></p><button id="jump" disabled>Go to midpoint</button></div>
+<label>Barrel near midpoint<select id="barrel">
+<option value="unknown">Unchecked · use timing alone</option>
+<option value="low">Low · within 35° of level</option>
+<option value="upright">Nearly upright · 65° or higher</option>
+<option value="unclear">In between or unclear</option>
+</select></label>
+</div>
+<label class="tick"><input id="steady" type="checkbox"><span>Low side view of one soldier at constant speed, without cuts or obstructions</span></label>
+<div class="actions"><button id="save" class="solid" disabled>Save review JSON</button><button id="erase">Clear marks</button></div><p class="tiny" id="exportStatus" role="status"></p>
+</div></div>
+<div id="review" class="sheet" aria-live="polite"><h3 id="result"></h3><p id="reading"></p><div id="heard"></div></div>
+<div id="compareSection" class="sheet">
+<h3>Did the next shot come sooner?</h3>
+<p>For R02 and R03, mark two consecutive muzzle flashes from the same man around the reload. Keep the first take, then load the other. You can also try Short and Long examples to see how different motions can fit the same time between shots.</p>
+<p id="cycle"></p>
+<div class="actions"><button id="pin" disabled>Keep take and clear fields</button><button id="forget" disabled>Forget kept take</button></div>
+<p id="held"></p>
+<label class="tick"><input id="conditions" type="checkbox" disabled><span>Both takes have consecutive shots at the same game and recording speed, with the same setup, orders and target in range.</span></label>
+<p id="wait" aria-live="polite"></p><div id="comparison"></div>
+<p class="tiny">A shorter preparation can leave more time waiting for the rest of the rank. Each difference includes uncertainty from both takes. Only the two flashes determine the total interval. A single comparison cannot establish why it changed.</p>
+</div>
+<details><summary>What counts as a match?</summary>
+<p>The solid bar covers alternative readings of the hand, rise and ramrod transition. The first hand approach includes samples within 0.04 clip units of the closest distance to the head pivot before the barrel rises. The rise requires three samples in a row above an elevation threshold. The central choice is about 70°, with alternatives from about 62° to 79°. Each landmark gets an extra sample of latitude. The join allows two.</p>
+<p>Your uncertainty is applied independently to all three timestamps. Only an interval entirely inside a single band gets a candidate. There can be other movements outside this comparison. The tool cannot identify a firing drill or tell whether the engine let a projectile go.</p>
+<p>Optional audio marks are compared only for a short match. The head and first ramrod marks set the clip speed. Times beyond that interval are left unscored. A near match allows twice your chosen uncertainty, once for the visual timing and once for placing the sound. It cannot establish which emitter played.</p>
+</details>
+</section>
+<footer><a href="musket.html">All musket cues</a><a href="movement.html">Ready poses</a><a href="company.html">Kneeling joins</a><a href="../../research/contact/index.html">Review flashes</a><a href="reload.json">Measurements</a><a href="index.html">Field report ↑</a></footer>
+</main>
+<script type="application/json" id="data">{{data}}</script>
+<script>{{logic}}</script>
+<script>{{audio}}</script>
+<script>{{view}}</script>
+</body>
+</html>

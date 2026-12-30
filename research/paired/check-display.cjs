@@ -5,9 +5,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {compileFunction}=require('node:vm'),{EventEmitter}=require('node:events');
 const {digest}=require('../../coordination/variant.cjs');
 async function test(root,m,mode=true){
-  assert(mode===true||['uppland','replies','showcase','movement'].includes(mode));
+  assert(mode===true||['uppland','replies','showcase','movement','reload'].includes(mode));
   const key=mode===true?'paired':mode;
-  const family=mode===true?'paired':mode==='movement'||mode==='showcase'?mode:'uppland';
+  const family=key==='replies'?'uppland':key;
   const session=require('../'+family+'/session.cjs');
   const pair=mode==='replies'?session.replies:session;
   const file=m.items[0].target;

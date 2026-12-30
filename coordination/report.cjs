@@ -55,9 +55,12 @@ function page(report,root,models){
     ['25','Grenadiers','Compare two breast facings','local/showcase/grenadiers/index.html'],
     ['26','Equipment','Pause the grenade throw','local/showcase/grenadier-motion/index.html'],
     ['27','Formation','Inspect 48 grenadiers','local/showcase/wing/index.html'],
-    ['28','Movement','Compare ready poses and movement cards','local/coordination/movement.html']
+    ['28','Movement','Compare ready poses and movement cards','local/coordination/movement.html'],
+    ['29','Reload','Tell the two standing motions apart','local/coordination/reload.html']
   ];
   const entries=options.map(([number,topic,label,file,base])=>{
+    if(file==='local/coordination/reload.html'&&
+      !report.results.some(r=>r.name==='Standing reload cards and sound comparison'&&r.status==='PASS'))return '';
     if(file==='local/coordination/movement.html'&&
       !report.results.some(r=>r.name==='Swedish movement cards and guard poses'&&r.status==='PASS'))return '';
     if(file==='local/coordination/broadside.html'&&

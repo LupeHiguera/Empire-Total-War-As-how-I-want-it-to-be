@@ -71,6 +71,12 @@ try{
   const movement=closed('movement',lists.movement);
   movement.movement.items.pop();movement.movement.created.pop();
   assert.throws(()=>receipt(movement,def));
+  assert.equal(get('reload').presets,5);
+  const reload=closed('reload',lists.reload);
+  reload.mods=expectedMods('movement');
+  assert.throws(()=>receipt(reload,def));
+  manifest('reload',before,null);
+  assert.equal(get('reload').state,'setups');
   manifest('replies',after,'wet');assert.equal(get('replies').state,'both');
   const m=lists.showcase,old=closed('showcase',m),latest=closed('showcase',combined);
   const legacy=closed('uppland',lists.uppland);

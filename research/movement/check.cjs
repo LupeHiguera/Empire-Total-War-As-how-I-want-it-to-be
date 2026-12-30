@@ -1,9 +1,9 @@
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const archive=require('../../coordination/variant.cjs'),api=require('../../build.cjs');
 const {cards,presets,groups,lineups,file}=require('./plan.cjs');
 const kit=require('./session.cjs'),build=require('./build.cjs');
-const {readKit,witness}=require('./receipt.cjs');
+const {readKit}=require('./receipt.cjs');
 const {local}=require('../company/local.cjs');
 const {preset}=require('../replays/reader.cjs');
 const {extension}=require('../paired/presets.cjs');
@@ -108,110 +108,12 @@ function checkGuards(input){
   console.log('Six guards, 20 three-pose groups and 5,640 comparisons in two coordinate frames. M02 reduces the largest hand gap in 17 of 22 joins. Check feet.');
   return report;
 }
-function put(root,product){
-  const m=product.manifest,folder=path.join(root,'local/coordination/movement'),dir=path.join(folder,m.revision);
-  fs.mkdirSync(dir,{recursive:true});
-  for(const item of m.items)fs.writeFileSync(path.join(dir,item.local),product.files.get(item.target),{flag:'wx'});
-  fs.writeFileSync(path.join(folder,'manifest.json'),JSON.stringify(m),{flag:'wx'});
-  assert.equal(kit.verifyList(m.items),m.revision);
-  assert.equal(readKit(path.dirname(folder)).revision,m.revision);
-}
-function recovery(root,product){
-  const m=product.manifest;
-  const data=path.join(root,'Data'),prefs=path.join(root,'settings');
-  fs.mkdirSync(data);fs.mkdirSync(prefs);
-  const original=path.join(prefs,'original'+extension);
-  fs.writeFileSync(original,'unchanged',{flag:'wx'});
-  const load=()=>kit.prepare(root,data,prefs);
-  const clean=()=>{
-    assert.deepEqual(fs.readdirSync(data),[]);assert.deepEqual(fs.readdirSync(prefs),[path.basename(original)]);
-    assert.equal(fs.readFileSync(original,'utf8'),'unchanged');
-  };
-  for(let stop=1;stop<=m.items.length;stop++){
-    const plan=load();
-    let journal;
-    assert.throws(()=>kit.stage(plan,data,prefs,()=>{
-      journal=structuredClone(plan.journal);
-      if(journal.created.length===stop)throw Error('interrupted');
-    }),/interrupted/);
-    assert.equal(journal.created.length,stop);
-    kit.cleanup(journal,data,prefs);kit.cleanup(journal,data,prefs);clean();
-  }
-  const plan=load();
-  const dest=path.join(m.items.length===1?data:prefs,m.items.at(-1).target);
-  fs.writeFileSync(dest,plan.buffers.at(-1),{flag:'wx'});
-  assert.throws(load);
-  assert.throws(()=>kit.stage(plan,data,prefs,()=>{}),/EEXIST/);
-  assert.throws(()=>kit.cleanup(plan.journal,data,prefs),/Unowned/);
-  assert(fs.readFileSync(dest).equals(plan.buffers.at(-1)));
-  fs.unlinkSync(dest);kit.cleanup(plan.journal,data,prefs);clean();
-  const verify=load();kit.stage(verify,data,prefs,()=>{});
-  const fake=structuredClone(verify.journal);fake.items[0].target='bad.pack';
-  assert.throws(()=>kit.cleanup(fake,data,prefs));
-  fs.appendFileSync(dest,'x');assert.throws(()=>kit.cleanup(verify.journal,data,prefs),/changed/);
-  assert(fs.existsSync(path.join(data,file)));
-  fs.writeFileSync(dest,verify.buffers.at(-1));
-  fs.renameSync(dest,dest+'.fixture');fs.writeFileSync(dest,verify.buffers.at(-1),{flag:'wx'});
-  assert.throws(()=>kit.cleanup(verify.journal,data,prefs),/replaced/);
-  fs.unlinkSync(dest);fs.renameSync(dest+'.fixture',dest);
-  kit.cleanup(verify.journal,data,prefs);clean();
-  const conflict=path.join(data,'Svea_Ost_Pair_TEST.pack');
-  fs.writeFileSync(conflict,'fixture',{flag:'wx'});assert.throws(load,/Another test/);
-  assert.equal(fs.readFileSync(conflict,'utf8'),'fixture');fs.unlinkSync(conflict);clean();
-  console.log(m.items.length+' staging boundaries, conflicting trial, write collision, edited and replaced files, repeat cleanup passed.');
-}
-function verifyWitness(root,m){
-  const folder=path.join(root,'local/display');
-  fs.mkdirSync(folder,{recursive:true});
-  const record={original:'a'.repeat(64),scaled:'b'.repeat(64),mods:expectedMods('movement'),layerPending:false,
-    movement:{items:m.items,roots:m.items.length===1?['1-1']:['1-1','1-2'],created:m.items.map((_,i)=>'1-2-'+i)}};
-  let now=1700000000000;
-  const write=(r,t=++now)=>fs.writeFileSync(path.join(folder,'closed-'+t+'.json'),JSON.stringify(r),{flag:'wx'});
-  const check=()=>witness(root,()=>now);
-  const fresh=check();assert.equal(fresh(),null);
-  write(record);assert.equal(fresh(),m.revision);
-  write(record);assert.equal(fresh(),null);
-  for(const change of [
-    r=>r.layerPending=true,r=>r.movement.created.pop(),r=>r.movement.items[0].target='bad.pack',
-    r=>r.movement.items[0].sha256='0'.repeat(64),r=>r.mods=expectedMods(true),
-    r=>r.paired=structuredClone(r.movement)
-  ]){
-    const cut=check(),bad=structuredClone(record);
-    change(bad);write(bad);assert.equal(cut(),null);
-  }
-  const stale=check();write(record,now-100);assert.equal(stale(),null);
-}
-function cleanup(root,tmp){
-  // Only our disposable tree. Refuse links or an unrecognized root.
-  const home=fs.realpathSync(root);
-  assert.equal(path.dirname(home),tmp);assert.match(path.basename(home),/^svea-motion-[a-z0-9]{6}$/i);
-  function clear(dir){
-    assert(fs.lstatSync(dir).isDirectory()&&path.relative(dir,fs.realpathSync(dir))==='');
-    for(const name of fs.readdirSync(dir)){
-      const p=path.join(dir,name),s=fs.lstatSync(p);
-      assert(p.startsWith(home+path.sep)&&!s.isSymbolicLink());
-      if(s.isDirectory())clear(p);
-      else {assert(s.isFile()&&s.nlink===1);fs.unlinkSync(p);}
-    }
-    fs.rmdirSync(dir);
-  }
-  clear(home);
-}
 async function test(){
   require('./track/check.cjs')();
   const products=build.products();
   checkData(products);
   const report=checkGuards(products.input);
-  const tmp=fs.realpathSync(os.tmpdir()),root=fs.mkdtempSync(path.join(tmp,'svea-motion-'));
-  try{
-    require('./check-replays.cjs')(root,products.active.manifest.revision);
-    for(const product of new Set([products.active,products.manual])){
-      const dir=path.join(root,product.manifest.revision);
-      put(dir,product);recovery(dir,product);
-      await require('../paired/check-display.cjs').test(dir,product.manifest,'movement');
-      verifyWitness(path.join(root,'logs-'+product.manifest.revision),product.manifest);
-    }
-  }finally{cleanup(root,tmp);}
+  await require('./check-kit.cjs').exercise('movement',products);
   const m=build.saveBuild(products.active);
   const status=readKit(path.join(local,'coordination'));
   console.log('Eleven private movement cards plus original, '+(m.items.length-1)+' presets, '+status.pack+'. Offline only.');

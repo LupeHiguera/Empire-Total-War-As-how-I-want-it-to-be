@@ -59,6 +59,9 @@ async function test(){
     assert.equal(await tab.locator('a[href="paired.html"]').count(),Number(hasPair));
     const hasMovement=json.results.some(t=>t.name==='Swedish movement cards and guard poses'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="movement.html"]').count(),Number(hasMovement));
+    const hasReload=json.results.some(t=>t.name==='Standing reload cards and sound comparison'&&t.status==='PASS');
+    assert.equal(await tab.locator('a[href="reload.html"]').count(),Number(hasReload));
+    assert.equal(json.kits.rows.filter(r=>r.mode==='reload').length,1);
     const hasReview=json.results.some(t=>t.name==='Local frame review for ranks and decks'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="../../research/contact/index.html"]').count(),Number(hasReview));
     await tab.locator('summary').first().click();

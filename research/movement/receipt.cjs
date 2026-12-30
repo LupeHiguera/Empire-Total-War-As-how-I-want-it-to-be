@@ -4,8 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {readStable}=require('../replays/reader.cjs');
 const {receipt,definitions}=require('../../coordination/receipts.cjs');
-const {verifyList}=require('./session.cjs');
-const {cards,pairs,groups:lineups}=require('./plan.cjs');
+const roster=require('./roster.cjs');
 const {digest}=require('../../coordination/variant.cjs');
 const stamp=/^closed-(\d{13})\.json$/;
 function regular(p){
@@ -17,7 +16,8 @@ function json(file){
   assert.equal(fs.lstatSync(file).nlink,1);
   return JSON.parse(readStable(file,65536).toString('utf8'));
 }
-function witness(root,clock=Date.now){
+function witness(root,clock=Date.now,mode='movement'){
+  const {verifyList}=roster(mode).session;
   const dir=path.join(root,'local/display');
   let identity,prior,from;
   const files=()=>fs.readdirSync(dir).filter(n=>stamp.test(n));
@@ -35,22 +35,23 @@ function witness(root,clock=Date.now){
       assert(time>=from&&time<=to);
       const file=path.join(dir,added[0]),data=json(file);
       const info=receipt(data,definitions());
-      assert(info?.mode==='movement'&&info.complete);
-      assert.equal(verifyList(data.movement.items),info.revision);
+      assert(info?.mode===mode&&info.complete);
+      assert.equal(verifyList(data[mode].items),info.revision);
       return info.revision;
     }catch{return null;}
   };
 }
 // Convert local history to a small, fixed vocabulary. Never put a recording's
 // filename, a path, raw command payloads or any names in the offline page.
-function lastRun(dir,revision){
+function lastRun(dir,revision,mode='movement'){
+  const {event,plan:{cards,pairs,groups:lineups}}=roster(mode);
   if(!fs.existsSync(dir))return null;
   try{
     regular(dir);
     const names=fs.readdirSync(dir).filter(s=>/^\d{13}-[0-9a-f-]{36}\.json$/.test(s)).sort().reverse().slice(0,128);
     for(const n of names){
       const r=json(path.join(dir,n));
-      if(r.event!=='run'||r.name!=='movement'||r.mode!=='movement-cards')continue;
+      if(r.event!=='run'||r.name!=='movement'||r.mode!==event)continue;
       const at=new Date(r.at).toISOString();
       if(r.code!==0||r.clean!==true||r.unattended!==false)return {at,state:'interrupted'};
       if(r.revision!==revision)return {at,state:'unverified'};
@@ -85,8 +86,9 @@ function lastRun(dir,revision){
     return null;
   }catch{return {state:'unreadable'};}
 }
-function readKit(folder){
-  const dir=path.join(folder,'movement');regular(dir);
+function readKit(folder,mode='movement'){
+  const {verifyList}=roster(mode).session;
+  const dir=path.join(folder,mode);regular(dir);
   const m=json(path.join(dir,'manifest.json'));
   const revision=verifyList(m.items);
   assert.equal(m.revision,revision);
@@ -97,6 +99,6 @@ function readKit(folder){
     assert.equal(digest(readStable(file,item.size)),item.sha256);
   }
   assert.deepEqual(json(path.join(dir,'manifest.json')),m);
-  return {revision,presets:m.items.length>1,pack:m.items[0].sha256.slice(0,12),last:lastRun(path.join(folder,'history'),revision)};
+  return {revision,presets:m.items.length>1,pack:m.items[0].sha256.slice(0,12),last:lastRun(path.join(folder,'history'),revision,mode)};
 }
 module.exports={witness,lastRun,readKit};

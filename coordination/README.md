@@ -6,7 +6,7 @@ Open the [interactive report](../local/coordination/index.html) to inspect a che
 
 ### Which build was staged?
 
-The [closed session comparison](../local/coordination/index.html#kits) tracks five tests. These cover the full Uppland regiment, the Swedish firing pair, the movement cards, the louder replies and the combined Uppland and sound test. Compare the revision from the latest closed session for each kit with the current local build. A pack can change while the named setups stay exactly the same. The receipt records staging. It cannot establish which battle loaded, how a model looked or which ranks fired.
+The [closed session comparison](../local/coordination/index.html#kits) tracks six tests. These cover the full Uppland regiment, the Swedish firing pair, the movement cards, the standing reload study, the louder replies and the combined Uppland and sound test. Compare the revision from the latest closed session for each kit with the current local build. A pack can change while the named setups stay exactly the same. The receipt records staging. It cannot establish which battle loaded, how a model looked or which ranks fired.
 
 Run `node coordination/receipts.cjs` for a fresh read or `node coordination/check-receipts.cjs` for disposable tests. The reader checks up to 128 recent numbered records in the primary display launcher's closed history. It skips plain display sessions and leaves active sessions alone. It flags incomplete staging and suppresses an older match if a newer record is unreadable. Other launchers are outside this comparison.
 
@@ -21,6 +21,8 @@ Use [From reload to ready](../local/coordination/movement.html) to compare the l
 In the [sea trial planner](../local/coordination/broadside.html#sea-plan), try ordinary grape at 160, then choose **Separate ranges**. With the current Swedish hull and example tolerances, all four distance models agree at 165. The [naval test guide](../research/broadside/README.md) explains why, including the assumptions about target size, bearing and distance. Keep the optional builds separate from the shared naval launch.
 
 The [gunport comparison](../local/coordination/broadside.html#hull) adds **Aft hinge · 6°** when the verified Swedish refit is present. Switch between the two sides to inspect the two aftermost lower ports. The close views show the calculated barrel clearance for the refit and the raised fittings. The first attended naval request still uses the current hull alone.
+
+[Watch the barrel rise](../local/coordination/reload.html) compares two standing preparations. At 3.50 s the longer motion holds the barrel about 63° higher. [Review a local clip](../local/coordination/reload.html#clip) with three marks, find sudden sounds and compare the time between consecutive shots. The two examples use synthetic times.
 
 [Between volleys](../local/coordination/musket.html) compares the recorded lengths of firing and reload movements with the positions of their sound cues. It also checks the private casualty pair when available. The [motion guide](../research/animation/CUES.md) explains how to keep these tests separate from the firing flag comparison.
 
@@ -51,7 +53,7 @@ node coordination/overnight/status.cjs
 | naval | Nordstjernan, ship movement and gunnery | Manual naval trial |
 | sound | Triggers, levels, repetition and morale | Observation request only |
 | firing | Österbottens single-regiment volley comparison | Manual FireLab launcher |
-| movement | Ready poses, marching, charge, shot and reload | Attended movement cards with the explicit `cards` option |
+| movement | Ready poses, marching, charge, shot and reload | Attended movement cards with `cards` or the separate standing study with `reload` |
 | animation | Motion, slot coverage and visual regressions | Observation request only |
 | regiments, reserves | Historical gameplay | Separate manual launchers when resumed |
 
@@ -61,7 +63,9 @@ The queue and launcher lock are shared across linked Git worktrees. Each partici
 
 ### Swedish movement trials
 
-After the separate clean DarthMod baseline, the lead can run `node coordination/empire.cjs start movement cards` with a pending movement request. The short form without `cards` cannot launch. Use M00 and M01 in fresh single-player battles first. G1 shows four lines together. M01 and M02 isolate the first guard change. [The guide](../research/movement/README.md) covers the other pairings, the local tracker, limits and **display** recovery. Keep other experimental packs off.
+After the separate clean DarthMod baseline, the lead can run `node coordination/empire.cjs start movement cards` with a pending movement request. The short form without an option cannot launch. Use M00 and M01 in fresh single-player battles first. G1 shows four lines together. M01 and M02 isolate the first guard change. [The guide](../research/movement/README.md) covers the other pairings, the local tracker, limits and **display** recovery. Keep other experimental packs off.
+
+For a separate attended movement request specifically covering standing reloads, the lead can use `node coordination/empire.cjs start movement reload`. This selects a different kit. Check R00 and R01 first. R02 and R03 each isolate a single installed preparation. R04 is a group preview. Keep M and R tests in separate launches. The [reload guide](../research/reload/README.md) covers the replay checks, sound measurements and the shot interval.
 
 ### Upplands and Swedish voices together
 

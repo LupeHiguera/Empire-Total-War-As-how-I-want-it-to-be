@@ -66,6 +66,10 @@ try {
   assert.deepEqual(desk.launchArgs('animation'),[]);
   assert.deepEqual(desk.launchArgs('movement'),[]);
   assert.deepEqual(desk.launchArgs('movement',['cards']),['display/play.cjs','movement']);
+  assert.deepEqual(desk.launchArgs('movement',['reload']),['display/play.cjs','reload']);
+  for(const other of ['display','models','sound','firing','animation'])assert.throws(()=>desk.launchArgs(other,['reload']));
+  assert.throws(()=>desk.launchArgs('movement',['reload','cards']));
+  assert.throws(()=>desk.launchArgs('movement',['cards','reload']));
   assert.throws(()=>desk.launchArgs('movement',['cards','paired']));
   assert.throws(()=>desk.launchArgs('movement',['trial']));
   assert.throws(()=>desk.launchArgs('animation',['cards']));

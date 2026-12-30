@@ -104,9 +104,12 @@ function privateCards(kind,plan,session,added,field){
   for(const key of references)unique(land,key);
   experiments.push({file,kind:'cards/'+kind,paths,rows,references});
 }
-const pairPlan=require('../paired/plan.cjs'),cardPlan=require('../movement/plan.cjs');
+const pairPlan=require('../paired/plan.cjs');
 privateCards('paired',pairPlan,require('../paired/session.cjs'),[pairPlan.trial],53);
-privateCards('movement',cardPlan,require('../movement/session.cjs'),cardPlan.cards.slice(1).map(c=>c.key),9);
+for(const mode of ['movement','reload']){
+  const {plan,session}=require('../movement/roster.cjs')(mode);
+  privateCards(mode,plan,session,plan.cards.slice(1).map(c=>c.key),9);
+}
 assert.equal(new Set(experiments.map(e=>e.file)).size,experiments.length);
 const collisions=[];
 for(const [i,a] of experiments.entries())for(const b of experiments.slice(i+1)){

@@ -4,8 +4,8 @@ const {readStable,replay,shape}=require('../replays/reader.cjs');
 const {observeNew}=require('../replays/session.cjs');
 const {compare}=require('../replays/compare.cjs');
 const {describeOrders}=require('../replays/orders.cjs');
-const {cards,presets,pairs,groups,lineups,terrain}=require('./plan.cjs');
-function inspect(setup){
+const roster=require('./roster.cjs');
+function inspect(setup,{cards,presets,terrain}){
   if(setup.terrain!==terrain)return null;
   const index=presets.findIndex(p=>equal(shape(p.setup),shape(setup)));
   if(index<0)return null;
@@ -21,7 +21,8 @@ function inspect(setup){
     {...s,units:[{...s.units[0],id:cards[0].key}]})};
   return {id:index,issues,normalized};
 }
-function summarize(recordings){
+function analyze(recordings,plan){
+  const {pairs,groups,lineups,terrain}=plan;
   const reject=status=>({status,seen:[],groups:[],previews:[],matched:0});
   if(!recordings.length||recordings.length>lineups.length)return reject('Expected one recording per selected lineup');
   const found=new Map(),extra=new Map();
@@ -34,7 +35,7 @@ function summarize(recordings){
       extra.set(show.id,{id:show.id,expected});
       continue;
     }
-    const item=inspect(r);
+    const item=inspect(r,plan);
     if(!item)return reject('Unexpected terrain, seats or roster in this session');
     if(found.has(item.id))return reject('Repeated lineup. Compare one recording per lineup');
     found.set(item.id,item);
@@ -60,9 +61,8 @@ function summarize(recordings){
     (measured.length?matched+' of '+measured.length+' available comparisons match measured setup fields.':'No complete pair yet.');
   return {status,seen,groups:measured,previews,matched};
 }
-function observe(folder,clock){return observeNew(folder,lineups.length,summarize,clock);}
-function describe(evidence){
-  const lines=['Movement review · '+evidence.status];
+function explain(evidence,{cards,pairs,groups},title){
+  const lines=[title+' review · '+evidence.status];
   for(const {id,expected} of evidence.previews||[]){
     lines.push(groups[id].name+' · Group only. '+(expected?'Strengths, drills and flags as expected.':'Check strengths, drills and flags.'));
   }
@@ -77,8 +77,15 @@ function describe(evidence){
   lines.push('Verify Late, the route and the actual animation separately. Matching counts cannot identify a motion.');
   return lines.join('\n');
 }
-module.exports={summarize,observe,describe};
+function forRoster(mode){
+  const {plan,title}=roster(mode);
+  const summarize=recordings=>analyze(recordings,plan);
+  return {summarize,observe:(folder,clock)=>observeNew(folder,plan.lineups.length,summarize,clock),
+    describe:evidence=>explain(evidence,plan,title)};
+}
+module.exports={...forRoster(),forRoster};
 if(require.main===module){
+  const {summarize,describe}=module.exports,{lineups}=roster().plan;
   try{
     const files=process.argv.slice(2);
     if(!files.length||files.length>lineups.length)throw Error('Expected one recording per lineup');

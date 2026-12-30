@@ -6,10 +6,10 @@ const {digest,unpack}=require('./variant.cjs');
 const {readStable}=require('../research/replays/reader.cjs');
 const {expectedMods}=require('../display/play.cjs');
 const names={showcase:'Full Uppland regiment',paired:'Swedish firing pair',movement:'Swedish movement cards',
-  replies:'Louder replies',uppland:'Uppland and sound'};
+  reload:'Standing reload study',replies:'Louder replies',uppland:'Uppland and sound'};
 const modes=Object.keys(names);
 // Include the earlier Uppland kit and the paired kit without setups.
-const counts={showcase:[3],paired:[1,7],movement:[1,17],replies:[5],uppland:[4,5]};
+const counts={showcase:[3],paired:[1,7],movement:[1,17],reload:[1,6],replies:[5],uppland:[4,5]};
 const stamp=/^closed-(\d{13})\.json$/,hex=/^[a-f0-9]{64}$/;
 const MiB=1024*1024,MAX=64*MiB;
 const states={
@@ -26,6 +26,7 @@ function definitions(){
   });
   return {paired:make(plan,require('../research/paired/session.cjs')),
     movement:make(require('../research/movement/plan.cjs'),require('../research/movement/session.cjs')),
+    reload:make(require('../research/reload/plan.cjs'),require('../research/reload/session.cjs')),
     showcase:make(show,require('../research/showcase/session.cjs')),
     replies:make(up,session.replies),uppland:make(up,session)};
 }
