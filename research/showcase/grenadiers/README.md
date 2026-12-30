@@ -33,6 +33,23 @@ Only **A** ships in the temporary test kit. **B** is a local visual proposal. Th
 
 Independent tests locate 64 chest and 112 collar points on the models at all four distances. Another 16 colour and gloss checks sample the dark neckcloth. The code also checks transparency, small texture levels and a 3.5-texel clearance around every piece outside the torso, including across texture seams. The wide sampling result applies only to the differences between A and B. See the [full outfit audit](../identity/README.md) for the limits on comparing A with the stock game.
 
+### Why are the stockings yellow?
+
+The colour is already present in the Swedish grenadier cloth from `DME_SkinPack`. Both the current coat A and study B retain it. The lower legs in both outfits read much warmer than the two ordinary game variants, even before the renderer adds lighting.
+
+The yellow **breeches** are documented for Uppland. The stockings are a separate garment. [Braunstein’s general account](https://sfhm.se/wp-content/uploads/2021/11/SFHM-skriftserie_Svenska-armens-uniformer-del2-Infanteriet.pdf#page=19) gives white wool stockings for m/1756 and continues that type with knee straps in m/1765. [Högman’s infantry sections](https://www.hhogman.se/uniforms-army-sweden-1700s.htm) describe the same sequence and distinguish the black gaiters used by officers. This makes white wool worth testing for an ordinary enlisted man. The 1770 Uppland entry does not identify the stockings worn by grenadiers in 1775. Neither the game's dark option nor its lighter one establishes a historical issue.
+
+Run `node research/showcase/grenadiers/check-stockings.cjs` with the matching installed game and DarthMod. The check reconstructs the two materials in memory without a built exhibition. `node research/showcase/grenadiers/stockings.cjs` prints the individual measurements.
+
+| Lower leg in the first mesh, left side | Variant 1 RGB | Variant 2 RGB |
+| --- | --- | --- |
+| Empire’s Swedish colour map | 29, 29, 29 | 148, 140, 123 |
+| DarthMod cloth and both fittings | 156, 124, 82 | 156, 125, 82 |
+
+This example is 55% of the way up from ankle to knee. The checker also samples at 25%, 40% and 70% to stay away from the shoes and knee straps. Two leg variants, two sides, four heights and four detail levels give **64 sections**. The DME, A and B colour readings match across all 13,059 sampled intervals. The red channel exceeds blue by 63–75 in the section means.
+
+The checker cuts each leg horizontally in the reference pose and verifies a single closed loop. It splits the resulting segments at texture pixel boundaries and weights each unlit RGB reading by the physical length it covers. This keeps a large patch of cloth from counting less simply because its texture is compressed into a small area. The calculation uses nearest pixels in the highest-resolution map at every geometric level. It excludes lighting, normal maps, visibility, game texture filtering and checks of the historical dye. The arithmetic describes the stored colours only.
+
 ## Build and check
 
 Run the [complete local review](../README.md#build-offline) or use these commands after producing a verified showcase. The browser check needs the linked motion and formation pages.

@@ -164,6 +164,7 @@ function checks(){
     ['Broadside ranges and hull clearance',main,'research/broadside/check.cjs'],
     ['Naval launch and rollback simulation',main,'research/naval/check-trial.cjs'],
     ['Sound cue integrity',main,'coordination/check-audio.cjs'],
+    ['Uppland grenadier stockings',main,'research/showcase/grenadiers/check-stockings.cjs'],
     ['Uppland regiment and exhibition',main,'research/showcase/verify-exhibition.cjs']
   ];
   const models=modelRoots.length===1?modelRoots[0]:null;
