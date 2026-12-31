@@ -7,6 +7,8 @@ const archive=require('../../coordination/variant.cjs');
 const {catalog,actions,tables}=require('./audit.cjs');
 const {markers,header}=require('./clips.cjs');
 const {measure,statistics}=require('./clearance.cjs');
+const settling=require('./settling.cjs');
+const {readStable}=require('../replays/reader.cjs');
 const privateKey='svea_casualty_02';
 const home=path.resolve(__dirname,'../../local/animation/casualties');
 const tablePrefix='animations\\animation_tables\\',battle='animations\\battleconfiguration\\';
@@ -117,7 +119,8 @@ function metrics(source){
     moreThanFrame:suspect.reduce((s,v)=>s+v.late.filter(e=>e.time-v.duration>50).length,0)};
   return {records,summary,missing};
 }
-function pair(source,result,dir=home){
+function pair(source,result,measureClip){
+  const dir=home;
   const file=name=>path.join(dir,name);
   const names=['Control','Trial'].map(k=>'Svea_CasualtyPair_'+k+'_TEST.pack');
   const note=file('validation.json');
@@ -132,6 +135,12 @@ function pair(source,result,dir=home){
     assert.equal(archive.digest(buf),item.sha256);
     return buf;
   });
+  const reelFile=path.resolve(dir,'../under-fire/Under-fire.html');
+  let text=null;
+  if(fs.existsSync(reelFile)){
+    try{text=readStable(reelFile,2*1024*1024).toString('utf8');}catch{/* Optional preview unavailable. */}
+  }
+  const reel=settling.reel(text,pair.manifests[1].sha256,outcome);
   const before=archive.unpack(a),after=archive.unpack(b),delta=archive.diff(a,b);
   const table=tablePrefix+privateKey+'.txt',fragment=battle+privateKey+'_deaths.txt';
   const dbKey='db\\unit_stats_land_tables\\000_'+privateKey;
@@ -172,16 +181,19 @@ function pair(source,result,dir=home){
     assert.deepEqual(eventList(cue),ref.details.map(({time,id})=>({time,id})));
     const landing=heavy[0].time;
     assert.equal(landing,manifest.clips.find(c=>c.slot===trial.slot)?.land);
-    jobs.push({slot:trial.slot,impact:Math.round(ref.tags.IMPACT_TIME*1000),landing,
+    const impact=Math.round(ref.tags.IMPACT_TIME*1000);
+    const observe=(frames,indices)=>reel.observe(trial.slot,impact,landing,frames,indices);
+    jobs.push({slot:trial.slot,impact,landing,
       events:ref.details.length,changed:ref.details.filter(e=>e.changed).length,
-      stock:measure(active,landing,dimensions),trial:measure(asset,landing,dimensions,true)});
+      stock:measureClip(active,landing,dimensions),trial:measureClip(asset,landing,dimensions,true,observe)});
   }
   assert.deepEqual(jobs.map(r=>r.slot),outcome);
   assert.deepEqual(seen.sort(),delta.added.sort());
   return {jobs,slots:old.length,paths:new Set(old.map(r=>r.clip)).size,stats:statistics(jobs),
+    rest:settling.summarize(jobs),reel:reel.finish(),
     eventCount:jobs.reduce((s,r)=>s+r.events,0),changed:jobs.reduce((s,r)=>s+r.changed,0)};
 }
-function census(){
+function census(measureClip=measure){
   const handles=[];
   try{
     const source=sources(sourceDir,handles);
@@ -191,7 +203,7 @@ function census(){
       'COMBAT_READY_TO_RELOAD_2','RELOAD_1','RELOAD_2','RELOAD_TO_COMBAT_READY','KNEEL_RELOAD',
       'COMBAT_READY_KNEEL_TO_KNEEL_RELOAD','KNEEL_RELOAD_TO_COMBAT_READY_KNEEL'].includes(s)));
     return {summary:result.summary,missing:result.missing,focus,
-      issues:values.filter(r=>r.late.length),pair:pair(source,result)};
+      issues:values.filter(r=>r.late.length),pair:pair(source,result,measureClip)};
   } finally { for(const fd of handles)fs.closeSync(fd); }
 }
 module.exports={textEvents,eventList,comparison,census};

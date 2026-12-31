@@ -65,6 +65,7 @@ footer{margin-top:1.45rem;border-top:1px solid var(--rule);padding-top:1rem}
 @media(max-width:520px){.lead{padding:1rem 0}.lead p{font-size:.97rem}.scope,.feature,.panel,details{padding:.82rem}.caption h2{font-size:1.5rem}.line,.tabs,.key{gap:.42rem}nav{gap:.35rem}header .label{letter-spacing:.07em;font-size:.67rem}header a{font-size:.77rem}.feature .key{font-size:.73rem;gap:.42rem .64rem}.feature .label{font-size:.67rem;letter-spacing:.08em}.label{font-size:.68rem}button,select{font-size:.8rem;padding:.51rem .58rem}td,th{font-size:.76rem;padding:.5rem .15rem;overflow-wrap:anywhere}th{font-size:.72rem}.help,small{font-size:.77rem}.feature p,p{font-size:.89rem}#current{font-size:.92rem}.numbers{gap:1rem}.dot{width:.98rem;height:.98rem}.digit{font-size:1.58rem}.scale{font-size:.69rem}.tag{font-size:.71rem}#nearTable td small{font-size:.7rem}#nearTable{table-layout:fixed}#nearTable th:first-child{width:22%}}
 summary{flex-wrap:nowrap}
 @media(max-width:520px){#barTags{display:grid;grid-template-columns:1fr 1fr}}
+{{restStyle}}
 </style>
 </head>
 <body>
@@ -74,6 +75,7 @@ summary{flex-wrap:nowrap}
 <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="15.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 2H25M20 2V6M30 10L34 6M20 11v11l7 4M8 22H11M29 22H32M20 31V34" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
 <strong class="label">Empire &nbsp; / &nbsp; Infantry</strong>
 </nav>
+<a id="toSettling" href="#settling" hidden>Compare the nine falls ↓</a>
 <a href="index.html">← Field report</a>
 </header>
 <div class="lead">
@@ -133,7 +135,7 @@ summary{flex-wrap:nowrap}
 <p class="help" id="packs"></p>
 </section>
 <section id="paired" hidden>
-<div class="line caption"><h2>When the body settles</h2><span class="tag">Private casualty pair</span></div>
+<div class="line caption"><h2>The first low pose</h2><span class="tag">Private casualty pair</span></div>
 <div class="panel">
 <p>Compare each heavy landing cue with the first sample where both hips and upper spine are low. The animation samples are 50 ms apart. A negative gap means the pose came first.</p>
 <div class="tiers">
@@ -150,6 +152,69 @@ summary{flex-wrap:nowrap}
 <table><thead><tr><th>Motion</th><th>Cue</th><th>Control gap</th><th>Trial gap</th></tr></thead><tbody id="contactRows"></tbody></table>
 </div>
 </div>
+<section class="panel" id="settling" aria-labelledby="restTitle">
+<div class="shelf">
+<div><span class="label">Nine falls &nbsp; / &nbsp; Control and Trial</span><h2 id="restTitle">After the landing cue</h2></div>
+<label><span class="label">Motion</span><select id="restCase"></select></label>
+</div>
+<p>Does a low pose hide a roll or a slide? Follow the pelvis, upper spine and shoulders to the final frame. Both clips keep the same heavy body sound marker.</p>
+<div class="restMenu">
+<div class="tabs" role="group" aria-label="Quick comparison">
+<button data-fall="DEATH_CHARGE_1">Charge</button><button data-fall="DEATH_RUN_TRAINED_4">Run</button><button data-fall="DEATH_MARCH_5">March</button>
+</div>
+<span id="reelLink" hidden></span>
+</div>
+<p id="watchNote" aria-live="polite"></p>
+<div class="restGrid">
+<div>
+<h3>When do the joints stay close?</h3>
+<p class="help">Choose a distance from each joint’s final position. Once inside, the joint has to stay there through the last frame for at least 150 ms.</p>
+<div class="restMenu">
+<div class="tabs" role="group" aria-label="Measurement">
+<button data-axis="height">Height</button><button data-axis="space">3D position</button>
+</div>
+<div class="tabs" role="group" aria-label="Tolerance in clip units">
+<button data-radius="0">0.03</button><button data-radius="1">0.06</button><button data-radius="2">0.10</button>
+</div>
+</div>
+<div id="jointChart" role="table" aria-label="Time relative to the heavy body cue in milliseconds">
+<div class="jointRow titles" role="row">
+<span role="columnheader">Time · ms</span><span class="spanLabel" role="columnheader" id="plotLabel"></span>
+<span role="columnheader" class="ctrl">Control</span><span role="columnheader" class="try">Trial</span>
+</div>
+<div id="jointRows" role="rowgroup"></div>
+</div>
+<p class="help">Each bar spans 50 ms from the last sample outside to the first that stays inside. The vertical line marks the cue at zero. Negative times come before it.</p>
+<p id="restFinding" role="status"></p>
+<p id="returnNote" class="help"></p>
+</div>
+<div class="travel">
+<h3>The next quarter second</h3>
+<p class="help" id="fallCue"></p>
+<div class="tabs" role="group" aria-label="Start frame for the movement window">
+<button data-edge="0">Earlier frame</button><button data-edge="1">Later frame</button>
+</div>
+<p class="help" id="followTimes"></p>
+<div id="followRows" aria-live="polite"></div>
+<p class="help" id="travelScale"></p>
+<p class="help">Pelvis travel is the straight horizontal distance. Torso shift is the largest change of the spine or a shoulder relative to the pelvis. A roll can change it. All distances use clip units.</p>
+<p id="followNote"></p>
+</div>
+</div>
+<details id="allFalls"><summary>Compare all nine motions at six settings</summary>
+<p id="stableResults"></p>
+<p class="help">Each column uses a different tolerance. “Trial” or “Control” means the entire range of possible gaps to the cue is smaller for that motion. Touching ranges count as overlap. Select a name to inspect it.</p>
+<table id="allResults"><thead>
+<tr><th scope="col" rowspan="2">Motion</th><th scope="colgroup" colspan="3">Height</th><th scope="colgroup" colspan="3">3D position</th></tr>
+<tr><th>0.03</th><th>0.06</th><th>0.10</th><th>0.03</th><th>0.06</th><th>0.10</th></tr>
+</thead><tbody id="allRows"></tbody></table></details>
+<details><summary>How to judge the movement</summary>
+<p>Look for the shoulders to keep turning as the pelvis travels. A long slide with little change in the torso can look stiff. Momentum, the camera and the ground can change that impression. Compare the same moment in separate Control and Trial battles.</p>
+<p>The shoulder samples use the origins of the upper arms. The first low pose above uses absolute heights. Here, each motion has its own final pose. “All four” requires all four joints at once. A short ending cannot establish a hold. If a joint starts and stays inside, its entry time is unknown.</p>
+<p id="filmProof"></p>
+<p>The measurements describe sampled animation data. They cannot confirm terrain contact, audio playback, automatic wound selection or which clip ran in Empire.</p>
+</details>
+</section>
 <div class="panel caps">
 <div class="shelf">
 <div><span class="label">Space in the line</span><h3>Look for close passes</h3></div>
@@ -181,6 +246,7 @@ summary{flex-wrap:nowrap}
 <footer><span>Offline analysis · No audio played</span><a href="reload.html">Compare standing reloads</a><a href="../../research/animation/CUES.md">Read the comparison guide</a></footer>
 </main>
 <script type="application/json" id="data">{{data}}</script>
+<script>{{restView}}</script>
 <script>{{view}}</script>
 </body>
 </html>

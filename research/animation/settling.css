@@ -1,0 +1,67 @@
+#settling{scroll-margin-top:1rem;border-top:.25rem solid var(--forest);--control:#8f5422;--trial:#146556}
+#settling .shelf{align-items:center}
+#settling h2{margin-top:.28rem;font-size:1.85rem}
+#settling>p{max-width:76ch}
+#settling .restMenu{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.65rem;margin:1.05rem 0}
+#settling button{padding:.48rem .7rem}
+#watchFall{font-weight:650;font-size:.93rem}
+#watchNote{color:var(--ink);margin:0 0 1rem;border-left:.17rem solid #c39a54;padding-left:.7rem}
+#travelScale{font-variant-numeric:tabular-nums;font-weight:600}
+.restGrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:1.4rem;border-top:1px solid var(--rule);padding:1.35rem 0 .5rem}
+.restGrid h3{font-size:1.34rem}
+.jointRow{display:grid;align-items:center;grid-template-columns:minmax(5.1rem,.8fr) minmax(4.2rem,1.1fr) repeat(2,minmax(5.55rem,.81fr));gap:.53rem;padding:.6rem .1rem;font-size:.82rem;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.jointRow.titles{font-size:.77rem;color:var(--faded);font-weight:650}
+.jointRow span:nth-child(n+3){text-align:right}
+.spanLabel{text-align:center}
+#jointRows .jointRow:last-child{font-weight:700;background:#f0f4ed}
+#settling .ctrl,#settling td.stock{color:var(--control)}
+#settling .try,#settling td.trial{color:var(--trial)}
+.jointLane{position:relative;display:block;height:1.65rem;background:#efeee6;border-radius:.18rem}
+.jointLane::after{content:"";position:absolute;inset:-.08rem auto -.08rem var(--cue);background:#152d28;width:2px;transform:translateX(-1px);box-shadow:0 0 0 1px #fffffff0}
+.jointLane i{position:absolute;height:.48rem;background:currentColor;border-radius:.08rem;min-width:1px}
+.jointLane .ctrl{top:.2rem}
+.jointLane .try{bottom:.2rem}
+#restFinding,#followNote{font-size:.9rem;color:var(--ink);font-weight:600}
+.travel{border-left:1px solid var(--rule);padding-left:1.35rem}
+.travel .tabs{margin-top:.7rem}
+.travelBlock{margin-top:.9rem;font-size:.86rem}
+.travelRow{display:grid;grid-template-columns:3.2rem 1fr 2.9rem;align-items:center;gap:.55rem;font-size:.84rem;font-variant-numeric:tabular-nums;margin:.33rem 0}
+.travelRail{display:block;height:.53rem;border-radius:.11rem;background:#efeee6}
+.travelRail i{display:block;height:100%;background:currentColor;border-radius:.11rem}
+.travelRow b{text-align:right}
+#followRows{margin-bottom:.93rem}
+#allResults{text-align:center;table-layout:fixed}
+#allResults th,#allResults td{text-align:center;padding:.32rem .18rem}
+#allResults th[rowspan],#allResults td:first-child{text-align:left;width:22%}
+#allResults th[colspan]{color:var(--ink);background:#e9eee8}
+#allResults button{max-width:100%;text-align:left;font-size:.8rem}
+#allResults td{font-size:.86rem;color:var(--faded)}
+#allResults :is(.trial,.stock){font-weight:650}
+@media(max-width:1030px){
+ .restGrid{grid-template-columns:minmax(0,1fr)}
+ .travel{border:0;border-top:1px solid var(--rule);padding-left:0;padding-top:1.25rem}
+ #followRows{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+}
+@media(max-width:760px){
+ #allResults th,#allResults td{font-size:.74rem}
+ #allResults button{padding:.43rem;font-size:.75rem}
+ #settling #allFalls{padding:.74rem}
+}
+@media(max-width:620px){
+ #settling h2{font-size:1.54rem}
+ #settling .shelf label{width:100%}
+ #settling .restMenu{gap:.56rem}
+ #followRows{display:block}
+ .jointRow{grid-template-columns:1fr 1fr 1fr;gap:.4rem;font-size:.79rem}
+ .jointLane{grid-area:2 / 1 / auto / -1;height:1.31rem}
+ .jointLane i{height:.38rem}
+ .spanLabel{display:none}
+ #settling .tabs button{padding:.49rem .63rem}
+ #settling #allResults{display:block}
+ #allResults thead{display:none}
+ #allResults tbody{display:block}
+ #allResults tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule);padding:.5rem 0}
+ #allResults td{border:0;padding:.24rem 0;font-size:.81rem}
+ #allResults td:first-child{grid-column:1/-1;width:auto}
+ #allResults td[data-label]::before{display:block;content:attr(data-label);font-size:.69rem;color:var(--faded);font-weight:500}
+}

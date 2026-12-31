@@ -82,7 +82,8 @@
       a.href=model.links.plate.href;a.firstChild.src=a.href;
       $('coat').prepend(a);
     }
-    links('references',p.id,...(p.id==='naval'?['decks']:p.id==='models'?['sources']:[]));
+    const extra={naval:['decks'],models:['sources'],animation:['illustrated']};
+    links('references',p.id,...(extra[p.id]||[]));
     if(p.id==='firing'){
       const a=element('a','Review opening fire ↓');a.href='#fire';$('references').append(a);
     }

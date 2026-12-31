@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict');
 const {header,mul,rotate}=require('./clips.cjs');
 const {gap2}=require('../spatial.cjs');
+const settling=require('./settling.cjs');
 const rounded=x=>Math.round(x*1000)/1000;
 const levels=[[.20,.27],[.23,.32],[.26,.37]];
 const limb=/^((Left|Right)(UpLeg|Leg|Foot|ToeBase|Shoulder|Arm|Forearm|ForearmRoll|Hand)|Spine[12]?|Neck|Head)$/;
@@ -11,7 +12,7 @@ for(const x of [-1,0,1])for(const z of [-1,0,1])if(x||z){
   const name=[x<0?'−X':x?'+X':'',z<0?'behind':z?'ahead':''].filter(Boolean).join(' ');
   stations.push({x,z,name});
 }
-function measure(bytes,cue,distances,authored=false){
+function measure(bytes,cue,distances,authored=false,checkFrameSet=null){
   const {p,stride,bones,hz,frames}=header(bytes);
   assert.equal(hz,20);assert.equal(bones.length,41);
   assert(Number.isInteger(cue)&&cue>=0&&cue<=(frames-1)*50);
@@ -19,7 +20,12 @@ function measure(bytes,cue,distances,authored=false){
     const id=bones.findIndex(b=>b.name===key);
     assert(id!==-1,key);return id;
   };
-  const hips=named('Hips'),chest=named('Spine2'),weapon=named('Weapon1');
+  const indices=settling.parts.map(named),points=[];
+  const [hips,chest]=indices,weapon=named('Weapon1');
+  if(authored){
+    assert.equal(bones[indices[2]].parent,named('LeftShoulder'));
+    assert.equal(bones[indices[3]].parent,named('RightShoulder'));
+  }
   assert.equal(bones[hips].parent,-1);assert.equal(bones[weapon].parent,-1);
   const slices=bones.map(({name,parent},i)=>({i,name,parent})).filter(x=>limb.test(x.name));
   assert(slices.length>=20&&slices.every(x=>x.parent>=0));
@@ -41,6 +47,7 @@ function measure(bytes,cue,distances,authored=false){
       const local=q.map(a=>a/length),parent=pose[bone.parent];
       pose.push(parent?{t:rotate(parent.q,t).map((v,j)=>v+parent.t[j]),q:mul(parent.q,local)}:{t,q:local});
     }
+    points.push(indices.map(i=>pose[i].t));
     const hip=pose[hips].t,upper=pose[chest].t;
     if(k===Math.round(cue/50))nearest={ms,hip:rounded(hip[1]),spine:rounded(upper[1])};
     for(const [i,[pelvis,spine]] of levels.entries()){
@@ -66,7 +73,9 @@ function measure(bytes,cue,distances,authored=false){
   for(const result of spacing)for(const item of [result.body,result.musket]){
     assert(Number.isFinite(item.min));item.min=rounded(Math.sqrt(item.min));
   }
-  return {nearest,land,last,spacing};
+  const rest=settling.measure(points,cue);
+  if(checkFrameSet)checkFrameSet(points,indices);
+  return {nearest,land,last,spacing,rest};
 }
 function median(values){
   assert(values.length>0&&values.every(Number.isFinite));

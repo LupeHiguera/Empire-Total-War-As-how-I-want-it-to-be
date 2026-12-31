@@ -3,6 +3,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
 const {randomUUID}=require('node:crypto');
 const {textEvents,eventList,comparison,census}=require('./cues.cjs');
 const {measure,statistics}=require('./clearance.cjs');
+const settling=require('./check-settling.cjs');
 const {u32,str}=require('../../build.cjs');
 const archive=require('../../coordination/variant.cjs');
 const folder=path.resolve(__dirname,'../../local/coordination');
@@ -46,6 +47,23 @@ function negativeTests(){
   assert.equal(data.spacing[0].body.min,.85);
   assert.equal(data.spacing[0].musket.min,0);
   assert.throws(()=>measure(b,101,[]));
+  // A rotating pelvis and offset shoulders exercise the alternate traversal
+  // even in a source-only checkout without the optional private comparison.
+  const extended=Buffer.from(head);
+  extended.writeFloatLE(.45,4);extended.writeUInt32LE(10,extended.length-4);
+  const frames=Buffer.concat(Array(4).fill(poses)).subarray(0,10*41*40);
+  for(let f=0;f<10;f++){
+    const p=f*41*40,yaw=Math.min(6,f)*.12;
+    frames.writeFloatLE(1,4+p);frames.writeFloatLE(f/10,p+8);
+    frames.writeFloatLE(Math.sin(yaw),p+16);frames.writeFloatLE(Math.cos(yaw),p+24);
+    frames.writeFloatLE(.27,p+40*skeleton.indexOf('LeftArm'));
+    frames.writeFloatLE(-.27,p+40*skeleton.indexOf('RightArm'));
+  }
+  const spun=Buffer.concat([extended,frames,u32(0)]);
+  const observed=measure(spun,88,[]).rest;
+  assert.deepEqual(settling.verifyClip(spun,88,observed),{frames:10,windows:30,travelChecks:2});
+  observed.follow[0].shift+=.1;
+  assert.throws(()=>settling.verifyClip(spun,88,observed));
   poses.writeFloatLE(0,24);
   assert.throws(()=>measure(Buffer.concat([head,poses,u32(0)]),90,[]));
   assert.deepEqual(statistics([{stock:{land:[null,100,10]},trial:{land:[5,-25,70]}}]).map(r=>r.closer),[0,1,0]);
@@ -70,6 +88,7 @@ function validate(result){
   assert.equal(ready.duration,4900);
   assert(issues.every(r=>r.late.every(t=>t.time>r.duration)));
   if(pair){
+    settling.validate(pair);
     assert.equal(pair.slots,102);assert.equal(pair.paths,99);
     assert.equal(pair.jobs.length,9);assert.equal(pair.eventCount,48);assert.equal(pair.changed,32);
     for(const j of pair.jobs){
@@ -105,7 +124,8 @@ function verifyPacks(){
 function write(data){
   fs.mkdirSync(folder,{recursive:true});
   const source=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
-  const tokens={data:JSON.stringify(data).replaceAll('<','\\u003c'),view:source('cue-view.js')};
+  const tokens={data:JSON.stringify(data).replaceAll('<','\\u003c'),view:source('cue-view.js'),
+    restView:source('settling-view.js'),restStyle:source('settling.css')};
   const html=source('cue-view.html').replace(/\{\{(\w+)\}\}/g,(_,k)=>{assert(Object.hasOwn(tokens,k));return tokens[k];});
   for(const [name,text] of [['musket.html',html],['musket.json',JSON.stringify(data,null,2)+'\n']]){
     const temp=path.join(folder,randomUUID()+'.tmp');
@@ -115,13 +135,27 @@ function write(data){
 }
 function check(){
   negativeTests();
-  const result=census();
+  const cases=settling.test();
+  const reviews=[];
+  const result=census((bytes,cue,...args)=>{
+    const observed=measure(bytes,cue,...args);
+    reviews.push(settling.verifyClip(bytes,cue,observed.rest));
+    return observed;
+  });
   validate(result);
   result.motionPacks=verifyPacks();
   result.reel=!!result.pair&&fs.existsSync(path.join(folder,'../animation/casualties/Review.html'));
   console.log('577 references, 557 distinct clips, 2,570 timed events across 404 paths. Eight markers after six nominal clip ends.');
   console.log('The 4.90 s reload preparation has three later cues. Kneeling ram motions last 1.10 s and 0.40 s. Runtime selection unverified.');
+  console.log(cases+' synthetic settling windows and private preview integrity checks passed.');
   if(result.pair){
+    const {rest,reel}=result.pair;
+    assert.equal(reviews.length,result.pair.jobs.length*2);
+    const total=key=>reviews.reduce((n,r)=>n+r[key],0);
+    console.log('Matrix cross-check • '+total('frames')+' clip samples, '+total('windows')+
+      ' timing bands and '+total('travelChecks')+' movement windows.');
+    console.log('Sustained pose • '+rest.trial.length+' of nine slots closer to the cue in Trial across six settings. '+
+      (reel?reel.count+' illustrated coordinates checked.':'No matching private illustration.'));
     const stats=result.pair.stats[1];
     console.log('Two private land rows, 102 death slots, nine altered performances, 48 patch events. Median absolute cue gap at the middle threshold '+
       stats.stock+' ms to '+stats.trial+' ms. Sensitivity values in the local report.');

@@ -73,6 +73,7 @@ const plans={
   reserves:{title:'Reserves',checks:[
     'Confirm the setup','Record starting positions','Check arrival and formation']}
 };
+const cueTest='Musket sound cues and motion timing';
 const links={
   firing:['Paired Swedish firing and recovery','paired.html','Firing card'],
   movement:['Swedish movement cards and guard poses','movement.html','Movement cards'],
@@ -80,18 +81,20 @@ const links={
   plate:['Uppland regiment and exhibition','../showcase/grenadiers/comparison.png','Enlarge the two coats'],
   sources:[null,'../../research/showcase/grenadiers/README.md','Uniform sources'],
   naval:['Broadside ranges and hull clearance','gunports.html','Gunport study'],
-  // Private listening and motion references have no matching kit check.
-  animation:[null,'../animation/under-fire/Under-fire.html','Nine falls • preview'],
+  animation:[cueTest,'musket.html#settling','Compare nine landings'],
+  illustrated:[cueTest,'../animation/under-fire/Under-fire.html?shot=charge&cue=ground','Charge • paused at the cue'],
   sound:[null,'../../Sound/Morale/Listen.html','Morale • preview'],
   ranks:['Local frame review for ranks and decks','../../research/contact/index.html#ranks','Mark rank clips'],
   decks:['Local frame review for ranks and decks','../../research/contact/index.html#decks','Mark gun decks'],
   inventory:['Saved setup inventory','replays.html','Saved armies']
 };
-function model({at,queue,kits,results},inventory,exists=fs.existsSync){
+function model({at,queue,kits,results},inventory,exists=fs.existsSync,falls=null){
   const passed=title=>results.some(r=>r.name===title&&r.status==='PASS');
   const available={};
   for(const [key,[title,href,text]] of Object.entries(links)){
-    if((!title||passed(title))&&exists(path.join(folder,href.split('#')[0])))available[key]={href,text};
+    if(title===cueTest&&(!falls?.rest||falls.jobs?.length!==9))continue;
+    if(key==='illustrated'&&falls.reel?.shots?.DEATH_CHARGE_1!=='charge')continue;
+    if((!title||passed(title))&&exists(path.join(folder,href.split(/[?#]/)[0])))available[key]={href,text};
   }
   const projects=queue.map(({name,requested,note})=>{
     assert(Object.hasOwn(plans,name)&&typeof note==='string'&&typeof requested==='string');
@@ -120,7 +123,9 @@ function publish(report){
   assert.equal(fs.realpathSync(folder),path.join(fs.realpathSync(root),'local','coordination'));
   const data=report.results.some(r=>r.name==='Saved setup inventory'&&r.status==='PASS')?
     JSON.parse(readStable(path.join(folder,'replays.json'),16*1024*1024).toString('utf8')):null;
-  const out=model(report,data);
+  const falls=report.results.some(r=>r.name===cueTest&&r.status==='PASS')?
+    JSON.parse(readStable(path.join(folder,'musket.json'),2*1024*1024).toString('utf8')).pair:null;
+  const out=model(report,data,fs.existsSync,falls);
   const prior=fs.readdirSync(folder,{withFileTypes:true}).filter(e=>e.isFile()&&
     /^paired-observations-\d{8}T\d{4}Z\.md$/.test(e.name)).map(e=>e.name).sort().at(-1);
   if(prior)out.links.prior={href:prior,text:'Earlier observations'};

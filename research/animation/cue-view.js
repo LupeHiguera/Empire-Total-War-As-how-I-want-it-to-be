@@ -126,6 +126,7 @@
     }
     for(const b of buttons('speed'))b.addEventListener('click',()=>{speed=Number(b.dataset.speed);closePass();});
     $('case').addEventListener('change',closePass);closePass();
+    showSettling({pair,motion,$,buttons,mark,say,sec});
   }
   say('summary',summary.slots+' references · '+summary.paths+' clips · '+summary.events.toLocaleString('en-US')+' timed events');
   say('coverage',summary.eventPaths+' paths have matching cue files. '+summary.silent+' have neither text markers nor cue files. Of the '+

@@ -32,6 +32,26 @@ The landing study samples joint positions at 20 Hz and records the earliest time
 
 The close-pass study measures body and musket centre lines against eight vertical lines of height 1.8 around the original position. It compares a file pitch of 0.85 with 1.10, keeping rank spacing at 2. The musket line extends from −0.38 to 1.14 along the first weapon root's local X axis. The neighbouring lines can stand still or move in positive Z at a constant 1.8 or 4.1 clip units per second. These are sensitivity tests. The engine can steer, stop, blend or transform root motion. A close pass identifies a view to inspect for clipping. It does not prove physical contact.
 
+### Does the body keep moving after the cue?
+
+Open [After the landing cue](../../local/coordination/musket.html#settling) when the private pair is available. Try **Charge**, **Run** and **March** from the same side. The two comparisons below use the same clip and marker as the first low pose above. They answer different questions.
+
+**When does the pose last?** Track the pelvis, upper spine and both shoulder centres. The origins of the upper arms are farther apart than the collar joints and show the shoulder roll. Choose **Height** for vertical movement alone or **3D position** to include horizontal travel. Each point is compared with its own final position at tolerances of 0.03, 0.06 and 0.10 clip units. These are sensitivity settings, with no ground or collision model.
+
+A bar runs from the last sample outside the tolerance to the first sample that stays inside through the final frame. A valid hold needs at least 150 ms of remaining coverage. A joint already inside throughout has no measured entry. The four-joint row requires all four to stay inside together. The view flags an earlier brief entry and keeps the time scale fixed across settings for each motion.
+
+The six-setting table compares the smallest and largest absolute offsets compatible with each 50 ms bracket. It gives either side a closer result only if its largest possible gap is smaller than the other side’s smallest gap. Touching brackets count as overlap. Closeness to a sound trigger alone cannot establish natural motion.
+
+**How much motion follows?** Start from the frame just before or just after the cue. Compare the next 250 ms using one scale across all nine motions. Pelvis travel is the horizontal distance between endpoints. Torso shift is the largest change in a spine or shoulder vector relative to the pelvis anywhere in that interval. Translation alone leaves that second measure at zero. Rotation can change it. The comparison excludes the hands, feet and weapon.
+
+Three examples from the measured pair give useful shots to check during a future attended test.
+
+- **Charge.** At 0.06 the sustained height interval for all four landmarks spans −21 to +29 ms in both versions. From 0.70 to 0.95 s the pelvis travels 0.008 clip units in Control and 0.232 in Trial. Watch for an overly rigid slide after the shoulder drops.
+- **Run.** From 0.80 to 1.05 s the pelvis travels 0.286 and 0.303. Torso shift changes from 0.539 to 0.026. Compare the shoulder turn while the belt continues forward.
+- **Chest check.** At 0.06 the Control briefly meets the height limit 450 ms before staying inside. Check the roll after the first low pose. The fold, chest check, reload and run put the sustained pose closer to the cue in Trial at all six settings.
+
+The optional silent illustration opens paused at the selected marker only when its trial identifier, slot list, impact and landing times, lengths and sampled landmarks match. The check reads the embedded data without executing the illustration. It compares 5,892 coordinate values at the preview’s rounding precision. Drawn equipment and facial details are outside that comparison. An independent matrix traversal also verifies both motion sources, including the ranges and the 250 ms movement measurements. No motion tracks are included in the report.
+
 ## Local reproduction
 
 Run with Node 22 or newer from the project root. Each of the first two commands accepts the Empire data directory as an optional first argument. The combined test desk also runs both in order.
@@ -39,8 +59,9 @@ Run with Node 22 or newer from the project root. Each of the first two commands 
 ```powershell
 node research/animation/check-transition.cjs
 node research/animation/check-cues.cjs
+node research/animation/check-settling.cjs
 node research/responsiveness/compatibility.cjs
 node coordination/empire.cjs check
 ```
 
-The optional browser test is `node research/animation/check-cue-browser.cjs` with Playwright and Chrome already available. The reports remain under `local/coordination/`. The reader exports measurements only and does not stage files, launch Empire, play sounds or change the profile.
+The standalone settling check uses synthetic movement and preview data. The cue check also runs it and compares the private motions when available. The optional browser test is `node research/animation/check-cue-browser.cjs` with Playwright and Chrome already available. The reports remain under `local/coordination/`. The reader exports measurements only and does not stage files, launch Empire, play sounds or change the profile.

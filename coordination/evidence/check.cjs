@@ -124,6 +124,13 @@ function test(){
   const failed=model({...run,results:[]},data,()=>true);
   assert(!failed.inventory.available&&!failed.links.ranks&&!failed.links.inventory&&!failed.projects[2].receipt);
   assert.deepEqual(model(run,data,()=>false).links,{});
+  const withCues=change(run,x=>x.results.push({name:'Musket sound cues and motion timing',status:'PASS'}));
+  const falls={jobs:Array(9).fill({}),rest:{},reel:{shots:{DEATH_CHARGE_1:'charge'}}};
+  const motionLinks=(report,pair)=>model(report,data,()=>true,pair).links;
+  assert(!motionLinks(run,falls).animation&&!motionLinks(withCues,null).animation);
+  const bare=motionLinks(withCues,{...falls,reel:null});
+  assert(bare.animation.href.endsWith('#settling')&&!bare.illustrated);
+  assert(motionLinks(withCues,falls).illustrated.href.endsWith('?shot=charge&cue=ground'));
   const book={kind:'svea-field-notes',version:1,entries:output.projects.map(p=>({
     id:p.id,revision:p.revision,checked:p.checks.map(()=>true),note:'Private notes'
   }))};
