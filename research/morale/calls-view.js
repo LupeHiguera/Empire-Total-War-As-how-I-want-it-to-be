@@ -3,7 +3,7 @@
   const $=id=>document.getElementById(id);
   const {cases,inputs,policies,states,analyze,edit,limit,ages}=companyCalls;
   const evidence=JSON.parse($('data').textContent);
-  const {result,lengths,measurement}=evidence||{result:companyCalls.intervals()};
+  const {result,lengths,measurement,conflicts}=evidence||{result:companyCalls.intervals()};
   const fmt=ms=>(ms/1000).toFixed(3)+' s';
   const count=n=>n.toLocaleString('en-US');
   const say=(id,s)=>{$(id).textContent=s;};
@@ -116,6 +116,45 @@
       'Correct pairs went from '+countPairs('small')+' to '+countPairs('retry')+' out of 14.':
       'False matches went from '+countPairs('small')+' to '+countPairs('retry')+' out of 14.')+
       ' This extra pass is experimental.');
+  }
+  function contextStudy(){
+    if(!conflicts)return;
+    $('conflicts').hidden=false;
+    $('readerJump').hidden=false;
+    $('readerJump').onclick=()=>{
+      $('conflicts').open=true;
+      $('conflicts').querySelector('summary').focus({preventScroll:true});
+      $('conflicts').scrollIntoView({block:'start'});
+    };
+    const notes=[];
+    for(const {scale,median,high,groups:[single,context,other,two]} of conflicts.results){
+      const panel=add($('compares'),'section');
+      const heading=scale+'× enlargement';
+      add(panel,'h3',heading);
+      const table=add(panel,'table');
+      add(table,'caption',heading+' · single-read accuracy and conflicts');
+      const head=add(table.createTHead(),'tr');
+      for(const name of ['Check','Alone','Context','False'])add(head,'th',name).scope='col';
+      const body=table.createTBody();
+      for(const [k,title] of ['Current','Exact veto','Spelling veto','One line'].entries()){
+        const row=add(body,'tr');add(row,'th',title).scope='row';
+        for(const g of [single,context]){
+          const cell=add(row,'td',g.correct[k]+'/'+g.n,g.correct[k]===g.n?'pass':'');
+          cell.title=g.wrong[k]+' wrong labels';
+        }
+        const errors=other.wrong[k]+two.wrong[k];
+        const cell=add(row,'td',errors+'/'+(other.n+two.n),errors?'loss':'pass');
+        cell.title=other.wrong[k]+' with unsupported text and '+two.wrong[k]+' with two regular states';
+      }
+      add(panel,'p','Median '+median+' ms · 95th percentile '+high+' ms for enlargement and recognition.');
+      notes.push('At '+scale+'×, the spelling veto left '+other.wrong[2]+' of '+other.n+
+        ' conflicts with unsupported text and '+two.wrong[2]+' of '+two.n+' with two regular states.');
+    }
+    say('spellingNote',notes.join(' '));
+    const {alone,context,conflicts:wrong,mislabeled}=conflicts.agreement;
+    say('agreement','Requiring both enlargements to agree after the spelling veto kept '+alone+'/168 correct readings alone and '+
+      context+'/168 with context. It allowed '+wrong+'/168 readings on conflicting images and mislabeled '+mislabeled+
+      ' of the 336 nonconflicting images. Both enlargements use the same image. They cannot replace a fresh sample.');
   }
   function bench(){
     if(!measurement)return;
@@ -255,7 +294,7 @@
   $('window').onchange=render;
   $('skipped').onchange=bench;
   $('labelsMode').onchange=labelScores;
-  labelScores();
+  labelScores();contextStudy();
   $('back').onclick=()=>focusReading(selected-1);
   $('next').onclick=()=>focusReading(selected+1);
   $('event').onchange=()=>change('set');
@@ -275,8 +314,14 @@
     say('evidence','The seven examples and timing tables run in this tab. This source preview has no installed voice library, Windows recognition data or results from the C# comparison.');
     say('boundaryNote','Try Exactly six seconds. The original rule can round the interval just below six seconds. C and D compare elapsed time in ticks.');
   }
-  window.addEventListener('hashchange',()=>load(location.hash.slice(1)));
+  function visit(){
+    if(location.hash==='#conflicts'&&conflicts){
+      if(!key)load('gap');
+      $('readerJump').click();
+    }else load(location.hash.slice(1));
+  }
+  window.addEventListener('hashchange',visit);
   $('start').hidden=true;
   document.querySelector('main').hidden=false;
-  load(location.hash.slice(1));
+  visit();
 })();

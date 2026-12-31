@@ -24,6 +24,7 @@ async function run(){
     assert.equal(data.result.source,!!morale.voices&&process.platform==='win32');
     assert.equal(!!data.lengths,!!morale.voices);
     assert.deepEqual(data.measurement,morale.voices?.measurement??null);
+    assert.deepEqual(data.conflicts,morale.voices?require('./check-conflicts.cjs').cached():null);
     assert.equal(data.result.rows,19254);
     assert.equal(data.result.traces,3082);
     if(morale.voices)assert.deepEqual(data.lengths,Array.from({length:7},(_,i)=>morale.voices.frames['sw_1_'+(i+1)]));
@@ -162,7 +163,24 @@ async function run(){
     await nav('decline');
     await id('event').selectOption('mixed');
     await id('event').selectOption('Wavering');
-    await page.locator('summary').click();
+    assert.equal(await id('conflicts').isVisible(),!!data.conflicts);
+    assert.equal(await id('readerJump').isVisible(),!!data.conflicts);
+    if(data.conflicts){
+      const tables=await page.locator('#compares table').evaluateAll(set=>set.map(t=>
+        [...t.tBodies[0].rows].map(r=>[...r.querySelectorAll('td')].map(c=>c.textContent))));
+      assert((await value('agreement')).includes(data.conflicts.agreement.conflicts+'/168 readings'));
+      assert.deepEqual(tables,data.conflicts.results.map(({groups:[a,b,c,d]})=>
+        a.correct.map((n,i)=>[n+'/'+a.n,b.correct[i]+'/'+b.n,(c.wrong[i]+d.wrong[i])+'/'+(c.n+d.n)])));
+      await page.locator('#conflicts summary').click();
+      assert(!await id('compares').isVisible());
+      const before=await value('scene');
+      await id('readerJump').click();
+      assert.equal(await value('scene'),before);
+      assert(await page.locator('#conflicts summary').evaluate(el=>document.activeElement===el));
+      if(process.argv.includes('--preview'))
+        await id('conflicts').screenshot({path:path.join(folder,'calls-conflicts-1440.png')});
+    }
+    await page.locator('#interpret summary').click();
     for(const width of widths)await checkWidth(width);
     await checkWidth(1440);
     for(let n=0;n<10;n++){
@@ -176,6 +194,11 @@ async function run(){
     for(let n=0;n<5;n++)await id('remove').click();
     assert(await id('remove').isDisabled());
     assert.equal(await page.locator('.quiet').count(),4);
+    if(data.conflicts){
+      await page.goto('about:blank');await page.goto(url+'#conflicts');
+      assert(await page.locator('#conflicts summary').evaluate(el=>el.getBoundingClientRect().top<innerHeight));
+      assert(await id('compares').isVisible());
+    }
     await page.goto(url+'#constructor');
     await page.waitForFunction(()=>document.querySelector('#scene').textContent==='Lost readings');
     const link=page.locator('header a');

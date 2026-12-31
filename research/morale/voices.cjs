@@ -38,16 +38,20 @@ function verifyOcr(result){
   measure(result.pairs);
   return result;
 }
-function probe(){
+function readSynthetic(font=null){
   assert.equal(process.platform,'win32');
-  const id=identity();
+  assert(font===null||[0,1,2].includes(font));
+  const args=font===null?[]:['-ConflictFont',String(font)];
   const {spawnSync}=require('node:child_process');
   const exe=path.join(process.env.SystemRoot,'System32/WindowsPowerShell/v1.0/powershell.exe');
-  const command=spawnSync(exe,['-NoProfile','-NonInteractive','-File',path.join(__dirname,'check-ocr.ps1')],
+  const command=spawnSync(exe,['-NoProfile','-NonInteractive','-File',path.join(__dirname,'check-ocr.ps1'),'-BelowNormal',...args],
     {windowsHide:true,timeout:105000,maxBuffer:64000,encoding:'utf8'});
   if(command.error)throw command.error;
   assert.equal(command.status,0,command.stderr.slice(0,1500));
-  const lines=command.stdout.trim().split(/\r?\n/);
+  return command.stdout.trim().split(/\r?\n/);
+}
+function probe(){
+  const id=identity(),lines=readSynthetic();
   const pairs=lines.filter(line=>line.startsWith('pair,')).map(line=>{
     const [,group,...values]=line.split(',');
     assert(values.length===8&&values.every(s=>/^-?\d+$/.test(s)));
@@ -155,7 +159,7 @@ function inspect(tables){
   return {armies,roles,frames,banks,events,second,ocr,measurement,fast:trace(6),slow:trace(14),
     longest:Math.max(...lengths)/44100,over:lengths.filter(n=>n>44100*6).length};
 }
-module.exports={inspect,trace};
+module.exports={inspect,trace,identity,readSynthetic};
 if(require.main===module){
   const result=probe(),{groups,...timing}=measure(result.pairs);
   console.table(result.groups);

@@ -207,6 +207,7 @@ function compareSource(test){
 
 function check(source=false){
   require('./read-pairs.cjs').test();
+  require('./check-conflicts.cjs').test();
   const test=suite();
   if(source)compareSource(test);
   const held=test.boundary.replaceAll('1','').length;
@@ -230,7 +231,9 @@ function publish(voices,save){
       return frames;
     });
   }
-  const data=JSON.stringify({result,lengths,measurement:voices?.measurement??null}).replaceAll('<','\\u003c');
+  const conflicts=voices?require('./check-conflicts.cjs').cached():null;
+  if(conflicts)console.log('Separate context study • 1008 synthetic reads. No listener or capture.');
+  const data=JSON.stringify({result,lengths,measurement:voices?.measurement??null,conflicts}).replaceAll('<','\\u003c');
   // The checked-in page opens straight from a downloaded source folder.
   // Replace its local dependencies with inline, verified copies for the desk.
   const parts={rules:file('rules.js'),calls:file('calls.js'),app:file('calls-view.js'),styles:file('calls.css'),data};

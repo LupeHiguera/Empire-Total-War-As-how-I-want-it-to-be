@@ -140,6 +140,29 @@ Under **Which labels did the reader miss?**, switch between a single label and a
 
 Select a gap limit and zero, one or two missed requests. The simulated interval between completions is the number of timer periods times 520 ms plus the duration of the second read minus the first. A pair is unavailable if the first read still occupies the next chosen request. Each cell shows calls divided by available pairs. A call on the wrong label or on a mixed image counts as an error. A missing call on a clear image lowers the numerator. These trials omit the real capture, game load and timer scheduling. A measured duration here cannot establish how long a battle will take to report a change.
 
+#### Nearby text and spelling errors
+
+Two matching samples can reproduce the same reading error. One synthetic 12 px case returned Steady twice despite a separate Routing line. A follow-up tests competing words before any decision about when to play a cue. It leaves the four timing columns unchanged.
+
+* `node research/morale/check-conflicts.cjs --portable` tests the layout of all 1,008 numeric samples, including invalid indices, missing cases, duplicate rows and vetoes that invent a new state. No Windows reader is needed.
+* On Windows with the same reviewed source, run `node research/morale/check-conflicts.cjs` for the actual recognition experiment. The optional first argument is the Empire data directory when different from the default. The experiment runs three batches at below-normal priority, one at a time. Each has a 90-second limit for synthetic reading. Only numeric fixture rows and a source fingerprint go into `local/morale/label-conflicts.json`.
+* Rebuild with `node research/morale/check.cjs` and choose **Compare label filters** in the report or open `local/coordination/calls.html#conflicts`. If the matching results are absent the page omits the comparison. No game window or observer process is needed.
+
+[ConflictStudy.cs](ConflictStudy.cs) uses Georgia, Times New Roman and Arial on two backgrounds. It renders all seven states in memory at 10, 11, 12 and 16 px. Within each of these 168 cases, one image has a single label, another adds ordinary status text, and the third adds a competing label. The same bitmap goes through the current 2× enlargement and a separate 3× enlargement with high-quality bicubic interpolation. The processing order alternates. Both use the same pinned reader and exact detector. These are synthetic typography tests. They do not establish the game's font, sampling rate or performance during a battle.
+
+The **Alone** and **Context** columns count correct labels out of 168 each. A higher result is better. **False** counts accepted readings on conflicting images out of 168. A lower result is better. A missed competing word can cause a false result even when the main word is identified perfectly. The times include scaling, recognition and all proposed filters. They exclude drawing and any real game capture.
+
+| Filter | How it decides |
+|---|---|
+| Current | The pinned detector must return a recognized regular state. |
+| Exact veto | [LabelGuard.cs](LabelGuard.cs) can reject a second, unsupported state spelled correctly. |
+| Spelling veto | [ConflictGuard.cs](ConflictGuard.cs) also checks a different label within one insertion, deletion or substitution. For names of eight or more letters it allows up to two edits. It cannot supply a label or turn a rejection into an acceptance. |
+| One line | After the exact veto, require just one nonempty recognized line. This can silence legitimate calls beside ordinary text. |
+
+The last comparison requires both enlargements of each original image to give the same nonnegative result after the spelling veto. The test matches images by font, label, theme, size and surrounding text. Agreement on one image cannot replace the companion's second observation.
+
+The spelling veto can lose a genuine call. For instance, `Rousing` is a single substitution away from `Routing`. The fixture explicitly checks that failure along with clean labels, harmless context, duplicates and damaged spellings. These additional filters and the enlargement comparison are for evaluation only.
+
 #### Exact boundary and source comparison
 
 The local .NET Framework companion subtracts two `TimeSpan.TotalSeconds` values. The original notebook's integer comparison allowed the change from 7.720 s to 13.720 s. The source accepts a matching read at 13.721 s in that fixture. The updated baseline keeps this rounding behavior visible. The candidate compares elapsed ticks and accepts the change at 13.720 s.

@@ -1,6 +1,8 @@
 # Optional synthetic label test under Windows PowerShell 5.1 with .NET Framework 4.8.
 # Do not build or run the form, player, chooser or screen capture methods.
+param([ValidateRange(-1,2)][int]$ConflictFont = -1, [switch]$BelowNormal)
 $ErrorActionPreference = 'Stop'
+if ($BelowNormal) { [Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal' }
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $watch = Join-Path $root 'Sound\Brothers\CompanyWatch.cs'
 $bytes = [IO.File]::ReadAllBytes($watch)
@@ -21,9 +23,13 @@ if ($methods -match 'extern|DllImport|user32|SoundPlayer|CopyFromScreen|File\.|P
 }
 $methods = $methods.Replace('return Detect(String.Join', 'return Compare(String.Join')
 if (-not $methods.Contains('return Compare(String.Join')) { throw 'OCR result site changed.' }
-$test = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'LabelStudy.cs')).Replace('/* OBSERVER_METHODS */', $methods)
+$study = if ($ConflictFont -lt 0) { 'LabelStudy' } else { 'ConflictStudy' }
+$test = [IO.File]::ReadAllText((Join-Path $PSScriptRoot ($study + '.cs'))).Replace('/* OBSERVER_METHODS */', $methods)
 $guard = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'LabelGuard.cs'))
-$sourceCode = $test + [Environment]::NewLine + $guard.Replace('using System.Text.RegularExpressions;', '')
+$sources = @($test, $guard)
+if ($ConflictFont -ge 0) {
+    $sources += [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'ConflictGuard.cs'))
+}
 $kit = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Windows Kits\10\UnionMetadata'
 $api = Get-ChildItem -LiteralPath $kit -Directory -Filter '10.*' | Sort-Object Name -Descending | Select-Object -First 1
 $rt = Get-ChildItem -LiteralPath "$env:windir\Microsoft.NET\assembly\GAC_MSIL\System.Runtime.WindowsRuntime" -Recurse -Filter 'System.Runtime.WindowsRuntime.dll' | Select-Object -First 1
@@ -37,10 +43,10 @@ $settings.GenerateInMemory = $true
 $settings.CoreAssemblyFileName = [object].Assembly.Location
 $settings.CompilerOptions = '/platform:x64'
 foreach ($lib in $libs) { [void]$settings.ReferencedAssemblies.Add($lib) }
-try { $build = $compiler.CompileAssemblyFromSource($settings, [string[]]@($sourceCode)) }
+try { $build = $compiler.CompileAssemblyFromSource($settings, [string[]]$sources) }
 finally { $compiler.Dispose() }
 if ($build.Errors.HasErrors) { throw (($build.Errors | ForEach-Object { $_.ToString() }) -join [Environment]::NewLine) }
-$type = $build.CompiledAssembly.GetType('LabelStudy', $true)
-$run = $type::Run()
+$type = $build.CompiledAssembly.GetType($study, $true)
+$run = if ($ConflictFont -lt 0) { $type::Run() } else { $type::Run($ConflictFont) }
 if (-not $run.Wait(90000)) { throw 'Synthetic label checks timed out.' }
 $run.Result

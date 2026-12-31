@@ -17,6 +17,7 @@ button:disabled{cursor:default;opacity:.5}
 header,.brand,.intro,.controls,.subhead,.legend,#examples,.editActions,.policy .name{display:flex;align-items:center;flex-wrap:wrap;gap:9px 15px}
 header{min-height:55px;border-bottom:2px solid var(--ink);padding:10px 0}
 header a{margin-left:auto;font-size:14px}
+#readerJump{font-size:14px;padding:5px 10px;color:var(--sea);border-color:var(--sea)}
 .brand,.stamp,.name,.edit label,.role span,th,.kicker{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.1em}
 .brand{font-size:12px;letter-spacing:.16em;gap:9px}
 .brand span{color:#8b652e}
@@ -98,11 +99,14 @@ aside h2{font-size:23px}
 .sim{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:12px}
 .sim label{font-weight:600;color:var(--sea)}
 .sim select{padding:5px 9px}
-:is(#latency,#accepted,#labels){margin-top:10px}
-:is(#latency,#accepted,#labels) :is(th,td){text-align:center;border-bottom:1px solid var(--line);padding:7px 2px}
-:is(#latency,#accepted,#labels) th:first-child{text-align:left;width:30%}
-#labels .pass,#latency .pass{background:#dfede7;color:#0b5648}
-#labels td.loss,#accepted td.loss,#latency .loss{background:var(--wash);color:var(--amber)}
+:is(#latency,#accepted,#labels,#conflicts table){margin-top:10px}
+:is(#latency,#accepted,#labels,#conflicts table) :is(th,td){text-align:center;border-bottom:1px solid var(--line);padding:7px 2px}
+:is(#latency,#accepted,#labels,#conflicts table) th:first-child{text-align:left;width:30%}
+#conflicts .pass,#labels .pass,#latency .pass{background:#dfede7;color:#0b5648}
+#conflicts td.loss,#labels td.loss,#accepted td.loss,#latency .loss{background:var(--wash);color:var(--amber)}
+#compares{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px;margin:15px 0}
+#compares h3{font-size:16px}
+#conflicts p{max-width:116ch}
 details{border-top:1px solid var(--line);padding:16px 0}
 summary{font-weight:650}
 ol{padding-left:23px}
@@ -121,6 +125,7 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding:
   #ages button small{font-size:11px}
 }
 @media(max-width:980px){
+  #compares{grid-template-columns:minmax(0,1fr)}
   .workspace{grid-template-columns:1fr}
   aside{position:static}
   #calls{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -154,8 +159,8 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding:
 @media(max-width:540px){
   main{width:93%}
   .controls label{justify-content:space-between;width:100%}
-  :is(#latency,#accepted,#labels) thead th{font-size:10px;letter-spacing:0}
-  :is(#latency,#accepted,#labels) tbody th{font-size:12px}
+  :is(#latency,#accepted,#labels,#conflicts table) thead th{font-size:10px;letter-spacing:0}
+  :is(#latency,#accepted,#labels,#conflicts table) tbody th{font-size:12px}
   .brand{font-size:10px;letter-spacing:.08em;gap:6px}
   header a{font-size:13px}
   .subhead h2,h2{font-size:22px}

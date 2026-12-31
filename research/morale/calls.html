@@ -14,6 +14,7 @@
     <div class="brand"><i aria-hidden="true"></i> Svea <span>/</span> Company Watch</div>
     <div class="role">Sweden · Line infantry <span>English labels</span></div>
     <a href="README.md">Research notes</a>
+    <button id="readerJump" aria-controls="conflicts" hidden>Compare label filters ↓</button>
   </header>
   <div class="intro">
     <h1>Which morale call gets through?</h1>
@@ -125,7 +126,15 @@
       </div>
     </section>
   </article>
-  <details>
+  <details id="conflicts" hidden open>
+    <summary>What happens when other words appear in the same sample?</summary>
+    <p>This separate check measures recognition before the two-read rule. It uses 504 synthetic images at each enlargement. Alone and Context count correct readings without and with other status text. False counts unwanted readings when two morale labels appear together. Each row applies the same filter at both sizes.</p>
+    <div id="compares"></div>
+    <p id="spellingNote"></p>
+    <p id="agreement"></p>
+    <p>The spelling veto can discard a suspected conflict but cannot supply a missing call. It can also mistake Rousing for Routing. The one-line rule discards any image with multiple recognized lines. Both options are experimental.</p>
+  </details>
+  <details id="interpret">
     <summary>How to interpret the four columns</summary>
     <ol type="A">
       <li><b>Current</b> follows the companion’s English label and timing rules. A second identical reading can confirm a label even after a long gap with no sample.</li>
