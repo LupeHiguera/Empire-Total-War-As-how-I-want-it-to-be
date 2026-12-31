@@ -172,9 +172,10 @@ function checks(){
     ['Uppland menu, names and portraits',models,'models/euro_line_infantry_sweden/check-menu.cjs'],
     ['Uppland localization conflicts',models,'models/euro_line_infantry_sweden/check-card-names.cjs']);
   // Checks can rebuild individual comparison packs. Read only their final lists.
-  tests.push(['Closed display kit receipts',main,'coordination/check-receipts.cjs']);
+  tests.push(['Closed display kit receipts',main,'coordination/check-receipts.cjs'],
+    ['Battle evidence and first-cycle review',main,'coordination/evidence/check.cjs']);
   const results=[];
-  let kits;
+  let kits,queue;
   for(const [name,root,...args] of tests){
     const begin=Date.now();
     const absent=!root || !fs.existsSync(path.join(root,args[0])) ||
@@ -197,6 +198,14 @@ function checks(){
         detail+='\nCould not compare the local display kits.';status='FAIL';
       }
     }
+    if(args[0]==='coordination/evidence/check.cjs'&&status==='PASS'){
+      try{
+        queue=pending();
+        detail+='\n'+require(path.join(main,'coordination/evidence/build.cjs')).publish({at:new Date().toISOString(),queue,kits,results});
+      }catch{
+        detail+='\nCould not build the local evidence page from this inventory.';status='FAIL';
+      }
+    }
     console.log(status+'  '+name);
     if(status==='FAIL')console.error(detail);
     results.push({name,status,detail,ms:Date.now()-begin});
@@ -206,7 +215,7 @@ function checks(){
     unchanged?'Same file presence and hashes at both snapshots.':'Profile changed during checks. Investigate before launching.'});
   const overnight=require('./overnight/status.cjs');
   const readiness=overnight.snapshot();
-  const report={at:new Date().toISOString(),ms:Date.now()-started,results,kits,logs:displayReport(false),queue:pending(),readiness,
+  const report={at:new Date().toISOString(),ms:Date.now()-started,results,kits,logs:displayReport(false),queue:queue||pending(),readiness,
     summary:overnight.summary(readiness)};
   record({event:'checks',...report});
   const temp=path.join(guard.folder,randomUUID()+'.json');
@@ -225,6 +234,8 @@ function render(report) {
     '',report.summary||'','', '## Requests at check time',''];
   if(!report.queue.length)lines.push('No pending tests.');
   for(const row of report.queue)lines.push('- **'+row.name+'**  '+(row.note||jobs[row.name][0]).replace(/[<>\[\]*_]/g,'\\$&'));
+  if(report.results.some(r=>r.name==='Battle evidence and first-cycle review'&&r.status==='PASS'))
+    lines.push('','[Open the checklist and rank comparison](evidence.html)');
   if(report.kits)lines.push('','## Closed display kits','',
     'The newest saved receipt for each kit describes temporary files. It cannot prove a battle was loaded or identify what fired.','',
     ...require('./receipts.cjs').lines(report.kits).map(s=>'- '+s));

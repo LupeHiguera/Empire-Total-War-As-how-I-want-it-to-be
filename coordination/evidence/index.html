@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Battle evidence · Svea</title>
+<link rel="stylesheet" href="../../coordination/evidence/desk.css">
+<script type="application/json" id="data">{{payload}}</script>
+<script defer src="../../research/contact/signal.js"></script>
+<script defer src="../../coordination/evidence/review.js"></script>
+<script defer src="../../coordination/evidence/desk.js"></script>
+</head><body>
+<header>
+  <div class="wrap">
+    <div class="top"><a href="index.html">← &nbsp; Field report</a><span id="when"></span></div>
+    <div class="headline">
+      <div><small>Svea &nbsp; / &nbsp; Attended tests</small>
+        <h1>Battle evidence</h1>
+        <p>Follow the queue, record what you saw and check the opening fire against two saved battles.</p>
+      </div>
+      <a href="#fire" class="shortcut"><span>Österbottens &nbsp; ↓</span><strong id="paired"></strong><span id="scan"></span></a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+<noscript>This local field book needs JavaScript.</noscript>
+<section id="book" aria-labelledby="queueHeading">
+  <div class="split">
+    <div><small id="tally"></small><h2 id="queueHeading">What needs a look?</h2></div>
+    <div class="actions">
+      <input type="file" id="load" accept=".json" hidden>
+      <button id="restore">Load checklist</button>
+      <button id="save" class="primary">Save checklist</button>
+    </div>
+  </div>
+  <p class="quiet" id="persistence">Ticks record observations. Save a local copy before closing or reloading this page.</p>
+  <p id="feedback" role="status" hidden></p>
+  <div class="book">
+    <nav aria-label="Open requests" id="projects"></nav>
+    <article id="entry" aria-live="polite">
+      <div class="split"><h3 id="requestTitle"></h3><span id="receipt"></span></div>
+      <p id="request"></p>
+      <fieldset id="items"><legend>What have you checked?</legend></fieldset>
+      <label class="field" for="note">Field notes <span>· optional</span></label>
+      <textarea id="note" maxlength="900" rows="2" autocomplete="off" placeholder="What was visible, what changed, and what was unclear?"></textarea>
+      <aside id="coat" hidden>
+        <template id="plate-template"><a id="plate" target="_blank" rel="noopener noreferrer"><img width="1680" height="1060" alt="Enlarge the two coats. A has short gold tabs. B has yellow lapels and a folded yellow collar."></a></template>
+        <div><b>1775 grenadiers · separate uniform study</b><br>Uppland’s 1770 description supports a blue coat and yellow breeches. A is the showcase coat. B follows the description more closely at the chest and collar. The cap, shoulder trim and stocking colour remain open.</div>
+      </aside>
+      <div id="references" class="links"></div>
+    </article>
+  </div>
+</section>
+<section id="fire" aria-labelledby="fireHeading">
+  <div class="split">
+    <div><small>Österbottens &nbsp; / &nbsp; Late period</small><h2 id="fireHeading">Compare the opening fire</h2></div>
+    <button id="reset">Clear comparison</button>
+  </div>
+  <p class="quiet">Two fresh battles on Grassy Flatlands. A has Can Skirmish off, B has it on. Keep the same opponents and side of command.</p>
+  <div id="sets" role="group" aria-label="Choose a matchup"></div>
+  <div class="steps">
+    <article>
+      <small>01 &nbsp; / &nbsp; Saved setup</small>
+      <h3 id="armies"></h3>
+      <div id="cards"></div>
+      <p id="verdict" role="status"></p>
+      <p id="orders" class="quiet"></p>
+      <input type="file" id="files" multiple accept=".empire_replay" hidden>
+      <div class="actions"><button id="choose">Select two replays</button><div id="rosterLinks" class="links"></div></div>
+      <details><summary>What does a match establish?</summary>
+        <p>Both rosters, terrain, seats, strengths and Swedish rank assignments match. The paired unit keys differ by design. Other measured settings agree apart from Can Skirmish.</p>
+        <p>Order counts describe requests. You still need to check the period, approach, execution and playback speed. Refresh the offline checks after saving a new battle.</p>
+      </details>
+    </article>
+    <article>
+      <small>02 &nbsp; / &nbsp; Side view</small>
+      <h3>Mark the first cycle</h3>
+      <ol>
+        <li>Open both clips in Volley review. Draw three separate rank regions per clip and scan each one.</li>
+        <li>Mark the same start and stop in each. Use <b>In range</b> or <b>Fire order</b>, then <b>Contact</b> or <b>End cycle</b>.</li>
+        <li>Review the candidates. Choose <b>Visible flash</b> only when clear, then <b>Save timing notes</b>.</li>
+      </ol>
+      <div class="actions"><button class="primary" id="import">Load timing notes</button><div id="clipLink" class="links"></div></div>
+      <input type="file" id="clips" accept=".json" hidden>
+      <p id="quality" role="status"></p>
+    </article>
+  </div>
+  <article id="comparison">
+    <div><small>03 &nbsp; / &nbsp; First visible flash</small><h3 id="heading">Timing withheld</h3></div>
+    <p id="reason" role="status"></p>
+    <fieldset id="confirm" disabled autocomplete="off">
+      <legend>Confirm from your recordings</legend>
+      <label><input type="checkbox" id="runs">A and B show these two separate Late battles in the right slots.</label>
+      <label><input type="checkbox" id="first">Both windows span the first cycle. Each camera isolates the same ranks.</label>
+      <label><input type="checkbox" id="conditions">I checked approach, deployment, commands and real-time speed for both takes.</label>
+    </fieldset>
+    <div id="outcome" hidden>
+      <table><caption id="range"></caption>
+      <thead><tr><th>Rank</th><th>A · ms</th><th>B · ms</th><th>B − A · ms</th></tr></thead>
+      <tbody id="observations"></tbody></table>
+      <p class="quiet">Times run from the shared start cue. Each interval spans the preceding frame and the first confirmed flash. A positive difference means B appears later. A range crossing zero leaves the order open.</p>
+    </div>
+    <aside>Smoke, occlusion and missed frames can hide a shot. A missing observation cannot show that a rank held fire. Finish the second cycle separately.</aside>
+  </article>
+</section>
+<footer>Local review only. No game inputs, launch, queue changes or automatic storage. The checklist contains your ticks and text. Recordings, timing data and confirmations stay separate.</footer>
+</main></body></html>

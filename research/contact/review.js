@@ -28,6 +28,7 @@
   // A link from the range planner only sets the initial study. No plan,
   // recording, sample or inferred observation is transferred to either slot.
   const slots=location.hash==='#decks'?{a:slot('decks'),b:slot('decks')}:
+    location.hash==='#ranks'?{a:slot('ranks'),b:slot('ranks')}:
     location.hash==='#rally'?{a:slot('ranks',true,'a'),b:slot('ranks',true,'b')}:
     {a:slot('ranks',true),b:slot('ranks')};
   const hasNotes=d=>!!d.result||Object.keys(d.marks).length>0;
@@ -81,6 +82,7 @@
       d.media.removeAttribute('src');d.media.load();
     }
     if(d.url)URL.revokeObjectURL(d.url);
+    d.file=null;
   }
   function place(next){
     release(current);
@@ -95,7 +97,7 @@
     d.light=current.light;d.focus=current.focus;
     v.muted=true;v.defaultMuted=true;v.volume=0;v.playsInline=true;
     v.disableRemotePlayback=true;v.disablePictureInPicture=true;v.preload='auto';
-    d.media=v;d.url=URL.createObjectURL(file);
+    d.media=v;d.file=file;d.url=URL.createObjectURL(file);
     pending=d;controls();message('Reading local video…');
     const fail=()=>{
       if(pending!==d)return;
@@ -630,7 +632,23 @@
     chart();cycleReport();compare();controls();
     details();
   }
-  function notes(){
+  // A visible byte difference rules out a renamed copy. Two edits of the
+  // same battle can still differ. No filenames or fingerprints are exported.
+  async function compareMedia(a,b){
+    if(!a||!b)return 'unknown';
+    if(a.size!==b.size)return 'different';
+    const size=Math.min(a.size,65536);
+    try{
+      for(const start of new Set([0,Math.floor((a.size-size)/2),a.size-size])){
+        const read=async file=>new Uint8Array(await file.slice(start,start+size).arrayBuffer());
+        const left=await read(a),right=await read(b);
+        if(left.length!==size||right.length!==size)return 'unknown';
+        if(left.some((x,i)=>x!==right[i]))return 'different';
+      }
+      return 'indistinct';
+    }catch{return 'unknown';}
+  }
+  async function notes(){
     function record(d){
       if(!hasNotes(d))return null;
       const {source,mode,zones,result,reviews,marks}=d;
@@ -644,7 +662,9 @@
       a:record(a),b:record(b),manualComparison:sameStudy(a,b)?api.manualPair(a,b):[],
       cycleComparison:limited.rows?limited:null,
       comparison:pair?{anchor,rows:api.compare(a,b,anchor)}:null};
-    const url=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)+'\n'],{type:'application/json'}));
+    const snapshot=structuredClone(doc);
+    snapshot.mediaPair=await compareMedia(a.file,b.file);
+    const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)+'\n'],{type:'application/json'}));
     const link=document.createElement('a');link.href=url;link.download='Empire-review-'+Date.now()+'.json';link.click();
     setTimeout(()=>URL.revokeObjectURL(url),5000);
   }

@@ -37,7 +37,9 @@ async function test(){
       assert.equal(await kit.locator('p').textContent(),explanation(r));
       assert.deepEqual(await kit.locator('dd').allTextContents(),[r.previous||'—',r.current||'—']);
     }
-    await tab.locator('a.jump').click();
+    const hasDesk=json.results.some(t=>t.name==='Battle evidence and first-cycle review'&&t.status==='PASS');
+    assert.equal(await tab.locator('a[href="evidence.html"]').count(),Number(hasDesk));
+    await tab.locator('a.jump[href="#kits"]').click();
     assert(tab.url().endsWith('#kits'));
     assert(await tab.locator('#kit-title').evaluate(el=>{
       const box=el.getBoundingClientRect();return box.top>=0&&box.bottom<=innerHeight;

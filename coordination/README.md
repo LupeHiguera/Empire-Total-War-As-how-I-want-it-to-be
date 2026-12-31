@@ -4,6 +4,19 @@ Run **Empire-Tests.cmd** in the primary checkout for offline checks. The command
 
 Open the [interactive report](../local/coordination/index.html) to inspect a check, review the queue, or jump to a local preview. This report can include local paths and diagnostics. Keep it on this machine.
 
+### What evidence is still missing?
+
+Open [Battle evidence](../local/coordination/evidence.html) after the offline checks. It lists the current requests and gives each a short checklist. A tick means you looked at something. Write what happened in **Field notes**. **Save checklist** downloads a private JSON file. **Load checklist** restores unchanged requests and preserves projects you have edited in the current tab. A change to a linked firing or movement kit invalidates those earlier ticks. Other experiments may have no linked receipt, so record the exact build yourself. Closing the page clears unsaved notes. This page never updates the shared queue.
+
+For the [opening cycle](../local/coordination/evidence.html#fire), keep infantry, cavalry and reversed command roles separate.
+
+1. Save a new A and a new B replay from separate battles, then run the offline checks again. The existing inventory reads at most 48 replays and 32 MiB in all, with a 16 MiB limit per file. Matching uses the paired roster rules, terrain, strengths, rank assignments and settings. Repeated copies count once. The local catalog keeps SHA-256 fingerprints of eligible replay files. Keep the catalog and generated report private.
+2. A single unambiguous pair appears automatically. With multiple choices or incomplete coverage, pick the two files together. The browser matches their bytes to the scan, in either order. Swapping sides, changing the strength or adding another measured setting can prevent a match. Unavailable, unsupported or deferred files leave the evidence open.
+3. Load the two side views into [empty rank slots](../research/contact/index.html#ranks). Follow the [frame review guide](../research/contact/README.md). Export **Save timing notes** and use **Load timing notes** in Battle evidence. The viewer compares bounded samples to catch renamed copies. You still need to identify the battles and confirm the first cycle, commands, approach and speed yourself. Two cuts from one recording can look like different files.
+4. Compare a rank only when both full windows have coverage and both first flashes are clear in the shared interval. The interval endpoints bound the observed change in clip time. They cannot establish a change to the engine. Keep the second cycle, kneeling and any retreat in the field notes. Changing matchups clears the clip review. Confirmations and timing data are excluded from checklist downloads.
+
+Run `node coordination/evidence/check.cjs` for fixture checks. After the shared suite, `node coordination/evidence/check-browser.cjs` with Playwright and Chrome tests the local pages, video export, replays and checklist together. Both use synthetic data for the timing comparisons.
+
 ### Which build was staged?
 
 The [closed session comparison](../local/coordination/index.html#kits) tracks six tests. These cover the full Uppland regiment, the Swedish firing pair, the movement cards, the standing reload study, the louder replies and the combined Uppland and sound test. Compare the revision from the latest closed session for each kit with the current local build. A pack can change while the named setups stay exactly the same. The receipt records staging. It cannot establish which battle loaded, how a model looked or which ranks fired.

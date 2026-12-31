@@ -29,6 +29,12 @@ Use existing clips of the game window alone. MP4 and WebM require a compatible d
 - **Reforming.** Use the same turn and frontage in each run. Choose a consistent definition of **Halt**, for example when the body of the line stops. Mark **Line formed** when the last visible stragglers settle and **First aim** when barrels start to level. A negative **Line formed → First aim** means aiming began earlier. Manual timing works even if there is no usable flash. **First flash → Reload end** measures the visible interval you marked. Animation, ammunition and the engine reload timer can differ.
 - **Naval fire.** Use three distinguishable bands on one side. Mark **Order**, **In range**, **First flash**, **First impact** and **Out of range** only where visible. Attribute impacts to a gun group only with separate evidence. Heel, waves and turning can move ports between areas. Leave a missing deck unconfirmed.
 
+### Take an opening cycle to the field report
+
+[Start with two empty rank slots](index.html#ranks) to avoid mixing a practice example into a battle review. Put the control in A and the trial in B. Scan both with matching light and detail settings, mark the opening cycle and review the suggested flashes. Choose **Save timing notes**. After the offline checks, use **Load timing notes** on the [Battle evidence page](../../local/coordination/evidence.html#fire).
+
+The export adds `mediaPair` without including names, frames or media fingerprints. Different byte lengths establish a file difference. For equal sizes, the browser compares up to 64 KiB each at the start, middle and end of both clips. Identical samples leave the files indistinguishable. A file difference alone cannot establish separate battles. Older exports, manual marks without a scan, practice examples and unresolved copies cannot establish a matched timing comparison in the field report.
+
 ## One cycle at a time
 
 The [gun deck shortcut](index.html#decks) opens both slots empty in deck mode. The [sea trial planner](../../local/coordination/broadside.html#sea-plan) can suggest an ordinary grape comparison. On the Swedish trial hull, align **Upper** with the light guns, **Middle** with the 14 guns of the upper battery and **Lower** with the lower battery. The labels follow the three image regions. The shortcut does not load a recording, select a ship or identify a deck for you.

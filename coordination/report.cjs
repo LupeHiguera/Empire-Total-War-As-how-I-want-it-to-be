@@ -95,10 +95,12 @@ function page(report,root,models){
   }).join('');
   const ship=url('local/naval/Sweden/Nordstjernan-Baltic.png');
   const replay=report.results.some(t=>t.name==='Saved setup inventory'&&t.status==='PASS')&&url('local/coordination/replays.html');
+  const desk=report.results.some(t=>t.name==='Battle evidence and first-cycle review'&&t.status==='PASS')&&url('local/coordination/evidence.html');
   const formation=report.results.some(t=>t.name==='Formation width and firing waits'&&t.status==='PASS')&&url('research/responsiveness/formation.html');
   const tokens={title:top,when:h(new Date(report.at).toLocaleString()),passed:count('PASS'),failed:count('FAIL'),skipped:count('SKIP'),
     kits:kitPanel(report.kits),
-    jump:report.kits?'<a class="jump" href="#kits">Compare staged builds ↓</a>':'',
+    jump:(desk?'<a class="jump" href="'+desk+'">Review battle evidence →</a>':'')+
+      (report.kits?'<a class="jump" href="#kits">Compare staged builds ↓</a>':''),
     formation:formation?'<a class="replays" href="'+formation+'">Try the short third rank &nbsp; →</a>':'',
     replay:replay?'<a class="replays" href="'+replay+'">Inspect saved armies and firing drills &nbsp; →</a>':'',
     img:ship?'<img alt="Nordstjernan model" src="'+ship+'">':'',summary:h(report.summary||'Offline only'),

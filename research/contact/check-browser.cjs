@@ -389,6 +389,25 @@ async function run(){
     assert.equal(await page.locator('#marks [aria-pressed=true]').count(),0);
     assert(await get('sequence').isHidden());
     assert.equal((await exportNotes()).a,null);
+    await page.goto('about:blank');
+    await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'#ranks');
+    const choose=async file=>{
+      await get('file').setInputFiles(file);
+      await page.waitForFunction(()=>!document.querySelector('#file').disabled,null,{timeout:14000});
+      assert.match(await read('status'),/Local recording/);
+      await mark('Halt');
+    };
+    for(const k of ['a','b']){
+      await click(k);assert(await get('export').isDisabled());
+      assert.equal(await get('mode').inputValue(),'ranks');
+      assert.match(await read('status'),/Choose a clip/);
+    }
+    await click('a');await choose(testFile);
+    assert.equal((await exportNotes()).mediaPair,'unknown');
+    await click('b');await choose({...testFile,name:'another-name.webm'});
+    assert.equal((await exportNotes()).mediaPair,'indistinct');
+    await choose({...testFile,buffer:await synthetic(page,'decks',true)});
+    assert.equal((await exportNotes()).mediaPair,'different');
     assert.deepEqual(errors,[]);
     console.log('Frame review • 11 widths, matched repeat signals, both layouts, empty deck slots, local A/B notes, cancellation and silent video. '+
       video.a.result.frames+' rank and '+cropped.b.result.frames+' deck samples, eight expected signals.');

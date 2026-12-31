@@ -114,9 +114,11 @@ function analyze(recordings,presets,land){
   };
 }
 function inventory(profile,land){
-  return analyze(scan(path.join(profile,'replays'),'.empire_replay',replay),
+  const pairs=require('../paired/evidence.cjs').collector();
+  const data=analyze(scan(path.join(profile,'replays'),'.empire_replay',pairs.parse),
     scan(path.join(profile,'battle_preferences'),'.empire_battle_preferences',preset,
       {maxFiles:64,maxBytes:2**22,maxFile:65536}),land);
+  return {...data,paired:pairs.finish()};
 }
 function summary(r){
   const count=(o,n)=>o.available?o.parsed+'/'+o.seen+' '+n+' parsed ('+o.unsupported+' unsupported, '+o.deferred+' deferred)':n+' unavailable';
