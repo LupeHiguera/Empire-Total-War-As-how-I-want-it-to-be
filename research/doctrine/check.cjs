@@ -464,4 +464,4 @@ for(const t of [original,alternate]){
 }
 
 // The standalone alignment study uses this exact model and the reviewer's timing marks.
-require('./check-alignment.cjs').check();
+require('./check-release.cjs').check();

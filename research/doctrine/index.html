@@ -462,7 +462,7 @@ const Drill = (() => {
       ['rank',time===Infinity?'No closing threat. Keep the ranks in sequence.':'Time remains for the rank sequence.'];
   }
   function simulate(patch={},rule='responsive',arrival){
-    if(!['responsive','formed','loaded','front','clock','lanes','file','fileRisk'].includes(rule))throw Error('Unknown comparison');
+    if(!['responsive','formed','loaded','front','clock','lanes','file','fileRisk','fileSingle'].includes(rule))throw Error('Unknown comparison');
     const s=settings(patch), command=staff(s), men=muster(s,command,arrival);
     const impact=contact(s), end=impact??130;
     const mounted=['horse','charge','turn'].includes(s.target);
@@ -475,7 +475,7 @@ const Drill = (() => {
     // An unfired file can receive a conditional call after a partial rank.
     // It never contributes to the main group's quorum or gets a separate shot.
     const leftBehind=new Set(),called=new Map();
-    let watch=null,fileWatch=null,opened=false;
+    let watch=null,fileWatch=null,permission=null,opened=false;
     let mode=null, reason='',due=command.signal, phase='',scope=[],withdrawn=false;
     const event=(at,kind,detail={})=>decisions.push({at,kind,mode,...detail});
     for(let t=0;t<=end;t++){
@@ -483,6 +483,27 @@ const Drill = (() => {
       const pending=men.filter(m=>waiting.has(m.id));
       const ranks=[...new Set(pending.map(m=>m.rank))];
       const group=()=>mode==='rank'?pending.filter(m=>m.rank===ranks[0]):pending;
+      // Optional drill. The rank's own signal authorizes one late shot.
+      // It expires on any approach, blocked lane or change of order. No
+      // new signal or reset of the next rank's due time is involved.
+      if(permission){
+        const {id,until,issued}=permission,m=men[id];
+        if(time!==Infinity||t>until||t>=due||mode!=='rank'||withdrawn||blocker(men,m,crouch,t)){
+          event(t,'cancel',{id,issued});
+          permission=null;
+        }else if(m.aim<=t&&m.loaded<=t&&m.formed<=t){
+          leftBehind.delete(id);
+          called.delete(id);
+          fired[id]=t;
+          crouch[id]=t+KNEEL;
+          event(t,'fire',{ids:[id],scope:[id],ready:1,need:1,closing:false,joined:[],wait:0,
+            rank:m.rank,trigger:'single',issued});
+          frames.push({phase:'fire',mode,reason:'One man finishes aiming on the original signal.',
+            due,ready:1,need:1,sent:1,joined:0,scope:[id]});
+          permission=null;
+          continue;
+        }
+      }
       let sent=0, need=0, ready=0, joined=0;
       scope=[];
       if(withdrawn)phase='withdraw';
@@ -562,6 +583,16 @@ const Drill = (() => {
             if(adaptive&&mode==='rank'&&!last&&allowed.length){
               for(const m of candidates)if(!allowed.includes(m))leftBehind.add(m.id);
             }
+            // Consider the same late men as the bounded rank pause. Give
+            // permission to just one, only when there is a unique candidate.
+            if(rule==='fileSingle'&&adaptive&&opened&&mode==='rank'&&ranks[0]===2&&
+                s.kneel&&time===Infinity&&allowed.length){
+              const ids=lateFiles(3);
+              if(ids.length===1){
+                permission={id:ids[0],issued:t,until:t+3};
+                event(t,'permit',permission);
+              }
+            }
             for(const m of candidates)waiting.delete(m.id);
             for(const m of allowed){
               fired[m.id]=t;
@@ -582,13 +613,16 @@ const Drill = (() => {
           // Alignment study only. On a stationary target give a late second
           // rank man up to three ticks to free a loaded rear musket. A new
           // approach cancels the pause. Never change the first discharge.
+          function lateFiles(limit){
+            return candidates.filter(m=>m.formed>0&&m.formed<=t&&m.loaded<=t&&m.aim>t&&
+              t-Math.max(m.formed,m.loaded)>=command.aim+2-limit&&
+              !blocker(men,m,crouch,t)&&pending.some(rear=>rear.rank===3&&rear.aim<=t&&
+                blocker(men,rear,crouch,t)?.id===m.id)).map(m=>m.id);
+          }
           function clearFile(){
             if(!fileWatch){
               const limit=3;
-              const ids=candidates.filter(m=>m.formed>0&&m.formed<=t&&m.loaded<=t&&m.aim>t&&
-                t-Math.max(m.formed,m.loaded)>=command.aim+2-limit&&
-                !blocker(men,m,crouch,t)&&pending.some(rear=>rear.rank===3&&rear.aim<=t&&
-                  blocker(men,rear,crouch,t)?.id===m.id)).map(m=>m.id);
+              const ids=lateFiles(limit);
               if(!ids.length)return false;
               fileWatch={ids,until:t+limit};
               event(t,'file',fileWatch);
@@ -643,7 +677,9 @@ const Drill = (() => {
     const m=run.men[id], frame=run.frames[t], shot=run.fired[id];
     const hit=blocker(run.men,m,run.crouch,t);
     const call=run.decisions.find(e=>e.kind==='call'&&e.ids.includes(id)&&e.arrival<=t);
-    const invited=call&&frame.phase!=='complete'&&!run.volleys.some(e=>e.at<=t&&e.closing);
+    const permit=run.rule==='fileSingle'&&run.decisions.some(e=>e.kind==='permit'&&e.id===id&&
+      e.at<=t&&t<=e.until&&!run.decisions.some(c=>c.kind==='cancel'&&c.id===id&&c.at<=t));
+    const invited=permit||call&&frame.phase!=='complete'&&!run.volleys.some(e=>e.at<=t&&e.closing);
     let state;
     if(shot!==null&&shot<=t){
       const low=run.crouch[id]<=t&&(run.impact===null||t<run.impact);

@@ -4,6 +4,8 @@ Open [the standalone comparison](index.html) locally. It runs without Empire, a 
 
 Start with [Last call](index.html#rally). Each formation opens with four shots at 3.0 seconds. At 7.1 seconds, four more men from the front join the second rank on one side. The two lines end on 10 and 6 shots. **The first flash time in each rank is identical.** [Compare the light pulses](../contact/index.html#rally) to see why observing only the first shot could miss the difference.
 
+[Can one man fire late?](#one-late-shot) tests a second option for the same exercise. Inspect a full rank pause alongside a single conditional shot.
+
 For a controlled short move, [compare one late file](#one-late-file) and test a bounded wait for a rear lane.
 
 ## Eleven useful comparisons
@@ -75,6 +77,38 @@ The default declines the extra pause against mounted targets, even stationary ri
 The automated check also sweeps 1,377 matched arrivals across 17 configurations, checking each firing lane, preparation time, kneel and strict cutoff. Counts include repeated controls. Run `node research/doctrine/check-alignment-browser.cjs --preview` after building to exercise the five experiments, soldier selection and real export route with two small, silent test clips at 17 layout widths. It uses the same local Playwright setup as the main study.
 
 To observe actual movement, follow the [matched recording procedure](../contact/README.md#check-a-short-move). Manual aim marks describe barrels starting to level. The model reports completion of preparation. Neither establishes an internal engine timer. The extra decision is limited to the offline comparison and has no effect on the deployed mod or the other eleven scenarios.
+
+## One late shot
+
+Run `node research/doctrine/check-release.cjs` from the project root. This builds both local comparisons, including `local/coordination/release.html`. The field report calls this one **Can one man fire late?**. Each column here has the same late file. Letters differ from the alignment page.
+
+| Column | Who waits |
+|---|---|
+| A · Wait for all | The line waits until every man has arrived. Loading and aiming can continue during the wait. |
+| B · Ready ranks | The ordinary automatic rule uses its readiness threshold and checks each shooter’s lane. |
+| C · Pause rank II | A brief wait for a man who can free the next rank. This comparison accepts the risk even with stationary horses. |
+| D · One late shot | The ready men fire on schedule. One man has permission to finish his shot on the original signal. |
+
+For D the first shot must already have happened. Only an automatic order with both drills learned, kneeling enabled and a stationary target can qualify. There must be exactly one eligible late man in the second rank. He must already have formed and loaded, be aiming with a clear lane, and be the obstacle in front of a prepared third rank man. The decision uses elapsed preparation and the maximum aim delay. Each tick checks his actual readiness and lane. Permission expires within three tenths, and an observed approach cancels it immediately. The next signal stays on the original clock. The usual closing response can still act later.
+
+Use **Play** or the clock to inspect the ranks. A striped disc marks a planned discharge that missed the selected deadline. The map compares D with any of the other columns. Click a cell to set both sliders, or use their arrow keys. Changing the deadline scores the same orders. It never warns the men of a future turn.
+
+| Local fragment | A · B · C · D | Watch |
+|---|---|---|
+| `#surprise` | 12 · 23 · 12 · 23 | With half a second less, the 2.9 s deadline excludes the whole paused rank. Change the slider to 0.4 s and both C and D reach 24. |
+| `#cancel` | 12 · 23 · 24 · 23 | At 3.0 s the horses move just as aim completes. D cancels the extra shot. C still releases its rank on the normal order. |
+| `#file` | 36 · 34 · 36 · 36 | D fires eleven at 3.2 s and one at 3.4 s. He kneels at 4.0 s. Rank III fires at 5.3 s, two tenths before C. |
+| `#charge` | 0 · 35 · 35 · 35 | The final arrival lands exactly at the brace cutoff. A tenth earlier, A reaches 35. |
+| `#lane` | 23 · 23 · 23 · 23 | Straight files restrict who can see past a standing man. |
+| `#reload` | 30 · 24 · 24 · 24 | With eight men still loading, waiting can help. |
+
+With 0.5 s less time, the 2,160 sudden turns give C 232 gains and 40 losses against B, a net loss of 100 shots. D has 200 gains and no losses against B, a net gain of 296. D can still lose to C, as the cancellation example shows. The 360 stationary infantry and 360 stationary horse examples each give D 120 gains against B. These are targeted cases near a timing boundary. They cannot estimate how often a situation occurs in actual battles.
+
+**D against C directly.** With the half-second shift D gains 444 shots across 40 plans, gives up 48 across 32, and ties the other 2,088. Those 396 additional discharges are concentrated in very few cases. With the original deadline D gives up 64 shots overall. At a full second early it gives up 56. Moving the deadline past another cluster of shots can change which option wins. Select a time under **One late shot against a rank pause** to compare all eleven cutoffs without adding the same plans together.
+
+The mixed series seeds 1,632 more draws with one to twelve unfinished reloads. It excludes 283 draws that put both delays on the same man, leaving 673 turns, 341 foot and 335 stationary horse plans. At the same earlier cutoff D gains 14 shots in nine of the 673 turns, with no losses against B. These counts exclude casualties, accuracy and subsequent cycles. No live order, shot permission or engine patch is provided.
+
+The checks compare all 36 shot times with B and check readiness, kneeling, line of sight, order timing, canceled permissions and duplicate shots. `node research/doctrine/check-release-browser.cjs --preview` exercises six scenarios in a local headless browser with Playwright, tests all three map choices and saves two private previews.
 
 ## What needs a battle
 

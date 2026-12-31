@@ -61,13 +61,17 @@ function page(report,root,models){
     ['30','Gunports','Compare the gun height and recoil','local/coordination/gunports.html'],
     ['31','Infantry','Should the line wait for one man?','local/coordination/alignment.html'],
     ['32','Sound','Which morale call gets through?','local/coordination/calls.html'],
-    ['33','Swedish audio','Hear the 30-second Uppland field session',field.pagePath]
+    ['33','Swedish audio','Hear the 30-second Uppland field session',field.pagePath],
+    ['34','Infantry','Can one man fire late?','local/coordination/release.html']
   ];
   const entries=options.map(([number,topic,label,file,base,example])=>{
     if(file===field.pagePath&&!field.eligible(report))return '';
     if(file==='local/coordination/alignment.html'&&
       !['Threat-aware infantry decisions','Local frame review for ranks and decks'].every(name=>
         report.results.some(r=>r.name===name&&r.status==='PASS')))return '';
+    if(file==='local/coordination/release.html'&&
+      !report.results.some(r=>r.name==='Threat-aware infantry decisions'&&r.status==='PASS'&&
+        r.detail?.includes('Single release •')))return '';
     if(file==='research/doctrine/index.html'&&
       !report.results.some(r=>r.name==='Threat-aware infantry decisions'&&r.status==='PASS'))return '';
     if(file==='local/coordination/reload.html'&&

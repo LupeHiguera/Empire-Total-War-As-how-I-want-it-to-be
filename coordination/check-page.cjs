@@ -11,6 +11,9 @@ assert(!page(example,root).includes('<script>'));
 const failed=page({...example,results:[{name:'Threat-aware infantry decisions',status:'FAIL'}]},root);
 assert(!failed.includes('doctrine/index.html'));
 assert(!failed.includes('alignment.html'));
+assert(!failed.includes('release.html'));
+const stale=page({...example,results:[{name:'Threat-aware infantry decisions',status:'PASS',detail:'Earlier model'}]},root);
+assert(!stale.includes('release.html'));
 assert(!failed.includes('calls.html'));
 assert(!failed.includes('sound/Uppland/Listen.html'));
 require('./field-audio.cjs').test();
@@ -84,6 +87,10 @@ async function test(){
     assert.equal(await doctrine.count(),Number(hasDoctrine));
     const hasReview=json.results.some(t=>t.name==='Local frame review for ranks and decks'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="../../research/contact/index.html"]').count(),Number(hasReview));
+    const hasRelease=json.results.some(t=>t.name==='Threat-aware infantry decisions'&&t.status==='PASS'&&
+      t.detail?.includes('Single release •'));
+    const release=tab.locator('a[href="release.html"]');
+    assert.equal(await release.count(),Number(hasRelease));
     const alignment=tab.locator('a[href="alignment.html"]');
     assert.equal(await alignment.count(),Number(hasDoctrine&&hasReview));
     await tab.locator('summary').first().click();
@@ -116,6 +123,11 @@ async function test(){
       await calls.click();
       assert.equal(await tab.locator('#calls .policy').count(),4);
       assert.match(await tab.locator('#finding').innerText(),/two missed checks/);
+      await tab.goBack();
+    }
+    if(hasRelease){
+      await release.click();
+      assert.deepEqual(await tab.locator('.counter b').allTextContents(),['12','23','12','23']);
       await tab.goBack();
     }
     if(hasDoctrine&&hasReview){

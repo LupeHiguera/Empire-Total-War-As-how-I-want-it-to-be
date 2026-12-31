@@ -29,7 +29,8 @@ function build(){
   const {D,M}=vm.runInContext('({D:Drill,M:Alignment})',context);
   return {D,M,page};
 }
-function save(page){
+function save(page,output='alignment.html'){
+  assert(['alignment.html','release.html'].includes(output));
   const root=fs.realpathSync(path.resolve(__dirname,'../..'));
   let dir=root;
   for(const name of ['local','coordination']){
@@ -37,7 +38,7 @@ function save(page){
     if(!fs.existsSync(dir))fs.mkdirSync(dir);
     assert(fs.lstatSync(dir).isDirectory()&&fs.realpathSync(dir)===dir);
   }
-  const dest=path.join(dir,'alignment.html'),previous=fs.lstatSync(dest,{throwIfNoEntry:false});
+  const dest=path.join(dir,output),previous=fs.lstatSync(dest,{throwIfNoEntry:false});
   if(previous){
     assert(previous.isFile()&&previous.nlink===1&&previous.size<1024*1024);
     if(fs.readFileSync(dest,'utf8')===page)return;
@@ -178,7 +179,7 @@ function verifyModel(D,M){
 
 // Deliberately place each late musketeer close to the release threshold.
 // These are boundary cases, not estimates of their frequency in Empire.
-function checkCavalry(D){
+function checkCavalry(D,observe){
   const crews=[{training:'veteran',morale:100},{training:'veteran',morale:80},{},
     {training:'trained',officers:1,ncos:4,morale:55},
     {training:'recruit',officers:2,ncos:6,morale:20}];
@@ -193,6 +194,7 @@ function checkCavalry(D){
         const s={...crew,target,travel,forming:1,loading:0,stagger:false,kneel:true};
         const plan=rule=>D.simulate(s,rule,{id,at});
         const current=plan('responsive'),guarded=plan('file'),open=plan('fileRisk');
+        observe?.(D,s,{id,at},current,open);
         count(row,'cases');
         assert.equal(current.volleys[0]?.at,guarded.volleys[0]?.at);
         assert.equal(current.volleys[0]?.at,open.volleys[0]?.at);
@@ -288,11 +290,12 @@ function verifyNotes(M){
   }
   return invalid.length;
 }
-function check(){
+function check(observe){
   const {D,M,page}=build(),result=verifyModel(D,M),rejected=verifyNotes(M);
-  console.log(checkCavalry(D));
+  console.log(checkCavalry(D,observe));
   save(page);
   console.log('Alignment • '+result+' '+rejected+' invalid movement notes withheld. Local alignment.html ready.');
+  return {D,M};
 }
 if(require.main===module)check();
-module.exports={check,build,fixture};
+module.exports={check,build,fixture,save};
