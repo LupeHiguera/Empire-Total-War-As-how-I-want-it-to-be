@@ -11,6 +11,9 @@ assert(!page(example,root).includes('<script>'));
 const failed=page({...example,results:[{name:'Threat-aware infantry decisions',status:'FAIL'}]},root);
 assert(!failed.includes('doctrine/index.html'));
 assert(!failed.includes('alignment.html'));
+assert(!failed.includes('calls.html'));
+assert(!failed.includes('sound/Uppland/Listen.html'));
+require('./field-audio.cjs').test();
 for(const name of ['Threat-aware infantry decisions','Local frame review for ranks and decks']){
   assert(!page({...example,results:[{name,status:'PASS'}]},root).includes('alignment.html'));
 }
@@ -64,6 +67,11 @@ async function test(){
     assert.equal(await tab.locator('a[href="company.html"]').count(),Number(hasCompany));
     const hasMorale=json.results.some(t=>t.name==='Morale, cavalry contact and recovery'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="morale.html"]').count(),Number(hasMorale));
+    // Verify the local address without opening the listening page.
+    const session=tab.locator('a[href="../sound/Uppland/Listen.html"]');
+    assert.equal(await session.count(),Number(require('./field-audio.cjs').eligible(json)));
+    const calls=tab.locator('a[href="calls.html"]');
+    assert.equal(await calls.count(),Number(hasMorale));
     const hasPair=json.results.some(t=>t.name==='Paired Swedish firing and recovery'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="paired.html"]').count(),Number(hasPair));
     const hasMovement=json.results.some(t=>t.name==='Swedish movement cards and guard poses'&&t.status==='PASS');
@@ -102,6 +110,12 @@ async function test(){
       assert.equal(await tab.textContent('#count0'),'10');
       assert.equal(await tab.textContent('#count1'),'6');
       assert.equal(await tab.locator('#shots .later').count(),1);
+      await tab.goBack();
+    }
+    if(hasMorale){
+      await calls.click();
+      assert.equal(await tab.locator('#calls .policy').count(),4);
+      assert.match(await tab.locator('#finding').innerText(),/two missed checks/);
       await tab.goBack();
     }
     if(hasDoctrine&&hasReview){

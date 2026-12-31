@@ -20,6 +20,7 @@ function kitPanel(kits){
     (warning?'<aside>'+h(warning)+'</aside>':'')+'<div class="kit-grid">'+tiles+'</div></section>';
 }
 function page(report,root,models){
+  const field=require('./field-audio.cjs');
   const folder=path.join(root,'local/coordination');
   const url=(relative,base=root)=>{
     if(!base)return '';
@@ -58,9 +59,12 @@ function page(report,root,models){
     ['28','Movement','Compare ready poses and movement cards','local/coordination/movement.html'],
     ['29','Reload','Tell the two standing motions apart','local/coordination/reload.html'],
     ['30','Gunports','Compare the gun height and recoil','local/coordination/gunports.html'],
-    ['31','Infantry','Should the line wait for one man?','local/coordination/alignment.html']
+    ['31','Infantry','Should the line wait for one man?','local/coordination/alignment.html'],
+    ['32','Sound','Which morale call gets through?','local/coordination/calls.html'],
+    ['33','Swedish audio','Hear the 30-second Uppland field session',field.pagePath]
   ];
   const entries=options.map(([number,topic,label,file,base,example])=>{
+    if(file===field.pagePath&&!field.eligible(report))return '';
     if(file==='local/coordination/alignment.html'&&
       !['Threat-aware infantry decisions','Local frame review for ranks and decks'].every(name=>
         report.results.some(r=>r.name===name&&r.status==='PASS')))return '';
@@ -76,7 +80,7 @@ function page(report,root,models){
       !report.results.some(r=>r.name==='Musket sound cues and motion timing'&&r.status==='PASS'))return '';
     if(file==='local/coordination/company.html'&&
       !report.results.some(r=>r.name==='Kneeling reload joins and Swedish command roles'&&r.status==='PASS'))return '';
-    if(file==='local/coordination/morale.html'&&
+    if(['local/coordination/morale.html','local/coordination/calls.html'].includes(file)&&
       !report.results.some(r=>r.name==='Morale, cavalry contact and recovery'&&r.status==='PASS'))return '';
     if(file==='research/contact/index.html'&&
       !report.results.some(r=>r.name==='Local frame review for ranks and decks'&&r.status==='PASS'))return '';

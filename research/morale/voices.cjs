@@ -5,6 +5,7 @@ const {digest}=require('../../coordination/variant.cjs');
 const {root,local,save}=require('../company/local.cjs');
 const csv=require('../../coordination/csv.cjs');
 const {states,gates}=require('./rules.js');
+const {measure}=require('./read-pairs.cjs');
 const folder=path.join(root,'Sound');
 const source='Brothers/CompanyWatch.cs';
 const roles=['Militia','Line infantry','Grenadiers','Guards','Light infantry','Veteran','Artillery','Cavalry'];
@@ -34,6 +35,7 @@ function verifyOcr(result){
     if(group==='mixed'||group==='pairs')assert(after>=before);
     else assert(after<=before);
   }
+  measure(result.pairs);
   return result;
 }
 function probe(){
@@ -45,13 +47,19 @@ function probe(){
     {windowsHide:true,timeout:105000,maxBuffer:64000,encoding:'utf8'});
   if(command.error)throw command.error;
   assert.equal(command.status,0,command.stderr.slice(0,1500));
-  const groups=command.stdout.trim().split(/\r?\n/).map(line=>{
+  const lines=command.stdout.trim().split(/\r?\n/);
+  const pairs=lines.filter(line=>line.startsWith('pair,')).map(line=>{
+    const [,group,...values]=line.split(',');
+    assert(values.length===8&&values.every(s=>/^-?\d+$/.test(s)));
+    return [group,...values.map(Number)];
+  });
+  const groups=lines.filter(line=>!line.startsWith('pair,')).map(line=>{
     const [group,count,before,after,...tail]=line.split(',');
     assert(!tail.length);
     return {group,count:+count,before:+before,after:+after};
   });
-  const measured=verifyOcr({identity:id,groups});
-  save('morale/labels.json',JSON.stringify(measured,null,2)+'\n');
+  const measured=verifyOcr({identity:id,groups,pairs});
+  save('morale/label-pairs.json',JSON.stringify(measured,null,2)+'\n');
   return measured;
 }
 function wav(r){
@@ -136,16 +144,22 @@ function inspect(tables){
     }
     assert.equal(events.sw_6,'withdraw_gen');
   }
-  let ocr=null;
-  const file=path.join(local,'morale/labels.json');
+  let ocr=null,measurement=null;
+  const file=path.join(local,'morale/label-pairs.json');
   if(fs.existsSync(file)){
-    assert(fs.lstatSync(file).isFile()&&fs.statSync(file).size<10000);
+    assert(fs.lstatSync(file).isFile()&&fs.statSync(file).size<24576);
     const data=JSON.parse(fs.readFileSync(file,'utf8'));
-    if(data.identity===hash)ocr=verifyOcr(data).groups;
+    if(data.identity===hash){ocr=verifyOcr(data).groups;measurement=measure(data.pairs);}
   }
   const lengths=Object.values(frames);
-  return {armies,roles,frames,banks,events,second,ocr,fast:trace(6),slow:trace(14),
+  return {armies,roles,frames,banks,events,second,ocr,measurement,fast:trace(6),slow:trace(14),
     longest:Math.max(...lengths)/44100,over:lengths.filter(n=>n>44100*6).length};
 }
 module.exports={inspect,trace};
-if(require.main===module)console.table(probe().groups);
+if(require.main===module){
+  const result=probe(),{groups,...timing}=measure(result.pairs);
+  console.table(result.groups);
+  console.log('Warm synthetic reads in milliseconds',timing);
+  const j=require('./calls.js').ages.indexOf(1300);
+  for(const g of groups)console.log(g.name,JSON.stringify(g.results[j]));
+}

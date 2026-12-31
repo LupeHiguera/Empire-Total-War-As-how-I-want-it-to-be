@@ -62,3 +62,12 @@ if(fs.existsSync(path.join(dir,'../Revoice/Decisions.csv'))){
   for(const e of events)assert(Number(e.retained)>0&&Number(e.retained)<=Number(e.paths));
   console.log('Second Cast • all 989 choices map to their source roles and 501 bank/event pairs retain coverage.');
 }
+const field=require('./field-audio.cjs');
+field.test();
+try{
+  const matched=field.inspect();
+  if(matched)console.log(matched);
+}catch{
+  // A newer private demo should not hide the independent voice-bank checks.
+  console.log('Optional field session withheld. Run node coordination/field-audio.cjs to check the current preview.');
+}

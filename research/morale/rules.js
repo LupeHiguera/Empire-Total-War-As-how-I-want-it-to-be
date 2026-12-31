@@ -72,23 +72,49 @@ const moraleRules=(()=>{
     const side=working*5-nominal*3;
     return side<0?[table.guns[0]]:side>0?[0]:[table.guns[0],0];
   }
-  // The optional observer takes two matching readings. A mismatch resets
-  // the run. Silence does not clear the last spoken level.
-  function gates(readings){
-    let pending=null,last=null,count=0,accepted=-6000,previous=-1;
+  // Baseline follows the .NET Framework observer's TimeSpan.TotalSeconds.
+  // At exactly six seconds, subtracting two rounded clock values can land
+  // just below six. The proposed window compares the elapsed ticks instead.
+  const frameworkSeconds=ms=>ms*10000*1e-7;
+  function gateTrace(readings,windowMs=null){
+    if(windowMs!==null)integer(windowMs,1,6000);
+    let pending=null,last=null,count=0,accepted=null,previous=-1,observed=null;
     const result=[];
-    for(const {ms,name} of readings){
+    for(const {ms,name,kind='read'} of readings){
       integer(ms,0,86400000);
-      requireValue(ms>=previous&&(name===null||states.includes(name)));
+      requireValue(ms>=previous&&['read','skip','outside','reset'].includes(kind));
+      requireValue(name===null||kind==='read'&&states.includes(name));
       previous=ms;
-      if(name!==pending){pending=name;count=0;}
-      count++;
-      if(name===null||count<2||name===last||ms-accepted<6000)continue;
-      result.push({ms,name});
-      accepted=ms;last=name;
+      let reason,age=null;
+      if(kind==='reset'){
+        pending=last=observed=accepted=null;count=0;
+        reason='reset';
+      }else if(kind==='skip')reason='skip';
+      else if(name===null){
+        pending=null;count=0;
+        reason=kind==='outside'?'outside':'unclear';
+      }else if(windowMs!==null&&observed===ms)reason='duplicate';
+      else{
+        if(pending===name)age=ms-observed;
+        const expired=windowMs!==null&&age!==null&&age>windowMs;
+        observed=ms;
+        count=age===null||expired?1:count+1;
+        pending=name;
+        if(expired)reason='stale';
+        else if(count<2)reason='first';
+        else if(name===last)reason='repeat';
+        else if(accepted!==null&&ms-accepted<6000)reason='cooldown';
+        else if(windowMs===null&&accepted!==null&&frameworkSeconds(ms)-frameworkSeconds(accepted)<6)
+          reason='rounded';
+        else{reason='call';last=name;accepted=ms;}
+      }
+      result.push({ms,name,kind,reason,age,count,pending,last,accepted});
     }
     return result;
   }
-  return {training,states,oneStep,timers,rally,command,sector,contact,gunnery,gates};
+  function gates(readings){
+    return gateTrace(readings).filter(r=>r.reason==='call').map(({ms,name})=>({ms,name}));
+  }
+  return {training,states,oneStep,timers,rally,command,sector,contact,gunnery,gates,gateTrace};
 })();
 if(typeof module!=='undefined')module.exports=moraleRules;

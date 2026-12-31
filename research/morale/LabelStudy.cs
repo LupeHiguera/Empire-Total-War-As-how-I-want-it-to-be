@@ -64,6 +64,31 @@ public static class LabelStudy
         Summary.Add(group + "," + count + "," + before + "," + after);
     }
 
+    // Warm sequential reads of the same synthetic label. Include drawing,
+    // expansion, recognition and filtering, but no real screen capture.
+    private static async Task Measure(OcrEngine engine)
+    {
+        foreach (string scale in new string[] { "clear", "medium", "small", "retry" })
+        foreach (bool mixed in new bool[] { false, true })
+        for (int i = 0; i < Labels.Length; i++)
+        for (int theme = 0; theme < 2; theme++)
+        {
+            string group = scale + (mixed ? "Mixed" : "");
+            string text = (theme == 0 ? "Morale: " : "") + Labels[i] + (mixed ? "\nRouting" : "");
+            int size = scale == "clear" ? 16 : scale == "medium" ? 12 : 10;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            int a = await Draw(engine, text, size, theme == 1, scale == "retry");
+            clock.Stop();
+            long first = clock.Elapsed.Ticks;
+            int va = guarded;
+            clock.Restart();
+            int b = await Draw(engine, text, size, theme == 1, scale == "retry");
+            clock.Stop();
+            Summary.Add("pair," + group + "," + i + "," + theme + "," + a + "," + b + "," +
+                va + "," + guarded + "," + first + "," + clock.Elapsed.Ticks);
+        }
+    }
+
     public static async Task<string> Run()
     {
         var engine = Reader();
@@ -124,6 +149,7 @@ public static class LabelStudy
             if (guarded < 0) guardedPairs++;
         }
         Record("pairs", 21, pairs, guardedPairs);
+        await Measure(engine);
         return string.Join("\n", Summary);
     }
 }

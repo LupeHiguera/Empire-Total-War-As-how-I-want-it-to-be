@@ -86,9 +86,69 @@ Begin with an unchanged DarthMod baseline. Use only one reviewed local candidate
 
 With the matching local observer project, the comparison verifies the English labels, observer cue selection across 95 army entries and 16 banks, the 889 WAV headers, sample lengths and hashes, and the independent Seven event mapping if available. The UK bank lacks a militia role. The observer uses the manually chosen army and role. Its two matching reads and six-second gap can skip short states. Seven uses game orders. A Swedish Wavering cue in that collection follows a withdrawal event. Neither source proves a live connection to the internal score.
 
-`node research/morale/voices.cjs` optionally runs a separate, silent English recognition test on a Windows machine with the matching observer source, .NET Framework 4.8, Windows SDK metadata and the English OCR language. The script checks the observer source hash before compiling only the label, detector, gate, bitmap expansion and reader methods into an in-memory fixture. It draws synthetic labels in memory, checks the actual gate and writes aggregate counts under `local/morale/`. It never reads the screen, runs the form, selects a window, listens or plays anything. Rerun the main check to include matching results on the page. A source change requires a fresh review.
+`node research/morale/voices.cjs` optionally runs a separate, silent English recognition test on a Windows machine with the matching observer source, .NET Framework 4.8, Windows SDK metadata and the English OCR language. The script checks the observer source hash before compiling only the label, detector, gate, bitmap expansion and reader methods into an in-memory fixture. It draws synthetic labels in memory, checks the actual gate and saves aggregate counts, synthetic label indices and elapsed ticks in `local/morale/label-pairs.json`. It never reads the screen, runs the form, selects a window, listens or plays anything. Rerun the main check to include matching results on the page. A source change requires a fresh review.
 
 [LabelGuard.cs](LabelGuard.cs) is a standalone veto candidate. It keeps the original detector's accepted index unless an additional unsupported English state appears as a separate label. Routing, Shattered, Surrendered and Running amok appear in the installed English catalogue. There is no assumption about which hidden indices generate those words. The guard cannot reject a conflicting word OCR missed. The larger retry in the synthetic probe is a sensitivity comparison only.
+
+### Which morale call gets through?
+
+For a quick preview, open [calls.html](calls.html) directly from a downloaded checkout. Keep its neighboring scripts and stylesheet in place. All seven editable examples and delay comparisons run in the browser without the game or a build. No results from private sources are included in this preview.
+
+For the full local comparison, run `node research/morale/check.cjs` and open `local/coordination/calls.html` or field report item 32. This silent comparison keeps Sweden and Line infantry fixed throughout. The seven English labels stand in for text already recognized. No observer, screen sampling or playback runs. The earlier morale page still lets you choose an army and role.
+
+The companion requests a reading every 520 ms. Two matching readings can start a call. After that, the label must change and at least six seconds must have passed since acceptance. A call blocked during the quiet period is never queued. A new sample must arrive. The timer can skip a request while a read is busy.
+
+* **A · Current** reproduces the companion's pending label, last accepted call and clock. A skipped check leaves the pending reading intact. No label, conflicting regular labels and loss of focus break the pair without clearing call history. Stopping and rearming starts a new session.
+* **B · Label veto** tests [LabelGuard.cs](LabelGuard.cs) separately. A line such as Routing alongside Steady can prevent a spurious Steady call.
+* **C · Timing** tests [CallWindow.cs](CallWindow.cs). Two matching observations must finish no more than 1.300 seconds apart. The six-second comparison uses elapsed ticks. The proposed rule leaves both the requested polling interval and the minimum time between changes alone.
+* **D · Both** applies the veto first and then the proposed timing. All alternatives remain outside the companion. A suppressed call can leave a later, different call eligible.
+
+Choose a row to see the reason in each column. Change an input or the time since the previous reading. Later rows shift to preserve their spacing. Repeat inserts the same input 520 ms later. Remove also removes the interval leading into that row. Use the arrow keys in the table or select a call at the top. Reset restores the example. Edits stay in memory.
+
+| Example | What to look for |
+|---|---|
+| `#gap` · Lost readings | With no completed readings at 0.520 and 1.040 s, A accepts Steady at 1.560 s. C requires a fresh pair and accepts Broken at 2.600 s. Replace the first skip with a blank reading and compare. |
+| `#jitter` · Uneven timing | The first Confident reading finishes at 0.020 s, the second at 1.140 s. Reducing the allowed gap to 1.040 s suppresses the pair. |
+| `#mixed` · Two labels | Two Steady and Routing combinations produce Steady in A and C. B and D reject each mixture and keep Wavering at 1.560 s. |
+| `#decline` · Changing morale | Steady qualifies at 0.520 s. Several states pass during the six-second interval. Wavering qualifies at 6.760 s. |
+| `#boundary` · Exactly six seconds | A call at 2.040 s can defer the 8.040 s change until 8.560 s. C accepts the change at 8.040 s. |
+| `#focus` · Return to the game | A second Steady after a loss of focus stays silent. A stop and rearm allows it again. |
+| `#both` · Combined problems | A and B accept an old Steady pair. C accepts Shaken alongside Routing. Only D waits for two Wavering readings. |
+
+#### Why 1.300 seconds?
+
+A proposed compromise allows one missed request but rejects two. Nominal completions are 1.040 s apart after one miss and 1.560 s apart after two. Their midpoint allows 260 ms of variation in the difference between the two completion delays. A pair exactly on the limit qualifies.
+
+Each test varies the first and second reading delays independently over seven values, for 49 combinations per label. The narrower series uses 20–260 ms in 40 ms steps. The wider series uses 20–500 ms in 80 ms steps. Each timing is tested on all seven labels. The counts below are per label.
+
+| Reading delay | Pair limit | Accepted with one skipped request | Accepted with two |
+|---|---:|---:|---:|
+| 20–260 ms | 1.040 s | 28 | 0 |
+| 20–260 ms | 1.300 s | 49 | 0 |
+| 20–500 ms | 1.300 s | 43 | 6 |
+| 20–500 ms | 1.560 s | 49 | 28 |
+
+The wider ranges overlap. A timing rule alone cannot tell what happened between observations. These are deliberately varied input times, with no measured distribution of OCR or battle latency. The window is a proposal until observation can justify a preferred limit.
+
+#### Timing the local reader
+
+When the optional Windows probe has run, the second column in the comparison shows measured work on synthetic images. Run `node research/morale/voices.cjs` once and then `node research/morale/check.cjs`. This is separate from the grid above. It needs an installed English recognition engine and the reviewed companion source. Only the summaries enter the local page.
+
+The fixture makes 112 independent pairs in memory. Each of the seven labels appears on a dark background with a morale prefix and on a light background without one. It measures labels at 16, 12 and 10 px, and a 10 px trial that enlarges a negative read again. Every size is tested both alone and with a separate Routing label. Each warm read includes drawing, enlargement, recognition and filtering. Each duration is recorded in 100 ns units. The displayed percentiles use the nearest rank and separate the 168 ordinary reads from the 56 in the retry condition. The retry condition includes first-pass successes that needed no further enlargement.
+
+Under **Which labels did the reader miss?**, switch between a single label and a crop with Routing. For a label alone, a correct pair identifies the intended state twice before the timing test. With Routing, count the pairs where the same accepted state survives the veto twice. A nonzero count means a repeated recognition error could lead to a false call. Repeating a read on unchanged text is no guarantee that it will self-correct.
+
+Select a gap limit and zero, one or two missed requests. The simulated interval between completions is the number of timer periods times 520 ms plus the duration of the second read minus the first. A pair is unavailable if the first read still occupies the next chosen request. Each cell shows calls divided by available pairs. A call on the wrong label or on a mixed image counts as an error. A missing call on a clear image lowers the numerator. These trials omit the real capture, game load and timer scheduling. A measured duration here cannot establish how long a battle will take to report a change.
+
+#### Exact boundary and source comparison
+
+The local .NET Framework companion subtracts two `TimeSpan.TotalSeconds` values. The original notebook's integer comparison allowed the change from 7.720 s to 13.720 s. The source accepts a matching read at 13.721 s in that fixture. The updated baseline keeps this rounding behavior visible. The candidate compares elapsed ticks and accepts the change at 13.720 s.
+
+At 10,000 acceptance times from 520 to 10,519 ms, the baseline deferred 2,942 changes presented exactly six seconds later. No change passed one millisecond early. All remaining changes passed on the next read one millisecond later. The candidate accepted all 10,000 at exactly six seconds. The test targets this boundary. Ordinary 520 ms sampling rarely lands on the exact timestamp in this model.
+
+`node research/morale/check-calls.cjs` runs the portable rules without the game, installed tables, audio or browser. On Windows with the matching private source, add `--source` to compare 3,082 sequences and 19,254 rows including resets against the actual label and timing methods. The main morale check also makes this comparison when the private bank is available on Windows. The script verifies the observer source hash before compiling only the label list, detector and gate with the two proposals in a temporary .NET Framework fixture. It passes synthetic strings and timestamps through standard input. It never starts the watch application. The comparison is for the tested English vocabulary and times. It does not validate OCR, audible playback or engine triggers.
+
+`node research/morale/check-calls-browser.cjs --preview` checks seven examples, five timing options, editable traces, keyboard navigation and 19 layout widths with local Playwright and Chrome. Use `node research/morale/check-calls-browser.cjs --portable` to test the source preview without generating a report. The primary report can show measured recording lengths where available. A checkout without the optional library shows the portable timing model and leaves the lengths unavailable.
 
 ## Verification
 

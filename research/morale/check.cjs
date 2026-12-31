@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {study}=require('./source.cjs'),{report}=require('../company/local.cjs');
+const {study}=require('./source.cjs'),{report,save}=require('../company/local.cjs');
 const {build,recipes,encode,verify}=require('./build.cjs');
 const {inspect,trace}=require('./voices.cjs');
 const {states,training,oneStep,command,contact,gunnery,timers,rally,sector,gates}=require('./rules.js');
@@ -115,7 +115,11 @@ function readings(){
   const sample=([ms,name])=>({ms,name});
   const events=[[0,'Steady'],[520,'Steady'],[770,null],[1210,'Steady'],[6600,'Steady'],
     [7200,'Broken'],[7720,'Broken'],[8300,'Steady'],[13719,'Steady'],[13720,'Steady']].map(sample);
-  assert.deepEqual(gates(events),[events[1],events[6],events[9]]);
+  // The .NET seconds conversion rounds the 7.720 to 13.720 interval
+  // below six. The tick candidate accepts the last read at exactly six.
+  assert.deepEqual(gates(events),[events[1],events[6]]);
+  const after={ms:13721,name:'Steady'};
+  assert.deepEqual(gates([...events,after]),[events[1],events[6],after]);
   assert.deepEqual(trace(6).map(r=>r.ms),[520,6760,13000,19240]);
   assert.deepEqual(trace(14).map(r=>r.name),states);
   assert.equal(trace(1).length,0);
@@ -145,6 +149,7 @@ encounters(data);
 readings();
 const voices=inspect(data.tables);
 const manifest=trials();
+require('./check-calls.cjs').publish(voices,save);
 report('morale',{...data,steps,voices,version:manifest.version});
 console.log(steps+' visits to the ordinary state tables checked. 12 line regiments, six training levels and two ship gun thresholds.');
 console.log('Verified '+manifest.packs.length+' uninstalled local comparisons in '+manifest.version+
