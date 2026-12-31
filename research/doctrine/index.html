@@ -368,7 +368,13 @@ const Drill = (() => {
       cadence:18+Math.round(16*friction), grace:7+Math.round(12*friction),
       threshold:.6+.3*cohesion};
   }
-  function muster(s,staff){
+  function muster(s,staff,arrival){
+    // The matched alignment study can move one named file without
+    // reshuffling any reloads. Ordinary scenarios keep the sampled delays.
+    if(arrival!==undefined&&(
+      s.forming!==1||!Number.isInteger(arrival?.id)||arrival.id<0||arrival.id>=COUNT||
+      !Number.isInteger(arrival.at)||arrival.at<0||arrival.at>80
+    ))throw Error('Invalid single arrival');
     // Two disjoint, repeatable samples. A delayed soldier occupies his lane
     // throughout, even while he is moving. This errs on the side of holding.
     const slots=Array.from({length:COUNT},(_,id)=>(id*13+7)%COUNT);
@@ -384,8 +390,10 @@ const Drill = (() => {
     }
     return slots.map((slot,id)=>{
       const rank=1+Math.floor(id/FILES), file=1+id%FILES;
-      const formed=slot<s.forming?42+(slot%6)*7:0;
+      const formed=arrival===undefined?(slot<s.forming?42+(slot%6)*7:0):
+        (id===arrival.id?arrival.at:0);
       const loaded=slot>=COUNT-s.loading?39+(slot%7)*6:0;
+      if(loaded&&id===arrival?.id)throw Error('Arrival overlaps a reload');
       const aim=Math.max(formed,loaded)+staff.aim+id%3;
       const x=(file-1)*.85+(s.stagger?(rank-2)*.85/3:0);
       return {id,rank,file,x,formed,loaded,aim};
@@ -453,9 +461,9 @@ const Drill = (() => {
       ['volley','Rank sequence would run into the time reserved for melee.'] :
       ['rank',time===Infinity?'No closing threat. Keep the ranks in sequence.':'Time remains for the rank sequence.'];
   }
-  function simulate(patch={},rule='responsive'){
-    if(!['responsive','formed','loaded','front','clock','lanes'].includes(rule))throw Error('Unknown comparison');
-    const s=settings(patch), command=staff(s), men=muster(s,command);
+  function simulate(patch={},rule='responsive',arrival){
+    if(!['responsive','formed','loaded','front','clock','lanes','file','fileRisk'].includes(rule))throw Error('Unknown comparison');
+    const s=settings(patch), command=staff(s), men=muster(s,command,arrival);
     const impact=contact(s), end=impact??130;
     const mounted=['horse','charge','turn'].includes(s.target);
     const frontOnly=rule==='front'&&mounted;
@@ -467,7 +475,7 @@ const Drill = (() => {
     // An unfired file can receive a conditional call after a partial rank.
     // It never contributes to the main group's quorum or gets a separate shot.
     const leftBehind=new Set(),called=new Map();
-    let watch=null,opened=false;
+    let watch=null,fileWatch=null,opened=false;
     let mode=null, reason='',due=command.signal, phase='',scope=[],withdrawn=false;
     const event=(at,kind,detail={})=>decisions.push({at,kind,mode,...detail});
     for(let t=0;t<=end;t++){
@@ -542,7 +550,12 @@ const Drill = (() => {
           else if(t<gate)phase=rule;
           else if(!enough&&!lineReady&&!depleted&&!urgent)phase='gather';
           else if(!allowed.length&&!skip)phase=prepared.length?'blocked':'gather';
-          else if(close&&allowed.length&&steady())phase='steady';
+          // A stationary horse can move without warning. The usual file
+          // rule declines that risk. The separate reference accepts it.
+          else if((rule==='fileRisk'||rule==='file'&&!mounted)&&adaptive&&opened&&mode==='rank'&&ranks[0]===2&&
+              s.kneel&&time===Infinity&&allowed.length&&clearFile())phase='file';
+          // A change of course must not stack the closing pause on this one.
+          else if(close&&allowed.length&&!fileWatch&&steady())phase='steady';
           else{
             const extra=close&&allowed.length?men.filter(m=>called.get(m.id)<=t&&
               m.aim<=t&&!blocker(men,m,crouch,t)):[];
@@ -563,7 +576,24 @@ const Drill = (() => {
               rank:mode==='rank'?ranks[0]:null,trigger:enough?'quorum':lineReady?'line':urgent?'urgency':'wait limit'});
             if(sent)opened=true;
             watch=null;
+            fileWatch=null;
             due=t+command.cadence;
+          }
+          // Alignment study only. On a stationary target give a late second
+          // rank man up to three ticks to free a loaded rear musket. A new
+          // approach cancels the pause. Never change the first discharge.
+          function clearFile(){
+            if(!fileWatch){
+              const limit=3;
+              const ids=candidates.filter(m=>m.formed>0&&m.formed<=t&&m.loaded<=t&&m.aim>t&&
+                t-Math.max(m.formed,m.loaded)>=command.aim+2-limit&&
+                !blocker(men,m,crouch,t)&&pending.some(rear=>rear.rank===3&&rear.aim<=t&&
+                  blocker(men,rear,crouch,t)?.id===m.id)).map(m=>m.id);
+              if(!ids.length)return false;
+              fileWatch={ids,until:t+limit};
+              event(t,'file',fileWatch);
+            }
+            return t<fileWatch.until&&fileWatch.ids.some(id=>men[id].aim>t);
           }
           // A single bounded pause, only for clear men already near the end
           // of aiming. Use elapsed preparation and the drill's upper bound.

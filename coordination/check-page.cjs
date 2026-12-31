@@ -10,6 +10,10 @@ const example={queue:[{name:'test',note:'<script>bad</script>'}],at:new Date(),r
 assert(!page(example,root).includes('<script>'));
 const failed=page({...example,results:[{name:'Threat-aware infantry decisions',status:'FAIL'}]},root);
 assert(!failed.includes('doctrine/index.html'));
+assert(!failed.includes('alignment.html'));
+for(const name of ['Threat-aware infantry decisions','Local frame review for ranks and decks']){
+  assert(!page({...example,results:[{name,status:'PASS'}]},root).includes('alignment.html'));
+}
 const malicious={state:'same',label:'<script>unsafe</script>',current:'<img src=x>',presets:1};
 const examplePage=page({...example,kits:{rows:[malicious]}},root);
 assert(!examplePage.includes('<script>')&&!examplePage.includes('<img src=x>'));
@@ -72,6 +76,8 @@ async function test(){
     assert.equal(await doctrine.count(),Number(hasDoctrine));
     const hasReview=json.results.some(t=>t.name==='Local frame review for ranks and decks'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="../../research/contact/index.html"]').count(),Number(hasReview));
+    const alignment=tab.locator('a[href="alignment.html"]');
+    assert.equal(await alignment.count(),Number(hasDoctrine&&hasReview));
     await tab.locator('summary').first().click();
     assert(await tab.locator('pre').first().isVisible());
     await tab.locator('summary').first().click();
@@ -96,6 +102,11 @@ async function test(){
       assert.equal(await tab.textContent('#count0'),'10');
       assert.equal(await tab.textContent('#count1'),'6');
       assert.equal(await tab.locator('#shots .later').count(),1);
+      await tab.goBack();
+    }
+    if(hasDoctrine&&hasReview){
+      await alignment.click();
+      assert.deepEqual(await tab.locator('#boards .total b').allTextContents(),['36','36','34','36']);
       await tab.goBack();
     }
     if(json.results.some(t=>t.name==='Saved setup inventory'&&t.status==='PASS')){

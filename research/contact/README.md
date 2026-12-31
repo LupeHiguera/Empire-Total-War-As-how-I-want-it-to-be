@@ -29,6 +29,17 @@ Use existing clips of the game window alone. MP4 and WebM require a compatible d
 - **Reforming.** Use the same turn and frontage in each run. Choose a consistent definition of **Halt**, for example when the body of the line stops. Mark **Line formed** when the last visible stragglers settle and **First aim** when barrels start to level. A negative **Line formed → First aim** means aiming began earlier. Manual timing works even if there is no usable flash. **First flash → Reload end** measures the visible interval you marked. Animation, ammunition and the engine reload timer can differ.
 - **Naval fire.** Use three distinguishable bands on one side. Mark **Order**, **In range**, **First flash**, **First impact** and **Out of range** only where visible. Attribute impacts to a gun group only with separate evidence. Heel, waves and turning can move ports between areas. Leave a missing deck unconfirmed.
 
+### Check a short move
+
+Use a separate pair for the alignment question. A and B use the **same card and firing variant**. Comparing different cards here would confound movement with equipment or drill. Leave the scheduled Can Skirmish comparison separate.
+
+1. Choose two fresh, fully loaded openings at the same speed, frontage, strength, drill, period, target and viewing angle. A starts formed. B finishes a short, straight move. Keep fire at will off until the explicit order. Give it only after the body has halted and the target is in range.
+2. In [Volley review](index.html#ranks), mark **In range**, **Fire order**, **First flash** and **End cycle** or **Contact** in each clip. In B mark **Halt** for the main body and **Line formed** for the last visible man. Add **First aim** and **Reload end** only when clear. Omit reload completion if melee prevents observing it. A missing required mark leaves the comparison open.
+3. Save timing notes for both slots together. Run `node research/doctrine/check-alignment.cjs`, open `local/coordination/alignment.html#recordings` and load those notes. The reader uses the manual marks alone. A scan is optional. Two distinguishable files cannot establish two fresh battles, so confirm the match before reading the result.
+4. Choose a conservative uncertainty per mark. At ±50 ms, comparing a flash with the last arrival allows ±100 ms. Comparing the two order-to-flash intervals allows ±200 ms. Bounds touching zero leave the order unresolved. If a flash overlaps the order or end boundary, timing stays withheld.
+
+A flash clearly before the last visible arrival would count against a strict visual wait in that opening. A later flash could reflect the signal, aim, loading, view or drill. Neither result reveals which rank fired or how the engine decided. See [the four simulated lines](../doctrine/README.md#one-late-file) for controlled examples.
+
 ### Take an opening cycle to the field report
 
 [Start with two empty rank slots](index.html#ranks) to avoid mixing a practice example into a battle review. Put the control in A and the trial in B. Scan both with matching light and detail settings, mark the opening cycle and review the suggested flashes. Choose **Save timing notes**. After the offline checks, use **Load timing notes** on the [Battle evidence page](../../local/coordination/evidence.html#fire).

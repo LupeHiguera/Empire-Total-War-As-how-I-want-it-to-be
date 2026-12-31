@@ -4,6 +4,8 @@ Open [the standalone comparison](index.html) locally. It runs without Empire, a 
 
 Start with [Last call](index.html#rally). Each formation opens with four shots at 3.0 seconds. At 7.1 seconds, four more men from the front join the second rank on one side. The two lines end on 10 and 6 shots. **The first flash time in each rank is identical.** [Compare the light pulses](../contact/index.html#rally) to see why observing only the first shot could miss the difference.
 
+For a controlled short move, [compare one late file](#one-late-file) and test a bounded wait for a rear lane.
+
 ## Eleven useful comparisons
 
 | Situation | What to try | Expected in this model |
@@ -46,6 +48,33 @@ Only the AI with both drills learned can call earlier ranks or add a pause. It h
 The standard pause leaves at least 0.3 s before bracing. With the option enabled, a delayed release must leave the allowance plus one more 0.1 s step. For example, a 0.5 s allowance requires 0.6 s of room. The extra step excludes a shot exactly on the deadline. The 0.6 s reserved for melee stays fixed. In Narrow escape, move contact 0.8 s earlier. Even a full second of allowance leaves only 10 shots on both sides because the unpaused release misses that deadline too.
 
 The signal delay represents travel through the line. Calls to different ranks can overlap. A call promises only permission. In the original 2,892 cases, 317 of 1,280 calls added no shot. In the shuffled set, 96 of 476 did the same. Men might still be loading or their signal might arrive after the group fired. These are simulated decisions. They do not trigger in-game audio.
+
+## One late file
+
+Run `node research/doctrine/check-alignment.cjs` from the repository root. Open `local/coordination/alignment.html` or choose **Should the line wait for one man?** in the local field report after the shared checks. The standalone page includes the same drill model as this study. Its timing exercise works without Empire or a recording.
+
+The clock starts at a fire order with the main body halted and the target in range. Move a single loaded man in file 6 from the start to any tenth through 8 seconds. The other 35 retain their positions and load schedules across all 81 arrivals. Training, morale and threat stay fixed within each comparison.
+
+- **A · Already formed** places the test man on the line at zero.
+- **B · Wait for all** allows everyone to prepare but blocks release until the last arrival.
+- **C · Ready ranks** uses the responsive rule in the main study. Each man must still be aimed and clear.
+- **D · Clear the file** adds one decision for the AI. Once the first rank has fired, a late man in rank II may be blocking a ready man in rank III. If the second rank can fire and kneel, it can wait up to three tenths for him. He must be in position, loaded, aiming, clear ahead and within three ticks of the drill’s maximum preparation time. The original budget cannot restart. A closing threat cancels this pause. It cannot stack with the closing pause on the same release.
+
+Try these links by appending the fragment to the local page address.
+
+| Experiment | A · B · C · D shots | What the difference means in this model |
+|---|---|---|
+| `#file` · Open a rear lane | 36 · 36 · 34 · 36 | C and D start at 1.1 s. D waits from 3.2 to 3.4 s for file 6. He kneels at 4.0 s and the man behind him fires at 5.5 s. Select that rear man to compare all four lines. |
+| `#charge` · Cavalry closing | 36 · 0 · 35 · 35 | The last arrival at 3.4 s meets the brace cutoff. Tap **−** once and B fires 35 at 3.3 s. Arrival is separate from being aimed. |
+| `#lane` · Kneel under charge | 24 · 23 · 23 · 23 | The late front man answers a later call at 3.2 s. His scheduled kneel falls beyond the firing window. |
+| `#reload` · Slow loaders | 27 · 30 · 24 · 24 | Waiting gives other men time to load. Set the loaders to zero and the totals become 36 · 33 · 33 · 33. |
+| `#surprise` · Sudden charge | 24 · 12 · 23 · 24 | This example deliberately permits D to pause against halted horse. Its second release lands at 2.9 s. With contact 0.5 s early the cutoff also falls at 2.9 s, leaving D with 12 while C keeps 23. Clear the checkbox and D keeps 23 at either deadline. |
+
+The default declines the extra pause against mounted targets, even stationary riders. In a stress test with five command profiles, all twelve files and six arrival offsets close to rank II’s scheduled release, the pause gained shots on 120 of 360 stationary infantry cases. The mounted guard forgoes the same gains against 360 halted cavalry cases. Across **2,160** sudden charges with one to six seconds of travel after the turn, the optional pause improved 264 on-time plans. When the same plans were scored half a second early, 232 improved but 40 lost shots, for a net loss of 100. The protected rule matched C in every mounted comparison. The study selects timing boundaries on purpose. These fractions cannot estimate battle frequency or outcomes.
+
+The automated check also sweeps 1,377 matched arrivals across 17 configurations, checking each firing lane, preparation time, kneel and strict cutoff. Counts include repeated controls. Run `node research/doctrine/check-alignment-browser.cjs --preview` after building to exercise the five experiments, soldier selection and real export route with two small, silent test clips at 17 layout widths. It uses the same local Playwright setup as the main study.
+
+To observe actual movement, follow the [matched recording procedure](../contact/README.md#check-a-short-move). Manual aim marks describe barrels starting to level. The model reports completion of preparation. Neither establishes an internal engine timer. The extra decision is limited to the offline comparison and has no effect on the deployed mod or the other eleven scenarios.
 
 ## What needs a battle
 

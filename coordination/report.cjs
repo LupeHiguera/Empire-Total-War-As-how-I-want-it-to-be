@@ -57,9 +57,13 @@ function page(report,root,models){
     ['27','Formation','Inspect 48 grenadiers','local/showcase/wing/index.html'],
     ['28','Movement','Compare ready poses and movement cards','local/coordination/movement.html'],
     ['29','Reload','Tell the two standing motions apart','local/coordination/reload.html'],
-    ['30','Gunports','Compare the gun height and recoil','local/coordination/gunports.html']
+    ['30','Gunports','Compare the gun height and recoil','local/coordination/gunports.html'],
+    ['31','Infantry','Should the line wait for one man?','local/coordination/alignment.html']
   ];
   const entries=options.map(([number,topic,label,file,base,example])=>{
+    if(file==='local/coordination/alignment.html'&&
+      !['Threat-aware infantry decisions','Local frame review for ranks and decks'].every(name=>
+        report.results.some(r=>r.name===name&&r.status==='PASS')))return '';
     if(file==='research/doctrine/index.html'&&
       !report.results.some(r=>r.name==='Threat-aware infantry decisions'&&r.status==='PASS'))return '';
     if(file==='local/coordination/reload.html'&&
