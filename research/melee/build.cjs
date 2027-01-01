@@ -121,6 +121,12 @@ function save(file,b){
   const tmp=destination+'.'+require('node:crypto').randomUUID()+'.tmp';
   fs.writeFileSync(tmp,b,{flag:'wx'});fs.renameSync(tmp,destination);
 }
+// A second offline comparison uses the same isolated equipment, database
+// row, private names, single action slot and cue bytes as this trial.
+function trialBytes(base,generated){
+  return archive.pack(new Map([[dbKey,base.db],[tableKey,base.table],
+    [fragmentKey,Buffer.from(base.trialText,'latin1')],[motionKey,generated],[cuesKey,base.triggers]]));
+}
 function build(){
   const handles=[];
   let base;
@@ -129,8 +135,7 @@ function build(){
   const generated=encode(base.spec,motion.frames);
   const mandatory=[[dbKey,base.db],[tableKey,base.table]];
   const control=archive.pack(new Map([...mandatory,[fragmentKey,Buffer.from(base.text,'latin1')]]));
-  const trial=archive.pack(new Map([...mandatory,[fragmentKey,Buffer.from(base.trialText,'latin1')],
-    [motionKey,generated],[cuesKey,base.triggers]]));
+  const trial=trialBytes(base,generated);
   assert.deepEqual(archive.diff(control,trial),{changed:[fragmentKey],added:[motionKey,cuesKey],removed:[]});
   verify(archive.unpack(control),base,false);verify(archive.unpack(trial),base,true);
   const verified=validate(base.spec,motion,decode(generated));
@@ -153,5 +158,5 @@ function build(){
   save('manifest.json',Buffer.from(JSON.stringify(manifest,null,2)+'\n'));
   return manifest;
 }
-module.exports={build,source,verify,home,motionKey,fragmentKey};
+module.exports={build,source,verify,home,motionKey,fragmentKey,trialBytes,mods:[...mods]};
 if(require.main===module)console.log(build().metrics);

@@ -68,14 +68,14 @@ function cursor(mesh,start=0){
   }
   return {u,f,s,skip,vec,props,indices,at:()=>p};
 }
-function body(mesh){
+function body(mesh,selectedNames=names){
   const {u,f,s,skip,vec,props,indices,at}=cursor(mesh);
   assert.equal(u(),0x12345678);assert.equal(u(),1);
   props();
   const list=Array.from({length:u()},()=>({name:s(),nv:u(),ni:u()})),out=[];
   for(const {name,nv,ni} of list){
     assert.equal(u(),nv);
-    const selected=names.includes(name);
+    const selected=selectedNames.includes(name);
     const vertices=[];
     for(let i=0;i<nv;i++){
       if(!selected){skip(32);skip(u()*32+16);continue}
@@ -90,7 +90,7 @@ function body(mesh){
     else skip(ni*4);
   }
   assert.equal(u(),0);assert.equal(at(),mesh.length);
-  assert.deepEqual(out.map(o=>o.name).sort(),[...names].sort());
+  assert.deepEqual(out.map(o=>o.name).sort(),[...selectedNames].sort());
   return out;
 }
 function attachment(mesh,name){
@@ -167,4 +167,4 @@ function load(options={}){
   const info={revision,pack:item.sha256,clip:movement,materialHashes,triangles,head,hat,weapon};
   return {info,materials,pose:f=>fit(parts,clip,f)};
 }
-module.exports={load,equipment,attachment,rigid,atlas,types,cursor};
+module.exports={load,body,equipment,attachment,rigid,atlas,types,cursor};

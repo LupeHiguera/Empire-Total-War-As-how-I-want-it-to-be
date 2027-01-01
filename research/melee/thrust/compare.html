@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>The bayonet thrust · Swedish infantry</title>
+<style>
+:root{color-scheme:light;--paper:#f7f4ec;--ink:#172b32;--soft:#4f6467;--rule:#d4d9d3;--a:#edaa6a;--b:#81e1d4;--navy:#102830;--rust:#9e5021;--sea:#00695e;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.45 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;accent-color:var(--sea)}
+button,select{font-size:.9rem;font-weight:600;min-height:39px;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:7px;padding:.42rem .82rem;cursor:pointer}
+button:hover,select:hover{background:#dcebe5}
+button[aria-pressed=true],#play{border-color:var(--navy);background:var(--navy);color:white}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #cb7026;outline-offset:3px}
+:disabled{cursor:default;opacity:.45}
+[hidden]{display:none!important}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.03em;line-height:1.08}
+h1{font-size:clamp(2.1rem,4.25vw,4.35rem)}
+h2{font-size:clamp(1.5rem,2.25vw,2.15rem)}
+h3{font-size:1.04rem}
+p{color:var(--soft)}
+a{color:var(--sea);font-weight:600;text-underline-offset:3px}
+main,header{width:min(94%,1480px);margin:auto}
+header,.title,.line,.controls,.head,.meter,.legend,.pair,.options{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+header,.title,.head,.meter{justify-content:space-between}
+header{padding:18px 0 13px;border-bottom:1px solid #cbd1ca;font-size:.9rem}
+.emblem{width:31px;height:32px;flex-shrink:0}
+.kicker{font-size:.74rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase}
+header .line{gap:12px}
+#stageLink a{color:#fff;background:#05665f;border-radius:6px;display:inline-block;padding:6px 12px;text-decoration:none;font-weight:600}
+#stageLink a:hover{background:#13464a}
+#dressLink{margin-right:5px}
+#dressLink:empty{display:none}
+.title{margin:22px 0;align-items:center}
+.title p{margin-top:.5rem;font-size:1.02rem;max-width:72ch}
+.pair{gap:4px;border:1px solid #cdd4ce;border-radius:10px;background:#efeee7;padding:4px}
+.pair button{padding:8px 15px;border:0}
+.panel{background:#fffef9;border:1px solid var(--rule);border-radius:15px;box-shadow:0 3px 15px #202e3406;overflow:hidden}
+.theater{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(360px,1fr);background:var(--navy);color:#fdf7e8}
+.scene,.focus{display:flex;flex-direction:column;min-width:0}
+.scene{background:radial-gradient(ellipse at 40% 45%,#254455,#112c39 62%,#0c2430)}
+.focus{background:#12282e;border-left:1px solid #365157}
+.theater .head{gap:10px;padding:15px 20px 0;min-height:50px}
+.theater .kicker{color:#c3d6d8;font-size:.7rem;letter-spacing:.12em}
+.theater button{border-color:#486165;color:#d7e5e3;border-radius:6px;min-height:32px;font-size:.8rem;padding:4px 10px}
+.theater button:hover{background:#28464b}
+.theater button[aria-pressed=true]{color:#143433;background:#d3eae5;border-color:#d3eae5}
+.theater .options{gap:4px}
+canvas{width:100%;display:block}
+#figure{flex:1 1 auto;height:clamp(330px,29vw,475px);min-height:0}
+#scope{height:clamp(184px,16vw,252px);flex:1 1 auto}
+.stageNote{font-size:.8rem;color:#b6cccf;padding:0 20px 15px;display:flex;gap:6px 20px;justify-content:space-between;flex-wrap:wrap}
+.focus .read{margin:0 20px;padding:13px 0 16px;border-top:1px solid #3b5358}
+.legend{gap:.8rem;font-size:.88rem;font-weight:600}
+.legend span,.metric strong,.note strong{white-space:nowrap}
+.legend .a,.legend .b{display:inline-flex;align-items:center;gap:6px}
+.legend .a:before,.legend .b:before{content:'';height:0;width:16px;display:inline-block;border-top:2px dashed currentColor}
+.legend .b:before{border-top-style:solid}
+.a{color:var(--a)}.b{color:var(--b)}
+.legend .a{color:var(--rust)}.legend .b{color:var(--sea)}
+.legend::before{content:attr(data-label);color:var(--soft);font-size:.8rem}
+.meter{margin-top:3px;gap:4px 18px}
+.meter strong{font:400 clamp(1.8rem,2.8vw,2.7rem)/1.24 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.meter small{font-size:.87rem}
+.read p{color:#ccdbd9;font-size:.9rem;line-height:1.4;margin-top:5px}
+#hint,#coatHint,#guardHint{min-height:2.8em}
+.limits{margin:12px 0 0;color:var(--soft);font-size:.92rem}
+@media(max-width:410px){
+  .pair{display:grid;grid-template-columns:1fr 1fr;width:100%}
+}
+@media(max-width:570px){
+  .pair{gap:1px;padding:3px}
+  .pair button{font-size:.8rem;padding-inline:8px}
+}
+@media(max-width:350px){
+  .pair button{font-size:.76rem;padding-inline:6px}
+  .meter{column-gap:6px}
+  .meter strong{font-size:1.5rem}
+  .meter small{font-size:.78rem}
+}
+.read b{color:#fff4d8;font-weight:600}
+.transport{padding:16px 20px 18px}
+.controls{justify-content:space-between;gap:12px}
+.controls .line{gap:6px}
+#play{min-width:5.5rem;background:#14594f;border-color:#14594f}
+#play:hover{background:#073d36}
+#prev,#next{min-width:40px;padding-inline:.5rem}
+#time{font-weight:700;min-width:5.25rem;text-align:center;font-size:.96rem}
+#speed{padding-right:5px}
+.jump{gap:5px}
+.jump button{font-size:.82rem;min-height:36px;padding:7px 10px}
+.jump .here{color:#07594e;border-color:#649992;background:#e8f4ef}
+.ruler{position:relative;margin-top:12px;padding:0 10px}
+#chart{height:64px}
+#scrub{position:absolute;bottom:-5px;left:0;right:0;width:100%;margin:0;cursor:ew-resize;height:23px}
+.axis{display:flex;justify-content:space-between;margin:7px 0 0;font-size:.75rem;color:var(--soft)}
+.lower{margin-top:27px}
+.section-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:.65rem 1rem;margin-bottom:13px}
+.section-title p{font-size:.92rem}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr)}
+.metric{padding:21px 24px}
+.metric+.metric{border-left:1px solid var(--rule)}
+.metric strong{font-family:var(--serif);font-size:clamp(1.6rem,2.25vw,2.3rem);font-weight:400;letter-spacing:-.02em}
+.metric .line{gap:8px;margin:4px 0}
+.metric p,.note p{font-size:.94rem}
+.rust{color:var(--rust)}.sea{color:var(--sea)}
+.metric .kicker,.note .kicker{color:var(--soft);letter-spacing:.08em}
+#fitDetail .panel{display:grid;grid-template-columns:minmax(320px,1.2fr) minmax(300px,1fr)}
+.note{padding:22px 25px}
+.note+.note{border-left:1px solid var(--rule);background:#f9faf5}
+.note p+p{margin-top:.6rem}
+.note .line{justify-content:space-between;margin:9px 0}
+.bars{display:grid;grid-template-columns:minmax(77px,auto) 1fr auto;align-items:center;column-gap:14px;row-gap:12px;margin:20px 0}
+.bar{position:relative;background:#e9ebe5;height:14px;border-radius:3px}
+.bar span{position:absolute;left:0;top:0;bottom:0;background:#248374;border-radius:3px}
+.bar i{position:absolute;height:22px;width:2px;top:-4px;background:var(--rust)}
+.note .marks{font-size:.84rem}
+#aim{max-width:100%;background:white}
+details{margin:18px 0 24px;padding:14px 20px}
+summary{cursor:pointer;font-weight:600}
+details p{font-size:.94rem;max-width:105ch;margin-top:.85rem}
+code{font-size:.86rem;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--rule);margin:25px 0;padding:13px 0;color:var(--soft);font-size:.9rem}
+@media(min-width:1800px){
+  html{font-size:clamp(18px,1vw,27px)}
+  main,header{width:min(85%,2490px)}
+  #figure{height:min(26vw,770px)}
+  #chart{height:4.2rem}
+  header{padding:1.1rem 0 .8rem}
+  .title{margin:1.5rem 0}
+  .theater .head{padding:.95rem 1.3rem 0}
+  .theater button,.jump button{padding:.4rem .68rem}
+  .focus .read{margin:0 1.25rem;padding:.8rem 0 1rem}
+  .transport{padding:1rem 1.25rem}
+  .metric,.note{padding:1.45rem}
+}
+@media(max-width:1060px){
+  .title{align-items:flex-end}
+  .title p{max-width:58ch}
+  .controls{justify-content:flex-start}
+  .theater{grid-template-columns:minmax(0,1.55fr) minmax(345px,1fr)}
+  .metric{padding:18px}
+}
+@media(max-width:850px){
+  .theater{display:flex;flex-direction:column}
+  .focus{border:0;border-top:1px solid #365157;display:grid;grid-template-columns:1.15fr 1fr;align-items:center}
+  .focus .head{grid-column:1/-1}
+  .focus .read{border-top:0;margin-left:5px}
+  #scope{height:192px}
+  #figure{height:clamp(245px,52vw,354px)}
+  .title{margin:16px 0}
+  .title p{max-width:100%}
+  .numbers{grid-template-columns:1fr}
+  .metric+.metric{border-left:0;border-top:1px solid var(--rule)}
+  #fitDetail .panel{grid-template-columns:1fr}
+  .note+.note{border-left:0;border-top:1px solid var(--rule)}
+}
+@media(max-width:570px){
+  main,header{width:94%}
+  header{padding-top:12px;gap:8px}
+  header .kicker{font-size:.64rem;letter-spacing:.11em}
+  header .line{gap:7px}
+  header a{font-size:.8rem}
+  .title p{font-size:.92rem;line-height:1.42;margin-bottom:3px}
+  .theater .head{padding:12px 13px 0;min-height:38px}
+  .theater button{font-size:.75rem;padding:5px 8px}
+  .theater .kicker{font-size:.62rem}
+  .stageNote{font-size:.73rem;padding:0 13px 10px}
+  .focus{display:flex;align-items:stretch}
+  .focus .read{padding:10px 0 13px;border-top:1px solid #3b5358;margin:0 14px}
+  #scope{height:160px}
+  #figure{height:clamp(209px,65vw,291px)}
+  .transport{padding:12px}
+  .controls,.controls .line{gap:5px}
+  .jump{margin-top:5px}
+  .jump button{padding:6px 7px;font-size:.76rem}
+  .controls button,.controls select{font-size:.78rem}
+  #play{min-width:3.7rem;padding:6px 8px}
+  #prev,#next{min-width:29px;padding:6px}
+  #speed{min-width:50px;padding:5px 2px}
+  #time{min-width:63px;font-size:.82rem}
+  .note{padding:15px}
+  .bars{column-gap:8px;grid-template-columns:auto 1fr auto}
+  .emblem{width:26px;height:26px}
+  .read p{font-size:.83rem}
+}
+@media(max-width:368px){
+  header .kicker{letter-spacing:.02em}
+  header a{font-size:.74rem}
+  .legend{font-size:.78rem}
+  .theater .head{gap:6px}
+  #figure{height:212px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="line">
+    <svg class="emblem" viewBox="0 0 32 34" aria-hidden="true"><path d="M2 2h28v17q0 8-14 13Q2 27 2 19Z" fill="#183e55"/>
+      <path d="M3 13h26M13 3v27" stroke="#f3c66f" stroke-width="4"/>
+    </svg>
+    <span class="kicker">Swedish line &nbsp; / &nbsp; Close combat</span>
+  </div>
+  <div class="line"><span id="stageLink" hidden></span>
+    <a href="#method" id="about">How it works</a></div>
+</header>
+<main>
+  <div class="title">
+    <div>
+      <h1>The bayonet thrust</h1>
+      <p id="intro">Watch the right elbow on the way back. The blade follows the same path in both takes.</p>
+    </div>
+    <div class="pair" role="group" aria-label="Study">
+      <button id="armTab" aria-pressed="true">Arm motion</button>
+      <button id="coatTab" aria-pressed="false">Line coat</button>
+      <button id="guardTab" aria-pressed="false">Grenadiers</button>
+      <button id="fitTab" aria-pressed="false">Blade fit</button>
+    </div>
+  </div>
+  <section class="panel" aria-label="Motion comparison">
+    <div class="theater">
+      <div class="scene">
+        <div class="head">
+          <span class="kicker" id="sceneTitle">Right side · Overlay</span>
+          <div class="options" id="view" role="group" aria-label="Motion shown">
+            <button data-take="a" aria-pressed="false">A · First</button>
+            <button data-take="b" aria-pressed="false">B · Eased</button>
+            <button data-take="both" aria-pressed="true">Both</button>
+          </div>
+          <div class="options" id="guardView" role="group" aria-label="Guard position" hidden>
+            <button data-guard="a" aria-pressed="false">A · First</button>
+            <button data-guard="d" aria-pressed="false">D · Wide</button>
+            <button data-guard="both" aria-pressed="true">Both</button>
+          </div>
+          <div class="options" id="coatView" role="group" aria-label="Stock positions" hidden>
+            <button data-stock="b" aria-pressed="false">B · Eased</button>
+            <button data-stock="c" aria-pressed="false">C · Clear</button>
+            <button data-stock="both" aria-pressed="true">Both</button>
+          </div>
+          <div class="options" id="types" role="group" aria-label="Blade on the musket" hidden>
+            <button data-blade="1" aria-pressed="true">Plug</button>
+            <button data-blade="2" aria-pressed="false">Ring</button>
+            <button data-blade="3" aria-pressed="false">Socket</button>
+          </div>
+        </div>
+        <canvas id="figure" role="img" aria-label="Side view of the measured pose"></canvas>
+        <div class="stageNote"><span>Rig drawing · Clothing illustrative</span><span id="sceneFoot">20 poses per second</span></div>
+      </div>
+      <div class="focus">
+        <div class="head">
+          <span class="kicker" id="focusTitle">Elbow path</span>
+          <span class="kicker" id="matrixLabel" hidden>96 pairs per take</span>
+          <div class="options" id="plane" role="group" aria-label="Detail viewpoint">
+            <button data-plane="side" aria-pressed="true">Side</button>
+            <button data-plane="top" aria-pressed="false">Above</button>
+          </div>
+        </div>
+        <canvas id="scope" role="img" aria-label="Magnified elbow trails in the two takes"></canvas>
+        <div class="read" id="guardRead" hidden>
+          <div class="kicker">Pairs touching now</div>
+          <div class="meter"><strong class="a">A <span id="touchA"></span> <small>of 48</small></strong>
+            <strong class="b">D 0 <small>of 48</small></strong></div>
+          <p id="guardHint"></p>
+        </div>
+        <div class="read" id="coatRead" hidden>
+          <div class="kicker">Smallest surface gap</div>
+          <div class="meter"><strong class="a">B <span id="coatB"></span> <small>mm</small></strong>
+            <strong class="b">C <span id="coatC"></span> <small>mm</small></strong></div>
+          <p id="coatHint"></p>
+        </div>
+        <div class="read" id="armRead">
+          <div class="kicker">Right palm drift at this instant</div>
+          <div class="meter"><strong class="a">A <span id="gripA"></span> <small>mm</small></strong>
+            <strong class="b">B <span id="gripB"></span> <small>mm</small></strong></div>
+          <p id="hint"></p>
+        </div>
+        <div class="read" id="fitRead" hidden>
+          <div class="kicker">Point to cue · 3D distance</div>
+          <div class="meter"><strong class="b"><span id="distance"></span> <small>mm</small></strong>
+            <button id="closest">Nearest pose</button></div>
+          <p id="bladeNote"></p>
+        </div>
+      </div>
+    </div>
+    <div class="transport">
+      <div class="controls">
+        <div class="line">
+          <button id="play">Play</button>
+          <button id="prev" aria-label="Back 50 milliseconds">−</button>
+          <output id="time" for="scrub">0.975 s</output>
+          <button id="next" aria-label="Forward 50 milliseconds">+</button>
+          <select id="speed" aria-label="Playback speed">
+            <option value=".125">⅛×</option><option value=".25" selected>¼×</option>
+            <option value=".5">½×</option><option value="1">1×</option>
+          </select>
+        </div>
+        <div class="options jump" id="motionJumps" role="group" aria-label="Key instants">
+          <button data-t="450">Elbow gap</button>
+          <button data-t="550">Drive</button>
+          <button data-t="730">Impact cue</button>
+          <button data-t="750">Full reach</button>
+          <button data-t="975">Return</button>
+        </div>
+        <div class="options jump" id="guardJumps" role="group" aria-label="Guard and thrust" hidden>
+          <button data-moment="0">Entry</button>
+          <button data-moment="250">Draw back</button>
+          <button data-moment="730">Impact cue</button>
+          <button data-moment="1450">Step back</button>
+          <button data-moment="2000">Settle</button>
+        </div>
+        <div class="options jump" id="coatJumps" role="group" aria-label="Drawback instants" hidden>
+          <button data-t="0">Guard</button>
+          <button data-t="112.5">First touch</button>
+          <button data-t="250">Closest</button>
+          <button data-t="400">Last touch</button>
+          <button data-t="500">Rejoin</button>
+        </div>
+        <div class="legend" id="legend"><span class="a">A · First</span><span class="b">B · Eased</span></div>
+      </div>
+      <div class="ruler">
+        <canvas id="chart" role="img" aria-label="Estimated palm drift over two seconds"></canvas>
+        <input id="scrub" type="range" min="0" max="2000" value="975" step="2.5" aria-label="Time in milliseconds">
+      </div>
+      <div class="axis"><span>0 s</span><span>0.5</span><span>1.0</span><span>1.5</span><span>2.0 s</span></div>
+    </div>
+  </section>
+  <section class="lower" id="guardDetail" hidden>
+    <div class="section-title"><h2>How the musketeer returns to guard</h2>
+      <p>A and D compared with one reference pose at the ends of the attack.</p></div>
+    <div class="panel numbers">
+      <div class="metric">
+        <div class="kicker">Right elbow gap</div>
+        <div class="line"><strong class="rust">229</strong> → <strong class="sea">21 mm</strong></div>
+        <p>D guides the elbow back behind the wrist. The dashed arm shows where A opens out to the side.</p>
+      </div>
+      <div class="metric">
+        <div class="kicker">Left knee gap</div>
+        <div class="line"><strong class="rust">114</strong> → <strong class="sea">0 mm</strong></div>
+        <p>The knee follows the reference bend at entry and exit. The feet keep their original targets through the lunge.</p>
+      </div>
+      <div class="metric">
+        <div class="kicker">Smallest sampled coat gap in D</div>
+        <div class="line"><strong class="sea">9.25 mm</strong></div>
+        <p>Moving the stock outward leaves room at the right hip. The same stock clears all 96 line pairings as well.</p>
+      </div>
+    </div>
+    <p class="limits">The grid uses the installed grenadier bodies. The drawing uses a generic musketeer to show the joints.
+      <span id="dressLink"></span><a href="../../../research/showcase/grenadiers/README.md">See the separate uniform study</a>.</p>
+  </section>
+  <section class="lower" id="coatDetail" hidden>
+    <div class="section-title"><h2>Room for the stock</h2>
+      <p>Two sets of line infantry models, four detail levels, two coat bodies and six muskets.</p></div>
+    <div class="panel numbers">
+      <div class="metric">
+        <div class="kicker">Before the thrust</div>
+        <div class="line"><strong class="rust">96 of 96</strong></div>
+        <p>Every pairing touched at some point in A and B. At 0.250 s, all 96 did. The grid compares the two coats against six muskets per row.</p>
+      </div>
+      <div class="metric">
+        <div class="kicker">In take C</div>
+        <div class="line"><strong class="sea" id="minCoat"></strong></div>
+        <p>Smallest sampled coat gap. The stock moves up to 25 mm outward. Both arms follow the same grips and rejoin B by 0.500 s.</p>
+      </div>
+      <div class="metric">
+        <div class="kicker">Hands on the wood</div>
+        <div class="line"><strong>41 of 41</strong></div>
+        <p>Both hands meet the musket in every stored pose. In C, the stock also clears the leg surfaces that it touched in B at 0.200 and 0.250 s.</p>
+      </div>
+    </div>
+  </section>
+  <section class="lower" id="armDetail">
+    <div class="section-title">
+      <h2>What changed in B?</h2>
+      <p>One elbow guide changed three right arm rotations across 21 poses.</p>
+    </div>
+    <div class="panel numbers">
+      <div class="metric">
+        <div class="kicker">Peak joint rotation</div>
+        <div class="line"><strong class="rust" id="angleA"></strong> → <strong class="sea" id="angleB"></strong></div>
+        <p>Largest local turn in a 50 ms step. A peaks at the right hand. In B the left upper arm sets the limit.</p>
+      </div>
+      <div class="metric">
+        <div class="kicker">Peak right palm drift</div>
+        <div class="line"><strong class="rust" id="slipA"></strong> → <strong class="sea" id="slipB"></strong></div>
+        <p>The grip stays fixed at the 41 stored poses. Interpolating joint rotations can pull the hand away between them.</p>
+      </div>
+      <div class="metric">
+        <div class="kicker">Impact cue</div>
+        <div class="line"><strong id="cueTime">0.730 s</strong></div>
+        <p>Both takes use identical poses on either side of the cue. The musket, footwork and four sound triggers stay the same.</p>
+      </div>
+    </div>
+  </section>
+  <section class="lower" id="fitDetail" hidden>
+    <div class="section-title"><h2>Can one aim fit all three?</h2>
+      <p>These calculations stay separate from the four packs and the drawing above.</p></div>
+    <div class="panel">
+      <div class="note">
+        <div class="line"><label for="aim" class="kicker">Aim at 0.730 s</label>
+          <select id="aim">
+            <option value="current">Current motion</option>
+            <option value="relative">Reduce every error</option>
+            <option value="absolute">Limit the worst error</option>
+            <option value="plug">Fit the plug</option>
+            <option value="ring">Fit the ring</option>
+            <option value="socket">Fit the socket</option>
+          </select>
+        </div>
+        <div id="bars" class="bars"></div>
+        <p class="marks"><b class="sea">Green bars</b> show the selected fit. <b class="rust">Brown marks</b> show the current distance. Smaller is closer to the cue.</p>
+      </div>
+      <div class="note">
+        <h3 id="choice"></h3>
+        <p id="cost"></p>
+        <p id="shaftRoom"></p>
+      </div>
+    </div>
+  </section>
+  <details id="method" class="panel">
+    <summary>Equipment evidence, measurement and limits</summary>
+    <p><strong>Comparison.</strong> A is the first authored Bayonet 01 trial. B changes the elbow guide on the way in and out. C adds a slight outward motion as the stock comes back. D also adjusts the guard for the grenadier coat. Only the private attack clip differs. Use the arrow keys outside controls to step by 50 ms, or use the slider for 2.5 ms samples. Playback starts only on request.</p>
+    <p><strong>Grenadiers.</strong> One installed source supplies four detail levels, each with two bodies and six possible muskets. A and B touch in 792 of 1,968 stored comparisons. C leaves 726. D clears all 38,448 comparisons including the samples between poses. A dashed amber limb marks A in the overlay. The reported joint gaps use one rig reference at the start and end. They cannot predict which animation the game will blend into the attack.</p>
+    <p><strong>Coat clearance.</strong> The overhead sketch shows where the arms and stock move. The grid uses the actual weighted coat and rigid musket triangles. A filled amber dot means contact to within 0.001 mm. Base and DME each have four levels of detail, with two groups of six musket variants per row. Distances over 15 mm are shown as at least 15 mm. The controls isolate the first half second. All 801 samples of the full motion were checked. A surface touch gives no penetration depth.</p>
+    <p><strong>Motion.</strong> The drawing follows a 41-bone rig. The elbow paths and grip distances use shortest-arc spherical interpolation of local rotations and linear translation. Each palm is the midpoint of two knuckle anchors. The right palm is compared with its target on the moving stock. The arm chart shows the gap over time. The two takes can differ between stored poses even though their grips match at each key.</p>
+    <p><strong>Steel.</strong> The nominal marker lies 1.57 model units along the weapon axis. Each blade has two vertices at one tip position. The same physical point leads at every saved pose. The blade study traces the shared A and B motion with a simplified stock and blade outline. C rejoins them by 500 ms. The fit choices below the chart are calculations only. Distances assume one model unit equals one metre. The cross marks the stored impact position, with the time cue at 730 ms. The closest sample can occur later during the withdrawal.</p>
+    <p id="equipment"></p>
+    <p id="exhibit"></p>
+    <p><strong>Limits.</strong> The solver checks distances between axes. A separate test measures the gap between the sampled musket and clothing surfaces. Neither models cloth physics, the opponent, damage or the game's actual blend. A battle still needs to show which blade appears, whether the engine chooses the high thrust and how the hands look at contact.</p>
+    <p id="files"></p>
+  </details>
+  <footer class="head"><span>Local motion study · Offline comparison</span><a href="../../../research/melee/thrust/README.md">Testing guide</a></footer>
+</main>
+<script type="application/json" id="trial">/*DATA*/</script>
+<script>/*VIEW*/</script>
+</body>
+</html>

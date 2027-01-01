@@ -4,7 +4,16 @@ const {gap2}=require('../spatial.cjs');
 const {world,binds,tip,add,sub,scale,len,dot,rotate}=require('./motion.cjs');
 const rounded=x=>+x.toFixed(6);
 function validate(spec,motion,clip){
-  const {rig,frames}=clip,{bind,grip,ref}=binds(spec);
+  return inspect(spec,motion,clip,binds(spec).ref);
+}
+// Test that a deliberate displacement reached the requested place without
+// moving the original cue. The fitted steel is measured separately.
+function validateOffset(spec,motion,clip,offset){
+  assert(Array.isArray(offset)&&offset.length===3&&[...offset].every(Number.isFinite)&&len(offset)<.14);
+  return inspect(spec,motion,clip,add(binds(spec).ref,offset)).metrics;
+}
+function inspect(spec,motion,clip,ref){
+  const {rig,frames}=clip,{bind,grip}=binds(spec);
   assert.deepEqual(rig,spec.rig);
   assert.deepEqual(clip.events,spec.events);
   assert.deepEqual([clip.fps,clip.samples,frames.length],[20,41,41]);
@@ -46,7 +55,8 @@ function validate(spec,motion,clip){
   assert(miss<.015&&len(sub(ref,tips[15]))<.00001,'Point outside the impact proxy');
   assert(floor.reach>.01&&peak.leg<1e-5&&floor.toe>.012,'Foot constraint');
   assert(peak.hand<1e-5&&peak.palm<.045,'Stock constraint');
-  assert(floor.shaft>.15&&peak.angle<38&&peak.tipSpeed<6,'Check motion continuity');
+  assert(floor.shaft>.15,'Shaft too close to torso axis');
+  assert(peak.angle<38&&peak.tipSpeed<6,'Check motion continuity');
   assert.deepEqual(poses[0],poses.at(-1));
   const metrics={fps:20,frames:41,impactMs:730,estimatedTipError:rounded(miss),minimumReachSlack:rounded(floor.reach),
     maxAngularStepDegrees:rounded(peak.angle),maxTipSpeed:rounded(peak.tipSpeed),maximumFootSolveError:rounded(peak.leg),
@@ -54,4 +64,4 @@ function validate(spec,motion,clip){
     minimumShaftToTorsoAxis:rounded(floor.shaft)};
   return {poses,metrics,ref};
 }
-module.exports={validate};
+module.exports={validate,validateOffset};

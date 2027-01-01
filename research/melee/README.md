@@ -2,6 +2,8 @@
 
 A musketeer loads his weight over the right boot, steps forward with the left, drives the point high, retracts it and returns to guard. This original two-second performance fits the single on-foot `ATTACK_1` slot labelled `rifle_bayonet` in the checked musket configuration.
 
+[Open the four-take comparison](../../local/melee/thrust/index.html#guard) after running `node research/melee/thrust/check.cjs`. A reproduces this trial. B smooths the elbow. C clears the sampled line coat surfaces. D alters the guard to clear both line and grenadier coats. The [measurement guide](thrust/README.md) explains the 730 ms cue, compares three installed bayonets and covers the separate private Uppland pair. Run any future battle comparisons one pack at a time. The [3D study](../../local/melee/thrust/guard.html) uses the fitted grenadier from the local exhibition gallery.
+
 ## Build and inspect
 
 Run `node research/melee/check.cjs` from the project root with Node 22 or later. An optional first argument selects the installed Empire data folder. This uses the existing project pack readers and the 41-bone animation codec. No Blender session, graphics package, network, deployment or game launch is needed.
@@ -21,7 +23,7 @@ Open `local/melee/review.html`. Rotate by dragging, choose a view or action, use
 
 The builder reads the installed hierarchy, one transition pose for joint axes, segment lengths and grip offsets, and the two impact markers. A new set of shape-preserving curves drives the pelvis, trunk, head, boot, weapon root and hands. Two-segment inverse kinematics solves the limbs. The supporting palm stays against the fore-end as the stock slides 0.149 through the hand. The trigger hand pivots around its grip. The decoder checks parentage, all channels, unit quaternions and the 41 samples at 20 Hz.
 
-The trial keeps the source duration and impact time and position. The review point is 1.57 along Weapon1's local X axis from the pivot. Its interpolated error at the stored impact time is about 0.011 in clip coordinates, or 1.1 cm if the scale is metres. Actual bayonet socket geometry remains unmeasured. Ankle targets, toe heights, both palm anchors, available reach and torso-axis clearance are checked for all samples. These tests do not simulate cloth, uneven ground, weapon collision, hit determination, opponent animation, or playback blending.
+The trial keeps the source duration and impact time and position. The review point is 1.57 along Weapon1's local X axis from the pivot. Its interpolated error at the stored impact time is about 0.011 in clip coordinates, or 1.1 cm if the scale is metres. The newer [blade comparison](../../local/melee/thrust/index.html#fit) measures a 38.8 mm gap to the cue with a fitted plug and 127.8 mm with a socket. The active blade in a real battle remains unknown. Ankle targets, toe heights, both palm anchors, available reach and torso-axis clearance are checked for all samples. These tests do not simulate cloth, uneven ground, weapon collision, hit determination, opponent animation, or playback blending.
 
 The private event table uses the four compiled patch triggers at 716, 770, 1519 and 1913 ms. The base sound trigger archive has a different ID at 770 ms. Verify the equipment rattle and late footsteps by ear. No sound samples are bundled.
 

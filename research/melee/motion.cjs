@@ -57,7 +57,23 @@ function binds(spec){
   return {bind,grip,ref};
 }
 
-function author(spec){
+function author(spec){return solve(spec,null);}
+// The private A/B comparison uses zero offset. Nonzero offsets are only
+// for checking alternative blade fittings in memory.
+function eased(spec,offset=[0,0,0],yawOffset=0){
+  assert(Array.isArray(offset)&&offset.length===3&&[...offset].every(Number.isFinite)&&len(offset)<.14);
+  assert(Number.isFinite(yawOffset)&&Math.abs(yawOffset)<=.25);
+  return solve(spec,offset,yawOffset);
+}
+// C keeps the eased arm and brings the stock out by 25 mm as the
+// musketeer draws back. The shift is gone at 500 ms.
+function clearCoat(spec){return solve(spec,[0,0,0],0,'line');}
+// D accommodates a second coat cut. Match the bend directions from
+// one transition pose as each limb returns to guard. The attack keeps
+// the same boot targets, arm action at the cue and forward reach.
+function wideGuard(spec){return solve(spec,[0,0,0],0,'grenadier');}
+function solve(spec,offset,yawOffset=0,coat=''){
+  const tailored=coat==='grenadier';
   const {rig,fps,samples}=spec;
   assert.deepEqual([rig.length,fps,samples],[41,20,41]);
   const {bind,grip,ref}=binds(spec);
@@ -76,7 +92,17 @@ function author(spec){
     }
     function aim(i,j,target){orient(i,compose(delta(sub(p[j],p[i]),sub(target,p[i])),q[i]));}
     const slacks=[];
+    // Blend a bend guide before projecting it onto the two-link arm or
+    // leg. This preserves segment lengths and the planted ankles.
     function limb(a,b,c,goal,pole){
+      if(tailored){
+        const weight=a<20?1-smooth(f,0,8)+smooth(f,28,40):1-smooth(f,0,8)+smooth(f,29,40);
+        if(weight>0){
+          const axis=unit(sub(rest[c],rest[a])),bone=sub(rest[b],rest[a]);
+          const guide=unit(sub(bone,scale(axis,dot(bone,axis))));
+          pole=add(scale(unit(pole),1-weight),scale(guide,weight));
+        }
+      }
       const start=p[a],u=len(sub(p[b],start)),v=len(sub(p[c],p[b]));
       const direction=unit(sub(goal,start)),wanted=len(sub(goal,start));
       const reach=Math.min(u+v-.0001,Math.max(Math.abs(u-v)+.0001,wanted));
@@ -93,17 +119,19 @@ function author(spec){
     const drive=C([[0,0],[4,-.065],[7,.018],[11,.46],[15,1],[17,.986],[21,.64],[25,.32],[30,.05],[34,.016],[40,0]]);
     const crouch=C([[0,0],[5,.048],[8,.066],[12,.146],[16,.196],[20,.158],[26,.071],[29,.028],[31,.049],[36,.003],[40,0]]);
     const bank=C([[0,0],[4,-3],[9,0],[15,6],[21,3],[31,-2],[36,.7],[40,0]]);
-    const pitch=C([[0,3],[4,2],[9,14],[13,29],[15,34],[18,32],[23,12],[29,1],[32,6],[40,3]]);
-    const yaw=C([[0,-3],[6,-10],[10,-1],[15,14],[18,13],[24,-7],[30,-4],[35,0],[40,-3]]);
-    const hipPitch=2+.52*pitch;
+    const settle=tailored?1-smooth(f,0,8)+smooth(f,32,40):0;
+    const pitch=(1-settle)*C([[0,3],[4,2],[9,14],[13,29],[15,34],[18,32],[23,12],[29,1],[32,6],[40,3]]);
+    const yaw=(1-settle)*C([[0,-3],[6,-10],[10,-1],[15,14],[18,13],[24,-7],[30,-4],[35,0],[40,-3]]);
+    const hipPitch=2*(1-settle)+.52*pitch;
     const hip=[C([[0,.002],[5,.053],[10,.057],[15,.097],[22,.045],[28,.039],[34,-.018],[40,.002]]),.984-crouch,.382*drive-.012];
+    if(settle)for(let j=0;j<3;j++)hip[j]+=settle*(rest[0][j]-hip[j]);
     set(0,hip,compose(tilt(hipPitch,yaw*.24,bank*.32),axes[0]));
     for(const [i,w] of [[6,.48],[10,.79],[13,1]]){
       orient(i,compose(tilt(hipPitch+(pitch-hipPitch)*w,yaw*w,bank*w),axes[i]));
     }
-    const sight=C([[0,.5],[5,-2],[11,-6],[15,-9],[19,-8],[27,0],[34,2],[40,.5]]);
+    const sight=(1-settle)*C([[0,.5],[5,-2],[11,-6],[15,-9],[19,-8],[27,0],[34,2],[40,.5]]);
     for(const [i,w] of [[16,.58],[19,1]]){
-      orient(i,compose(tilt(pitch*(1-w)+sight*w,yaw*(1-w)+6*w,bank*(1-w)),axes[i]));
+      orient(i,compose(tilt(pitch*(1-w)+sight*w,yaw*(1-w)+6*w*(1-settle),bank*(1-w)),axes[i]));
     }
     const advance=smooth(f,6,14)-smooth(f,23,30);
     const lift=C([[0,0],[6,0],[10,.079],[14,0],[23,0],[26,.073],[30,0],[40,0]]);
@@ -117,12 +145,34 @@ function author(spec){
     const bearing=C([[0,-1],[6,5],[10,5],[15,2.5],[20,1],[26,-4],[31,-5],[40,-1]]);
     const elevation=C([[0,27],[5,18],[9,21],[14,28],[15,28],[18,26],[24,17],[31,25],[36,29],[40,27]]);
     const shaft=rotate(tilt(-elevation,bearing),Z);
-    const gunQ=compose(delta(rotate(axes[1],X),shaft),axes[1]);
+    let gunQ=compose(delta(rotate(axes[1],X),shaft),axes[1]);
     const end=rotate(tilt(-28,2.5),Z);
     const start=[.217,1.011,-.092];
     const gun=add(start,scale(sub(sub(ref,scale(end,tip)),start),point));
     gun[0]+=C([[0,0],[5,.021],[10,.037],[15,0],[21,.036],[27,.019],[40,0]]);
     gun[1]+=C([[0,0],[5,-.036],[10,-.038],[15,0],[20,-.036],[25,-.028],[32,.023],[40,0]]);
+    if(offset){
+      const weight=smooth(f,6,14)-smooth(f,15,23);
+      if(yawOffset)gunQ=compose(turn(Y,yawOffset*weight),gunQ);
+      for(let i=0;i<3;i++)gun[i]+=offset[i]*weight;
+    }
+    if(coat==='line')gun[0]+=.025*(smooth(f,0,4)-smooth(f,5,10));
+    if(tailored){
+      const lower=1-smooth(f,0,5)+smooth(f,34,40);
+      // Millimetres relative to A. The stock clears the hip as the
+      // body turns, returning to the common attack from 700 to 1150 ms.
+      gun[0]+=C([[0,52],[4,68],[5,69],[9,54],[11,52],[12,40],[13,12],[14,0],
+        [23,0],[28,36],[32,24],[34,30],[38,50],[40,52]])/1000;
+      for(const j of [1,2])gun[j]+=lower*(rest[1][j]-start[j]);
+      if(lower){
+        // Let the point stay near its transition position even though
+        // the butt needs to swing wide of the right hip.
+        const anchor=add(rest[1],rotate(axes[1],[tip,0,0]));
+        const target=unit(sub(anchor,gun));
+        const direction=unit(add(scale(shaft,1-lower),scale(target,lower)));
+        gunQ=compose(delta(shaft,direction),gunQ);
+      }
+    }
     set(1,gun,gunQ);
     // The right hand drives the stock while the fore-end slides through
     // the supporting hand. Its radial offset and roll are constrained.
@@ -130,11 +180,20 @@ function author(spec){
     for(const [k,[a,b,c]] of [[20,25,29],[21,26,30]].entries()){
       // Pivot the trigger hand around the knuckle centre. Keeping that
       // point fixed on the stock lets the wrist follow the rear elbow.
-      const pivot=k===0?tilt(0):tilt(-5-13*point,-15-34*point);
+      const pivot=k===0?tilt(0):tilt((-5-13*point)*(1-settle),(-15-34*point)*(1-settle));
       const anchor=add(gun,rotate(gunQ,add(grip[k].palm,[k===0?-slide:0,0,0])));
       const handQ=compose(pivot,gunQ);
       const goal=add(anchor,rotate(handQ,sub(grip[k].at,grip[k].palm)));
       const pole=k===0?[-.84,-1,-.27]:[1,-.46,-.21];
+      if(offset&&k===1){
+        // The shoulder-to-wrist line swings close to the old elbow pole
+        // on withdrawal. Give it room on either side of the thrust. Keep
+        // both poses adjacent to the impact cue exactly as authored.
+        const drive=smooth(f,2,11)-smooth(f,11,14);
+        const recover=smooth(f,15,20)-smooth(f,20,26);
+        pole[1]+=(tailored ? .34 : .30)*drive+.25*recover;
+        pole[2]-=(tailored ? .38 : .29)*drive+.20*recover;
+      }
       limb(a,b,c,goal,pole);
       orient(c,compose(handQ,grip[k].rot));
     }
@@ -147,4 +206,4 @@ function author(spec){
   }
   return {frames,measurements};
 }
-module.exports={author,world,binds,tip,add,sub,scale,dot,cross,len,unit,rotate,compose,inverse};
+module.exports={author,eased,clearCoat,wideGuard,world,binds,tip,add,sub,scale,dot,cross,len,unit,rotate,compose,inverse};

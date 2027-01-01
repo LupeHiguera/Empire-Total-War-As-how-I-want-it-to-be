@@ -152,6 +152,7 @@ function checks(){
     ['Private movement, shot and reload settings',main,'research/animation/check-transition.cjs'],
     ['Swedish movement cards and guard poses',main,'research/movement/check.cjs'],
     ['Musket sound cues and motion timing',main,'research/animation/check-cues.cjs'],
+    ['Bayonet thrust and coat clearance',main,'research/melee/thrust/check.cjs'],
     ['Standing reload cards and sound comparison',main,'research/reload/check.cjs'],
     ['Kneeling reload joins and Swedish command roles',main,'research/company/check.cjs'],
     ['Morale, cavalry contact and recovery',main,'research/morale/check.cjs'],

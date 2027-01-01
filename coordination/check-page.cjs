@@ -24,6 +24,18 @@ for(const [name,stamp,link] of [['Local frame review for ranks and decks','Deck 
     assert(!page({...example,results:[{name,status,detail}]},root).includes(link));
   }
 }
+const [arm,line,gren]=['Thrust pair •','Coat clearance •','Grenadier guard •'];
+for(const [status,detail] of [['PASS',arm+line],['PASS',line+gren],['PASS',arm+gren],
+  ['FAIL',arm+line+gren],['SKIP',arm+line+gren]]){
+  assert(!page({...example,results:[{name:'Bayonet thrust and coat clearance',status,detail}]},root).includes('melee/thrust/index.html'));
+}
+for(const [status,detail] of [['FAIL',arm+line+gren+'Grenadier 3D •'],['PASS',arm+line+gren],['PASS','Grenadier 3D •']]){
+  const check=page({...example,results:[{name:'Uppland regiment and exhibition',status:'PASS'},
+    {name:'Bayonet thrust and coat clearance',status,detail}]},root);
+  assert(!check.includes('melee/thrust/guard.html'));
+}
+assert(!page({...example,results:[{name:'Bayonet thrust and coat clearance',
+  status:'PASS',detail:arm+line+gren+'Grenadier 3D •'}]},root).includes('melee/thrust/guard.html'));
 assert(!failed.includes('calls.html'));
 assert(!failed.includes('sound/Uppland/Listen.html'));
 require('./field-audio.cjs').test();
@@ -101,6 +113,13 @@ async function test(){
       t.detail?.includes('Deck camera •'));
     const hasMotion=json.results.some(t=>t.name==='Local frame review for ranks and decks'&&t.status==='PASS'&&
       t.detail?.includes('Deck motion •'));
+    const hasThrust=json.results.some(t=>t.name==='Bayonet thrust and coat clearance'&&t.status==='PASS'&&
+      t.detail?.includes(arm)&&t.detail.includes(line)&&t.detail.includes(gren));
+    const thrust=tab.locator('a[href="../melee/thrust/index.html#guard"]');
+    assert.equal(await thrust.count(),Number(hasThrust));
+    const hasCoats=hasThrust&&exhibition&&json.results.some(t=>t.name==='Bayonet thrust and coat clearance'&&
+      t.status==='PASS'&&t.detail?.includes('Grenadier 3D •'));
+    assert.equal(await tab.locator('a[href="../melee/thrust/guard.html?view=coat&dress=compare"]').count(),Number(hasCoats));
     const camera=tab.locator('a[href="deckwatch.html"]');
     const motion=tab.locator('a[href="../../research/contact/index.html#drift"]');
     assert.equal(await camera.count(),Number(hasCamera));
@@ -150,6 +169,13 @@ async function test(){
     if(hasRelease){
       await release.click();
       assert.deepEqual(await tab.locator('.counter b').allTextContents(),['12','23','12','23']);
+      await tab.goBack();
+    }
+    if(hasThrust){
+      await thrust.click();
+      await tab.locator('#guardRead').waitFor({state:'visible',timeout:5000});
+      assert.equal(await tab.locator('#touchA').textContent(),'36');
+      assert.equal(await tab.locator('#time').textContent(),'0.000 s');
       await tab.goBack();
     }
     if(hasCamera){

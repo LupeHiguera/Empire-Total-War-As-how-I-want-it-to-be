@@ -65,7 +65,9 @@ function page(report,root,models){
     ['34','Infantry','Can one man fire late?','local/coordination/release.html'],
     ['35','Film review','One flash, two possible explanations','research/contact/index.html',undefined,'duties'],
     ['36','Sea trials','Which deck lit up?','local/coordination/deckwatch.html'],
-    ['37','Film review','Catch a flash in the wrong box','research/contact/index.html',undefined,'drift']
+    ['37','Film review','Catch a flash in the wrong box','research/contact/index.html',undefined,'drift'],
+    ['38','Melee','Watch a grenadier return to guard','local/melee/thrust/index.html',undefined,'guard'],
+    ['39','Uppland in 3D','Compare the grenadier coats','local/melee/thrust/guard.html',undefined,'coats']
   ];
   const entries=options.map(([number,topic,label,file,base,example])=>{
     if(file===field.pagePath&&!field.eligible(report))return '';
@@ -89,6 +91,12 @@ function page(report,root,models){
       !report.results.some(r=>r.name==='Kneeling reload joins and Swedish command roles'&&r.status==='PASS'))return '';
     if(['local/coordination/morale.html','local/coordination/calls.html'].includes(file)&&
       !report.results.some(r=>r.name==='Morale, cavalry contact and recovery'&&r.status==='PASS'))return '';
+    if(example==='coats'&&(!report.results.some(r=>r.name==='Uppland regiment and exhibition'&&r.status==='PASS')||
+      !report.results.some(r=>r.name==='Bayonet thrust and coat clearance'&&r.status==='PASS'&&
+        r.detail?.includes('Grenadier 3D •'))))return '';
+    if((example==='guard'||example==='coats')&&!report.results.some(r=>r.name==='Bayonet thrust and coat clearance'&&
+      r.status==='PASS'&&r.detail?.includes('Thrust pair •')&&r.detail.includes('Coat clearance •')&&
+      r.detail.includes('Grenadier guard •')))return '';
     if(file==='local/coordination/deckwatch.html'&&!report.results.some(r=>r.name==='Broadside ranges and hull clearance'&&
       r.status==='PASS'&&r.detail?.includes('Deck camera •')))return '';
     if(example==='drift'&&!report.results.some(r=>r.name==='Local frame review for ranks and decks'&&
@@ -103,7 +111,8 @@ function page(report,root,models){
       !report.results.some(r=>r.name==='Uppland regiment and exhibition'&&r.status==='PASS'))return '';
     const link=url(file,base);
     if(!link)return '';
-    const href=example?link+'#'+encodeURIComponent(example):link;
+    const href=example==='coats'?link+'?view=coat&amp;dress=compare':
+      example?link+'#'+encodeURIComponent(example):link;
     return '<a class="item" href="'+href+'"><small>'+number+' &nbsp; '+topic+'</small><span>'+label+'</span></a>';
   }).join('');
   const count=type=>report.results.filter(r=>r.status===type).length;

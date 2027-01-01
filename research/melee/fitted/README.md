@@ -1,5 +1,7 @@
 # Bayonet 01 on the Uppland musketeer
 
+[Compare the arm motion](../../../local/melee/thrust/index.html#arm), [inspect the blade tip](../../../local/melee/thrust/index.html#fit) or [watch the return to guard](../../../local/melee/thrust/index.html#guard) after `node research/melee/thrust/check.cjs`. These fitted pictures still depict take A. The [new tests](../thrust/README.md) measure how B changes the elbow, C clears the line coat and D accommodates the grenadier coat. The active exhibition remains unchanged.
+
 Run these from the repository root with Node 24 and a finished local showcase build.
 
 ```powershell
