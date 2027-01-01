@@ -6,18 +6,26 @@ const battleReview=(api=>{
   const object=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
   const requireValid=ok=>{if(!ok)throw Error('Invalid observation');};
   const {limit}=api;
+  const duties=typeof module==='undefined'?reviewDuties:require('../../research/contact/duties.js');
   const withheld=reason=>({reason,rows:[]});
-  function recording(d){
+  function recording(d,manualOnly=false){
     const {result:r,marks,reviews,zones}=d;
-    requireValid(d.source==='video'&&d.example===undefined&&d.mode==='ranks'&&object(r)&&r.mode==='ranks');
+    requireValid(d.source==='video'&&d.example===undefined&&d.mode==='ranks');
+    requireValid(object(marks)&&Object.keys(marks).length<=api.markNames.ranks.length);
+    api.manual('ranks',marks);
+    const slot={mode:'ranks',source:'video',result:r,marks,reviews,duties:d.duties};
+    if(manualOnly&&r===null){
+      requireValid(Array.isArray(reviews)&&!reviews.length);
+      duties.validate(slot);
+      return slot;
+    }
+    requireValid(object(r)&&r.mode==='ranks');
     requireValid(object(r.view)&&typeof r.view.focus==='boolean'&&['warm','both'].includes(r.light));
     const v=r.view,focus=v.focus;
     const box=api.layout(v.sourceWidth,v.sourceHeight,zones,focus);
     requireValid(['x','y','w','h','width','height'].every(k=>v[k]===box[k])&&
       r.width===box.width&&r.height===box.height);
     const regions=api.bounds(box.width,box.height,box.zones);
-    requireValid(object(marks)&&Object.keys(marks).length<=api.markNames.ranks.length);
-    api.manual('ranks',marks);
     const {start,end,range,events,gaps,frames,peakGap}=r;
     requireValid(object(range)&&integer(range.start,0,86400000)&&
       integer(range.end,range.start+1,Math.min(86400000,range.start+limit.duration))&&
@@ -49,9 +57,25 @@ const battleReview=(api=>{
       requireValid(integer(e.x,b.left,b.right-1)&&integer(e.y,b.top,b.bottom-1));
       previous=e.at;last[e.area]=e.at;
     }
-    return {mode:'ranks',source:'video',result:r,marks,reviews,focus};
+    slot.focus=focus;
+    duties.validate(slot);
+    return slot;
   }
-  function inspect(doc){
+  // A single recording can document a pass or an obscured rank. It cannot
+  // establish a comparison. Never import precomputed action cards or gaps.
+  function actions(doc){
+    try{
+      if(doc?.schema!==1||doc.units!=='media milliseconds')return [];
+      const cards=[];
+      for(const id of ['a','b']){
+        if(doc[id]===null)continue;
+        const d=recording(doc[id],true);
+        if(duties.active(d.duties))cards.push({id,mode:d.mode,sample:false,info:duties.summarize(d)});
+      }
+      return cards;
+    }catch{return [];}
+  }
+  function inspect(doc,id){
     try{
       if(doc?.schema!==1||doc.units!=='media milliseconds')return withheld('Choose the JSON export from Volley review.');
       const both=[doc.a,doc.b];
@@ -64,12 +88,14 @@ const battleReview=(api=>{
       const full=[api.cycle(a),api.cycle(b)];
       if(full.some(r=>r.state==='interrupted'))
         return withheld('A full marked window has a gap, camera move or missing edge. Rescan both complete windows.');
-      const pair=api.cyclePair(a,b);
+      const pair=duties.pair(a,b);
       if(pair.state==='settings')return withheld('Match the light filter and detail setting in both scans.');
       if(pair.state!=='ready')return withheld('Mark matching starts and stops in order for both clips. Use In range or Fire order, then Contact or End cycle.');
+      const problem=pair.mismatch||duties.openingProblem(a.duties,id)||duties.openingProblem(b.duties,id);
+      if(problem)return withheld(problem);
       const rows=pair.rows.map((r,i)=>{
         const sides=[pair.a.rows[i],pair.b.rows[i]];
-        const reason=sides.flatMap((s,j)=>{
+        const reason=r.reason||sides.flatMap((s,j)=>{
           const label=j?'B':'A';
           if(s.blocked)return ['Earlier candidate unresolved in '+label];
           if(s.interval===null)return ['No clear flash in '+label];
@@ -78,7 +104,7 @@ const battleReview=(api=>{
         return {name:r.name,reason,counts:sides.map(s=>s.flashes.length),delta:r.delta,bounds:r.bounds,
           intervals:sides.map(s=>s.interval)};
       });
-      return {reason:'',rows,start:pair.start,stop:pair.stop,duration:pair.duration,
+      return {reason:'',rows,setting:a.duties?.setting,start:pair.start,stop:pair.stop,duration:pair.duration,
         shortened:pair.a.shortened||pair.b.shortened};
     }catch{return withheld('These notes have invalid scan data. Export again from Volley review.');}
   }
@@ -89,6 +115,8 @@ const battleReview=(api=>{
   function timing(group,files,observation,confirmed){
     if(!choose(group,files))return withheld('Match two separate saved setups before comparing rank timing.');
     if(!observation||observation.reason)return withheld(observation?.reason||'Add reviewed clips of the opening cycle.');
+    const problem=duties.targetProblem(observation.setting,group.id);
+    if(problem)return withheld(problem);
     if(!observation.rows.some(r=>r.delta!==null))return withheld('No rank has a clear first flash in both windows. Leave timing open.');
     if(confirmed?.runs!==true||confirmed.first!==true||confirmed.conditions!==true)
       return withheld('Check the link between the recordings, battles and opening cycles below.');
@@ -111,6 +139,6 @@ const battleReview=(api=>{
     }
     return accepted;
   }
-  return {inspect,choose,timing,restore};
+  return {inspect,actions,choose,timing,restore};
 })(typeof module==='undefined'?reviewSignals:require('../../research/contact/signal.js'));
 if(typeof module!=='undefined')module.exports=battleReview;

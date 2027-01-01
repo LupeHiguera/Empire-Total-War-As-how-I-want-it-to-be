@@ -14,6 +14,10 @@ assert(!failed.includes('alignment.html'));
 assert(!failed.includes('release.html'));
 const stale=page({...example,results:[{name:'Threat-aware infantry decisions',status:'PASS',detail:'Earlier model'}]},root);
 assert(!stale.includes('release.html'));
+for(const [status,detail] of [['PASS','Older viewer'],['FAIL','Rank duties •']]){
+  const review=page({...example,results:[{name:'Local frame review for ranks and decks',status,detail}]},root);
+  assert(!review.includes('index.html#duties'));
+}
 assert(!failed.includes('calls.html'));
 assert(!failed.includes('sound/Uppland/Listen.html'));
 require('./field-audio.cjs').test();
@@ -87,6 +91,10 @@ async function test(){
     assert.equal(await doctrine.count(),Number(hasDoctrine));
     const hasReview=json.results.some(t=>t.name==='Local frame review for ranks and decks'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="../../research/contact/index.html"]').count(),Number(hasReview));
+    const hasDuties=json.results.some(t=>t.name==='Local frame review for ranks and decks'&&t.status==='PASS'&&
+      t.detail?.includes('Rank duties •'));
+    const duties=tab.locator('a[href="../../research/contact/index.html#duties"]');
+    assert.equal(await duties.count(),Number(hasDuties));
     const hasRelease=json.results.some(t=>t.name==='Threat-aware infantry decisions'&&t.status==='PASS'&&
       t.detail?.includes('Single release •'));
     const release=tab.locator('a[href="release.html"]');
@@ -128,6 +136,14 @@ async function test(){
     if(hasRelease){
       await release.click();
       assert.deepEqual(await tab.locator('.counter b').allTextContents(),['12','23','12','23']);
+      await tab.goBack();
+    }
+    if(hasDuties){
+      await duties.click();
+      await tab.locator('#dutyCards .detected').first().waitFor({state:'visible',timeout:5000});
+      assert.equal(await tab.locator('#dutyCards .detected').count(),2);
+      assert.match(await tab.locator('#dutyCards').innerText(),/Pass to Third/);
+      assert.match(await tab.locator('#cycleQuality').innerText(),/same setting/);
       await tab.goBack();
     }
     if(hasDoctrine&&hasReview){

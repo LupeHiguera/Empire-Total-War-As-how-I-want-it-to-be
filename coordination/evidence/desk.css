@@ -83,7 +83,11 @@ details p{margin-top:.5rem}
 ol{padding-left:1.2rem;margin:0 0 1.24rem;font-size:.94rem}
 li{padding-left:.42rem;margin-bottom:.66rem}
 li::marker{font-weight:700;color:var(--gold)}
-#comparison{margin-top:1rem}
+#comparison,#dutiesRead{margin-top:1rem}
+#dutiesRead .duty-hint{margin:.85rem 0 0;max-width:88ch;color:var(--ink)}
+#dutiesRead .duty-cards{margin-top:1rem}
+#dutiesRead .duty-period{max-width:none}
+#dutiesRead .duty-card:only-child{grid-column:1/-1}
 #confirm{margin-top:1rem}
 table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:.92rem;text-align:left;font-variant-numeric:tabular-nums}
 th,td{padding:.65rem .7rem;border-bottom:1px solid var(--line)}

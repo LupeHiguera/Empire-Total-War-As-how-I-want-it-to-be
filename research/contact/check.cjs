@@ -7,7 +7,8 @@ assert.match(html,/connect-src 'none'/);assert.match(html,/media-src blob:/);
 assert.match(html,/href="\.\.\/company\/field.css"/);
 assert(fs.existsSync(path.join(__dirname,'../company/field.css')));
 const scripts=Array.from(html.matchAll(/<script src="([^"]+)"/g),v=>v[1]);
-assert.deepEqual(scripts,['signal.js','fixture.js','review.js']);
+assert.deepEqual(scripts,['signal.js','fixture.js','duties.js','duties-view.js','review.js']);
+assert(html.includes('href="duties.css"')&&fs.statSync(path.join(__dirname,'duties.css')).size>0);
 const pageScripts=scripts.map(s=>fs.readFileSync(path.join(__dirname,s),'utf8')).join('\n');
 new Script(pageScripts);
 for(const [,id] of pageScripts.matchAll(/\$\('([^']+)'\)/g)){
@@ -283,3 +284,4 @@ for(let trial=0;trial<96;trial++){
 }
 console.log('Frame review • '+pulses+' synthetic pulses, two timing layouts, glare, cuts, movement and missing frames checked. Actual battle footage unverified.');
 require('./check-doctrine.cjs');
+require('./check-duties.cjs');

@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-  const api=reviewSignals,fx=contactFixture;
+  const api=reviewSignals,fx=contactFixture,duties=reviewDuties;
   const $=id=>document.getElementById(id);
   const put=(id,msg)=>{$(id).textContent=msg;};
   const node=(tag,str,cls='')=>{const n=document.createElement(tag);n.textContent=str;n.className=cls;return n;};
@@ -19,9 +19,10 @@
     if(value&&+value<names.length)$(id).value=value;
   };
   function slot(mode,demo=false,take=null){
-    const duration=demo?((take?fx.rally.frames:fx.frames)-1)*fx.step:0;
+    const assignment=take==='plain'||take==='cover';
+    const duration=demo?((take&&!assignment?fx.rally.frames:fx.frames)-1)*fx.step:0;
     return {mode,light:'warm',focus:false,source:demo?'sample':'empty',w:fx.w,h:fx.h,duration,
-      example:take?'rally':undefined,take,
+      example:assignment?'duties':take?'rally':undefined,take,
       at:0,result:null,marks:{},reviews:[],selected:null,zones:api.presets(mode),active:0,
       start:0,length:demo?duration/1000:10,step:demo?'50':'33.333',thumbs:new Map(),media:null,url:null};
   }
@@ -29,11 +30,22 @@
   // recording, sample or inferred observation is transferred to either slot.
   const slots=location.hash==='#decks'?{a:slot('decks'),b:slot('decks')}:
     location.hash==='#ranks'?{a:slot('ranks'),b:slot('ranks')}:
+    location.hash==='#duties'?{a:slot('ranks',true,'plain'),b:slot('ranks',true,'cover')}:
     location.hash==='#rally'?{a:slot('ranks',true,'a'),b:slot('ranks',true,'b')}:
     {a:slot('ranks',true),b:slot('ranks')};
-  const hasNotes=d=>!!d.result||Object.keys(d.marks).length>0;
+  const hasNotes=d=>!!d.result||Object.keys(d.marks).length>0||duties.active(d.duties);
   const sameStudy=(a,b)=>a.mode===b.mode&&a.source===b.source&&a.example===b.example&&a.source!=='empty';
   let key='a',current=slots.a,busy=null,pending=null,drag=null,draft=null;
+  const ledger=dutyView.editor({
+    get:()=>current,slots,changed:report,locked:()=>!!(busy||pending||draft),
+    go(id,at,index){
+      if(busy||pending||draft)return;
+      if(id!==key){key=id;current=slots[key];drag=null;setup();}
+      if(index!==undefined)select(index);
+      else seek(at);
+      canvas.scrollIntoView({block:'center'});
+    }
+  });
   function message(msg,warn=false){
     put('status',msg);$('status').classList.toggle('warn',warn);
   }
@@ -70,6 +82,7 @@
     $('export').disabled=lock||(!hasNotes(slots.a)&&!hasNotes(slots.b));
     for(const b of document.querySelectorAll('#marks button,#events button,#selected button,#runs button'))b.disabled=lock;
     if(empty)for(const b of $('marks').children)b.disabled=true;
+    ledger.enable();
     preview();
   }
   function edit(){
@@ -207,6 +220,7 @@
     });
   }
   function preview(){
+    ledger.cursor();
     const d=current,e=d.result?.events[d.selected];if(!e)return;
     const z=d.zones[e.area],c=$('crop'),ratio=z.w*d.w/(z.h*d.h);
     const cached=d.thumbs.has(thumbKey(e.area,e.at)),same=d.at===e.at;
@@ -269,6 +283,7 @@
       api.bounds(d.w,d.h,zones);
     }
     catch(e){put('areaNote',e.message+'. The last valid areas are still active.');paint();return;}
+    d.duties=undefined;
     d.zones=zones;d.active=next;$('zone').value=String(next);edit();
     d.result=null;d.selected=null;d.reviews=[];d.thumbs.clear();report();paint();
     put('areaNote','Areas updated. Scan again to check these positions.');
@@ -390,7 +405,7 @@
     }
   }
   function watch(){
-    const pair=api.cyclePair(slots.a,slots.b);
+    const pair=duties.pair(slots.a,slots.b);
     const own=pair.rows?pair[key]:api.cycle(current);
     return {own,pair};
   }
@@ -452,7 +467,7 @@
     $('oneCycle').hidden=['marks','unscanned'].includes(own.state);
     if($('oneCycle').hidden)return;
     const source=current.source==='sample'?'Synthetic sample':'Local recording';
-    put('cycleType',source+' · '+(both?'Matched A and B':'Slot '+key.toUpperCase()));
+    put('cycleType',source+' · '+(both?(pair.mismatch?'A and B · timing withheld':'Matched A and B'):'Slot '+key.toUpperCase()));
     $('cycleRows').hidden=!own.rows;
     if(!own.rows){
       put('cycleSummary','Check the marks. '+own.stop+' must come after '+own.start+'.');
@@ -485,6 +500,8 @@
       if(notes.length)caveats.push((both?(i?'B':'A'):key.toUpperCase())+' · '+notes.join(', ')+'.');
     }
     if(both){
+      const reasons=[...new Set(pair.rows.map(r=>r.reason).filter(Boolean))];
+      if(reasons.length)caveats.push('Timing withheld · '+reasons.join(' / '));
       const spans=pair.rows.filter(r=>r.bounds).map(r=>r.name+' '+r.bounds.map(signed).join(' to '));
       if(spans.length)caveats.push('Sampling limits for B − A · '+spans.join(' · ')+'.');
       if(pair.state==='interrupted')caveats.push('A gap or incomplete scan prevents a timing comparison.');
@@ -557,7 +574,7 @@
   function compare(){
     const {a,b}=slots,anchor=marks()[+$('anchor').value];
     const here=current;
-    const hand=sameStudy(a,b)?api.manualPair(a,b):[];
+    const hand=sameStudy(a,b)&&!duties.context(a,b)?api.manualPair(a,b):[];
     $('elapsed').hidden=hand.length===0;
     table('waits',hand.map(v=>[v.name,signed(v.a),signed(v.b),signed(v.delta)]));
     put('handSource',a.source==='sample'?'Synthetic examples':'Manually marked recordings');
@@ -570,6 +587,7 @@
     if(!sameStudy(a,b))return unavailable('Use the same study and two recordings, or the same synthetic example.');
     if(a.light!==b.light)return unavailable('Use the same light filter in both slots.');
     if(a.focus!==b.focus)return unavailable('Use the same framing option in both slots.');
+    if(duties.involved(a,b))return unavailable('Action notes apply to the marked cycle only. Compare clear areas there.');
     const report=api.compare(a,b,anchor);
     table('compare',report.map(c=>[c.label,...c.offsets.map(signed),signed(c.delta)]));
     const bounds=report.filter(c=>c.bounds).map(c=>c.label+' '+c.bounds.map(signed).join(' to '));
@@ -579,13 +597,15 @@
         'Confirm one flash in the same area of both clips to compare timing.'));
   }
   function report(){
+    ledger.paint(key);
     const d=current,r=d.result;
     const view=d.source==='video'?layout(d):null;
     put('resolution',view?(view.w===view.sourceWidth&&view.h===view.sourceHeight?
       'Full view':'Tight view')+' · '+view.w+' × '+view.h+' → '+view.width+' × '+view.height+
       (d.focus&&view.w===view.sourceWidth?' · No extra detail at this scale.':''):
       'For small flashes in a 4K clip, draw three close areas and try Around areas.');
-    put('cursor',d.example==='rally'?'Last call · planted rank signals. The sample uses 181 frames at 50 ms intervals.':
+    put('cursor',d.example==='duties'?'Practice · geometric flash only. The action tags are hypothetical.':
+      d.example==='rally'?'Last call · planted rank signals. The sample uses 181 frames at 50 ms intervals.':
       d.source==='sample'?'Synthetic pulses and a cut illustrate the review. The sample uses all 56 frames at 50 ms intervals.':
       d.source==='video'?'Seek and step by approximate clip time. Select a candidate to inspect its area. The original clip stays on this device.':
       'MP4 or WebM · up to 1 GiB · game window only');
@@ -652,16 +672,17 @@
     function record(d){
       if(!hasNotes(d))return null;
       const {source,mode,zones,result,reviews,marks}=d;
-      return {source,example:d.example,mode,zones,marks,reviews,result,manual:api.manual(mode,marks),cycle:api.cycle(d),
+      const extra=duties.active(d.duties)?{duties:d.duties}:{};
+      return {source,example:d.example,mode,zones,marks,reviews,result,...extra,manual:api.manual(mode,marks),cycle:api.cycle(d),
         summary:result?api.summarize(result,marks,reviews):null};
     }
     const {a,b}=slots,anchor=marks()[+$('anchor').value];
     const pair=a.result&&b.result&&sameStudy(a,b)&&a.light===b.light&&a.focus===b.focus;
-    const limited=api.cyclePair(a,b);
+    const limited=duties.pair(a,b);
     const doc={schema:1,units:'media milliseconds',warning:'Suggestions require visual review. Missing evidence is inconclusive.',
-      a:record(a),b:record(b),manualComparison:sameStudy(a,b)?api.manualPair(a,b):[],
+      a:record(a),b:record(b),manualComparison:sameStudy(a,b)&&!duties.context(a,b)?api.manualPair(a,b):[],
       cycleComparison:limited.rows?limited:null,
-      comparison:pair?{anchor,rows:api.compare(a,b,anchor)}:null};
+      comparison:pair?{anchor,rows:duties.whole(a,b,anchor)}:null};
     const snapshot=structuredClone(doc);
     snapshot.mediaPair=await compareMedia(a.file,b.file);
     const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)+'\n'],{type:'application/json'}));
@@ -679,6 +700,7 @@
     if(d.take){
       place({...slot($('mode').value,true),light:d.light});analyzeDemo();return;
     }
+    d.duties=undefined;d.dutyArea=0;
     d.mode=$('mode').value;d.zones=api.presets(d.mode);d.active=0;
     d.result=null;d.reviews=[];d.marks={};d.selected=null;d.thumbs.clear();setup();
     if(d.source==='sample')analyzeDemo();
@@ -733,7 +755,22 @@
     if(busy)stop(false,'Page closed.');
     if(!e.persisted){for(const s of Object.values(slots))release(s);if(pending)release(pending);}
   });
-  if(current.example==='rally'){
+  if(current.example==='duties'){
+    for(const [i,d] of [slots.a,slots.b].entries()){
+      scanExample(d);
+      d.marks={'In range':100,'End cycle':2250};
+      d.reviews=d.result.events.map(e=>e.area===0&&e.at===400?'visible':'uncertain');
+      d.duties={...duties.blank(d.duration),phase:'first',setting:i?'works':'charge'};
+      for(let n=0;n<3;n++)duties.rate(d,n,!i&&n===1?'partial':'clear');
+      const log=i?[
+        {at:700,area:0,kind:'pass',to:1},{at:1050,area:1,kind:'pass',to:2},
+        {at:1500,area:2,kind:'reload'}
+      ]:[{at:1050,area:0,kind:'reload'}];
+      for(const event of log)duties.add(d,event);
+      d.at=400;
+    }
+    ledger.open();setup();
+  }else if(current.example==='rally'){
     // Only the two generated fixtures have known pulse times. Starting a
     // fresh scan, changing a region or opening a recording clears reviews.
     for(const d of Object.values(slots)){

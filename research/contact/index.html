@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Volley review · Empire field studies</title>
 <link rel="stylesheet" href="../company/field.css">
+<link rel="stylesheet" href="duties.css">
 <style>
 :root{--ochre:#f5c876;--mint:#61dec2;--blue:#a3cfff}
 main{width:min(81rem,94%)}.actions,.pills{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
@@ -134,13 +135,33 @@ details summary{color:var(--accent)}footer{align-items:flex-start}
 <div class="row mt"><span class="tag">Optional timing marks</span><button id="clearMarks">Clear marks</button></div>
 <div class="pills" id="marks"></div><p class="note mt" id="measurements"></p>
 <p class="note mt" id="watchGuide"></p>
+<details id="dutyBox">
+  <summary id="dutyLabel">Record actions and visibility</summary>
+  <p class="note">Follow one area at a time. Choose the setting and cycle in both clips. Rate visibility across the entire marked cycle. Record only actions you recognize in the picture. A reload, pass or recoil never adds a flash.</p>
+  <div class="duty-setup">
+    <label>Setting<select id="dutySetting"></select></label>
+    <label>Cycle<select id="dutyPhase"></select></label>
+  </div>
+  <p class="note" id="sightWindow"></p>
+  <div id="sightRatings" class="duty-setup"></div>
+  <div class="duty-divider">
+    <label>Area<select id="dutyArea"></select></label>
+    <strong id="dutyTime"></strong>
+  </div>
+  <div id="dutyButtons"></div>
+  <p id="dutyStatus" role="status" class="note"></p>
+  <div id="dutyEvents"></div>
+  <p class="note">Choose a time to see that frame. Tags outside the marked cycle stay in your notes. Other light flags a possible missed flash for review. A pass is recorded on the giving side. Only mark a pass if you see the transfer.</p>
+  <p class="note">Redrawing or reordering the boxes clears actions and sightlines. Changing either cycle boundary clears sightlines. Save timing notes before changing clips or starting a new cycle.</p>
+  <p class="note"><a href="index.html#duties" target="_blank" rel="noopener">Practice in a new tab</a> with two identical flashes.</p>
+</details>
 </article>
 <article class="box setup">
 <span class="eyebrow">1 &nbsp; Set the view</span>
 <label>Study<select id="mode"><option value="ranks">Musket ranks</option><option value="decks">Gun decks</option></select></label>
 <p class="note" id="deckTip" hidden>Upper, Middle and Lower label the three viewing areas. On Nordstjernan, use Middle for the 14 upper battery guns. The light guns go in Upper. Check the mapping after moving or reversing areas.</p>
 <label>Active area<select id="zone"></select></label>
-<p class="note">Drag a box around each group of muzzles, leaving a gap between areas. The next area selects automatically. Keep the camera fixed. Changing areas or filters clears this slot’s reviews.</p>
+<p class="note">Drag a box around each group of muzzles, leaving a gap between areas. The next area selects automatically. Keep the camera fixed. Changing areas clears actions and sightlines as well as reviews. Filter changes clear the scan and its reviews.</p>
 <div class="actions tight"><button id="redraw">Draw all three</button><button id="reverse">Reverse order</button><button id="copy">Use A’s areas</button></div>
 <details id="edit">
 <summary>Edit areas by percentage</summary>
@@ -186,6 +207,13 @@ details summary{color:var(--accent)}footer{align-items:flex-start}
 <p id="rejecting" class="note"></p><ol id="problems"></ol>
 </details>
 </div>
+<div id="dutyReport" class="duty-report" hidden>
+  <p class="duty-kind" id="dutyBadge"></p>
+  <h2 id="dutyHeading">What happened in each area?</h2>
+  <p class="duty-hint" id="dutyIntro"></p>
+  <div class="duty-cards" id="dutyCards"></div>
+  <p id="dutyMessage" class="duty-hint"></p>
+</div>
 <article id="oneCycle" class="box mt" hidden>
 <div class="row"><h3>Inside the marked interval</h3><span class="tag" id="cycleType"></span></div>
 <p id="cycleSummary" class="note time-note"></p>
@@ -219,13 +247,14 @@ details summary{color:var(--accent)}footer{align-items:flex-start}
 </section>
 <section id="how">
 <div class="row"><h2>Keep the evidence local</h2><button class="primary" id="export">Save timing notes</button></div>
-<p>Use short, game-window-only clips. The page keeps recordings in this tab until you replace a clip or close the tab. Save notes before leaving. The JSON contains times, selected areas, signal quality and review decisions. It omits filenames, images, sound and personal paths.</p>
+<p>Use short, game-window-only clips. The page keeps recordings in this tab until you replace a clip or close the tab. Save notes before leaving. The JSON contains times, selected areas, signal quality, review decisions and any action or visibility notes. It omits filenames, images, sound and personal paths.</p>
 <details><summary>How to read a result</summary>
 <p>Warm light has to appear quickly in nearby pixels and fade within 205 ms. Warm and white also admits bright white glints and smoke. Check both runs with the same filter. Widely changing frames and sampling interruptions are marked for inspection. Steady glows, broad changes and nearby repeat candidates can be suppressed.</p>
 <p>Full frame reduces a 4K picture to 768 × 432, which can lose small flashes. Around areas crops a single rectangle around all three boxes before scaling. Compare the dimensions shown in both slots. Keep similar framing and space between boxes.</p>
 <p>Use a side view where all three muzzles are distinguishable. A glint can pass this filter. Cool flashes, smoke, overlapping ranks, ship motion and low frame rates can hide a shot. Check the frame before and after every suggestion. Seek times and manual marks are approximate video times.</p>
 <p>The first 100 accepted candidates in a scan retain small before, signal and faded crops in memory. The sampling windows assume each onset falls between the previous sample and the first bright sample. They exclude camera, mark and playback errors.</p>
 <p>To measure reforming, mark Halt, Line formed and First aim in each run. A negative Line formed → First aim interval means aiming began while the line was still forming. Manual marks work without a scan. First flash never confirms a particular rank.</p>
+<p>The optional action log uses the full interval in each clip. Its visibility check only applies within that interval. After adding observations, compare the marked cycle with clear visibility on both sides. A manually marked light is a reason to check the image again. It is never counted as another shot.</p>
 <p>Match the units, period, formation, orders, speed, camera and reference event across runs. Save a separate set of notes for each cycle. For ships, compare one side at the same distance. A visible flash is evidence in one region. It cannot establish the training drill, exact shot count or damage.</p>
 </details>
 </section>
@@ -233,6 +262,8 @@ details summary{color:var(--accent)}footer{align-items:flex-start}
 </main>
 <script src="signal.js"></script>
 <script src="fixture.js"></script>
+<script src="duties.js"></script>
+<script src="duties-view.js"></script>
 <script src="review.js"></script>
 </body>
 </html>

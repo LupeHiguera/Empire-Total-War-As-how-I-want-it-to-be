@@ -161,7 +161,12 @@
   });
   $('sets').replaceChildren(...buttonsAB);
   links('rosterLinks','inventory','firing','prior');links('clipLink','ranks');
+  function drawActions(cards=[]){
+    $('dutiesRead').hidden=!cards.length;
+    dutyView.draw($('actionCards'),cards);
+  }
   function select(i){
+    drawActions();
     index=i;selectionId++;clipId++;files=null;observation=null;
     buttonsAB.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
     const {names,strength}=choices[i],g=group();
@@ -205,16 +210,22 @@
   });
   input('clips','import',async([file])=>{
     const id=++clipId;
-    observation=null;resetChecks();compare();
+    observation=null;drawActions();resetChecks();compare();
     say('quality','Checking both marked windows…');
     try{
       const data=await json(file,6*1024*1024);
       if(id!==clipId)return;
-      observation=api.inspect(data);
+      drawActions(api.actions(data));
+      observation=api.inspect(data,group().id);
       const n=observation.rows.filter(r=>r.delta!==null).length;
       const open=observation.rows.filter(r=>r.reason).map(r=>r.name+' · '+r.reason+'.');
       say('quality',observation.reason||[n+' of 3 ranks have a reviewed first flash in both windows.',...open].join(' '),n===3);
-    }catch{if(id===clipId)say('quality','Choose a timing JSON up to 6 MiB. The earlier timing review was cleared.');}
+    }catch{
+      if(id===clipId){
+        observation=null;drawActions();
+        say('quality','Choose a timing JSON up to 6 MiB. The earlier timing review was cleared.');
+      }
+    }
     if(id===clipId){resetChecks();compare();}
   });
   select(0);

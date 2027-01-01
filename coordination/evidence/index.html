@@ -4,9 +4,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
 <title>Battle evidence · Svea</title>
+<link rel="stylesheet" href="../../research/contact/duties.css">
 <link rel="stylesheet" href="../../coordination/evidence/desk.css">
 <script type="application/json" id="data">{{payload}}</script>
 <script defer src="../../research/contact/signal.js"></script>
+<script defer src="../../research/contact/duties.js"></script>
+<script defer src="../../research/contact/duties-view.js"></script>
 <script defer src="../../coordination/evidence/review.js"></script>
 <script defer src="../../coordination/evidence/desk.js"></script>
 </head><body>
@@ -78,13 +81,20 @@
       <ol>
         <li>Open both clips in Volley review. Draw three separate rank regions per clip and scan each one.</li>
         <li>Mark the same start and stop in each. Use <b>In range</b> or <b>Fire order</b>, then <b>Contact</b> or <b>End cycle</b>.</li>
-        <li>Review the candidates. Choose <b>Visible flash</b> only when clear, then <b>Save timing notes</b>.</li>
+        <li>Review the candidates. Choose <b>Visible flash</b> only when clear. Use <b>Rank actions and visibility</b> to log reloads, passes and hidden ranks separately. Choose <b>Save timing notes</b>.</li>
       </ol>
       <div class="actions"><button class="primary" id="import">Load timing notes</button><div id="clipLink" class="links"></div></div>
       <input type="file" id="clips" accept=".json" hidden>
       <p id="quality" role="status"></p>
     </article>
   </div>
+  <article id="dutiesRead" class="duty-report" hidden>
+    <small>Each recording &nbsp; / &nbsp; Full marked cycle</small>
+    <h3>What each rank did</h3>
+    <p class="duty-hint">Gold marks a reviewed flash. The other tags are manual observations. A reload or a pass cannot tell us who fired. Times use the clip clock. A delay to a motion covers one area and can span different weapons.</p>
+    <div class="duty-cards" id="actionCards"></div>
+    <p class="duty-hint">You can review one recording here. Timing comparisons below require two matched open-ground battles. A hidden rank stays unresolved.</p>
+  </article>
   <article id="comparison">
     <div><small>03 &nbsp; / &nbsp; First visible flash</small><h3 id="heading">Timing withheld</h3></div>
     <p id="reason" role="status"></p>

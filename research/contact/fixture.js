@@ -23,10 +23,14 @@ const contactFixture=(()=>{
     return b;
   }
   function field(mode,f,take=null){
-    if(take!==null&&(mode!=='ranks'||!['a','b'].includes(take)))throw Error('Unknown rank example');
+    const duties=take==='plain'||take==='cover';
+    if(take!==null&&(mode!=='ranks'||!duties&&!['a','b'].includes(take)))throw Error('Unknown rank example');
     const b=base(f);
     const points=preset(mode);
-    for(const [j,start,duration] of (take?rally[take]:pulses[mode]))if(f>=start&&f<start+duration){
+    // Identical light in both practice recordings. The example annotations
+    // live outside the footage and cannot be inferred by this scanner.
+    const pattern=duties?[[0,8,2]]:take?rally[take]:pulses[mode];
+    for(const [j,start,duration] of pattern)if(f>=start&&f<start+duration){
       const [x,y]=points[j];paint(b,x-4,y-4,9,9);
     }
     if(take)return b;

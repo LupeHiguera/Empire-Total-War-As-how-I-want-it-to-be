@@ -1,0 +1,61 @@
+/* Shared observation cards for Volley review and Battle evidence. */
+.duty-report,.duty-cards,#dutyBox{min-width:0;color:#173e3d;overflow-wrap:anywhere}
+.duty-report{margin:.9rem 0 1rem;padding:1rem 1.1rem;border:1px solid #b9c8bb;
+  border-top:.24rem solid #17554e;border-radius:.48rem;background:#fdfbf2}
+.duty-report h2{font-size:clamp(1.53rem,2.45vw,2.15rem);margin:.3rem 0 .45rem}
+.duty-kind{color:#7d5213;font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.duty-hint,.duty-period,.duty-detail,.duty-none,.duty-note span{font-size:.85rem;line-height:1.45;color:#435c58}
+.duty-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(21rem,100%),1fr));gap:.8rem;margin:.9rem 0}
+.duty-card{min-width:0;background:#fffef8;border:1px solid #c6d1c7;border-radius:.44rem;overflow:hidden}
+.duty-head,.duty-strip,.duty-divider,.duty-points,.duty-note,#dutyButtons{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .6rem}
+.duty-head{padding:.64rem .78rem;color:#fff;background:#153d39;flex-wrap:nowrap}
+.duty-head strong{font-size:.95rem;font-weight:600}
+.duty-head b{font-size:.86rem;color:#14372e;background:#f6ca74;padding:.12rem .48rem;border-radius:.28rem}
+.duty-card .duty-period,.duty-card>.duty-detail{max-width:none;padding:.47rem .8rem;margin:0;background:#ebf0e8}
+.duty-line{border-top:1px solid #d7dfd6;padding:.61rem .8rem}
+.duty-strip{font-size:.9rem;line-height:1.35}
+.duty-strip b{min-width:3.1rem}
+.duty-strip strong{font-size:.85rem;margin-left:auto}
+.duty-sight{border-radius:.3rem;padding:.12rem .42rem;color:#465559;background:#edf0ee;font-weight:600;font-size:.76rem}
+.duty-sight.clear{color:#145743;background:#d8f0e1}
+.duty-sight.partial{color:#8d3a23;background:#fae3d6}
+.duty-points{margin-top:.4rem;gap:.25rem}
+.duty-points .duty-point{font:600 .8rem/1.45 "Segoe UI",sans-serif;padding:.23rem .42rem;
+  border:1px solid #b1c9c5;border-radius:.29rem;color:#194d50;background:#edf7f3;max-width:100%}
+.duty-points .duty-point.detected{color:#60420f;background:#fff0c8;border-color:#d6af5e}
+.duty-points button.duty-point:hover{background:#fffdf3;box-shadow:0 0 0 1px #36635d}
+.duty-line .duty-detail{margin:.37rem 0 0;font-size:.8rem}
+.duty-none{font-size:.8rem}
+.duty-card .duty-excluded{border-top:1px solid #d7dfd6;background:#f3f1e8;padding:.55rem .8rem;margin:0}
+.duty-card .duty-excluded summary{font-size:.84rem;cursor:pointer;color:#47534d}
+#dutyBox{border-top:1px solid #c6d1c7;padding-top:.72rem;margin-top:1rem}
+#dutyBox summary{font-size:.97rem;color:#155d4d}
+#dutyBox .note{margin:.52rem 0;font-size:.84rem}
+#dutyBox summary+*{margin-top:.7rem}
+.duty-setup{display:grid;grid-template-columns:1.4fr 1fr;gap:.5rem}
+#sightRatings{grid-template-columns:repeat(3,1fr)}
+#dutyBox .duty-setup label{display:block}
+#dutyBox label{font-size:.84rem;font-weight:650;color:#23463e}
+#dutyBox select{font-size:.88rem;min-width:0}
+#dutyBox .duty-setup select{width:100%;margin-top:.25rem}
+.duty-divider{justify-content:space-between;margin-top:.73rem;padding:.63rem .72rem;background:#e8f0e7;
+  border-radius:.3rem}
+#dutyTime{font-size:.97rem;font-variant-numeric:tabular-nums}
+#dutyButtons,.duty-note{gap:.3rem .44rem;margin-top:.5rem}
+#dutyButtons button,.duty-note button{font-size:.82rem;padding:.39rem .55rem}
+#dutyButtons button[data-action="pass"]{color:#14504c;border-color:#61978d;background:#eaf7f1}
+#dutyBox .duty-note button:first-child{text-align:left;font-weight:600}
+#dutyBox .duty-note button:last-child{margin-left:auto;color:#81351e;border:0;background:none;text-decoration:underline}
+#dutyEvents{max-height:16rem;overflow:auto}
+#dutyEvents:has(.duty-note){border-top:1px solid var(--line);padding:.1rem .15rem .53rem}
+@media(max-width:750px){
+  .duty-report{padding:.85rem}
+  .duty-line,.duty-head,.duty-period{padding:.55rem .6rem}
+  .duty-strip b{min-width:0}
+}
+@media(max-width:600px){
+  #sightRatings,.duty-setup{grid-template-columns:minmax(0,1fr)}
+  #dutyBox .duty-setup label{display:flex;align-items:center;justify-content:space-between;gap:.31rem}
+  #dutyBox .duty-setup select{width:70%;margin:0}
+  .duty-strip strong{margin-left:0}.duty-cards{gap:.73rem}
+}

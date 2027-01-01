@@ -19,7 +19,29 @@ Open [Last call](index.html#rally) in a fresh tab. Both slots start with a known
 
 The [36-man exercise](../doctrine/index.html#rally) gives the reason for the extra pulse. Four men miss their front rank's first release and join the second rank later. The plans contain 6 and 10 shots respectively. A camera cannot recover those counts from the flashes alone.
 
-Only this example starts with known marks and reviews. The first two synthetic scans have one light per rank at each firing time. A new scan requires review. Opening a recording in either slot clears the sample data from that slot. The two synthetic examples have different clocks, so their results cannot be paired.
+Last call and the rank actions example start with known marks and reviews. A new scan requires review. Opening a recording in either slot clears the sample data from that slot. Different practice exercises cannot be paired.
+
+### One flash, two possible explanations
+
+Open [the rank actions example](index.html#duties) in a fresh tab. Both practice clips contain exactly the same light at 0.400 s in Front. All motion notes are invented. In A a rider is closing, Second is partly hidden and someone in Front starts to reload at 1.050 s. In B the line is behind works. The notes describe a musket passing from Front to Second, a pass from Second to Third and a reload in Third. You cannot identify a particular musket from the two passes.
+
+1. Select **Pass to Third** to check the time in B. Only the light pulses are drawn in the practice clips. The rear reload adds no shot.
+2. In **Rank actions and visibility**, change B’s setting to match A. The first visible samples in Front now agree. The two rear timings remain open.
+3. Change the end of B’s cycle to 0.800 s. Two action notes move outside the interval. Expand the outside list to inspect them. Check each sightline again whenever you change a boundary.
+
+### Record what each area shows
+
+Work on one cycle per export. Save your notes before replacing a clip, switching studies or changing the boxes. The viewer keeps the current notes in this tab only.
+
+- Choose the setting and **Opening cycle** or **Later cycle**. Keep infantry, stationary horse, closing horse, works and other cover distinct. A stationary target that later charges in the same battle is a different setup from a fresh charge.
+- Mark both cycle boundaries. Rate each area over its entire interval. Use **Clear throughout** only if earlier flashes would have been visible too. An area obscured even briefly can still have a confirmed flash. Its first-flash timing stays open.
+- Stop on a recognizable motion, choose the area and mark the action. For a musket transfer choose the giving rank and its visible neighbour. To log a reload elsewhere, change the area and mark that motion separately. Use **Other light** for a possible missed signal. A manual tag never counts as a shot. Confirm clear flashes in the candidate list.
+- In **Gun deck actions and visibility**, choose a side. Mark recoil, reload motion or run out on the deck where you see it. A motion in one gun port cannot identify which gun fired.
+- Tags use approximate clip times. You can inspect or remove each one. The limit is 96 per clip. Start is included and end is excluded. Moving a controlling boundary clears visibility ratings but retains timed tags. Redrawing or reversing boxes clears their action records. Changing a filter clears scan decisions and retains manual actions.
+
+With an action record, the viewer compares first flashes only inside matching cycles with the same setting, full scan coverage and clear views on both sides. If an earlier signal is unresolved, check it first. The whole-scan timing difference is withheld. Older reviews with no action records keep their existing comparison.
+
+The delay in A runs from the first reviewed flash to the **first marked reload motion in the same area**. The last dark sample was at 0.350 s, so the flash occurred after 0.350 s and by 0.400 s. Against the chosen motion time of 1.050 s the gap is 650 to under 700 ms. On ships this uses the first marked recoil. The interval covers sampling uncertainty only. A prior or simultaneous motion, another intervening candidate, a scan gap or an incomplete view leaves the delay open. This cannot measure one soldier’s reload duration or the engine timer.
 
 ## Compare two recordings
 
@@ -43,6 +65,8 @@ A flash clearly before the last visible arrival would count against a strict vis
 ### Take an opening cycle to the field report
 
 [Start with two empty rank slots](index.html#ranks) to avoid mixing a practice example into a battle review. Put the control in A and the trial in B. Scan both with matching light and detail settings, mark the opening cycle and review the suggested flashes. Choose **Save timing notes**. After the offline checks, use **Load timing notes** on the [Battle evidence page](../../local/coordination/evidence.html#fire).
+
+The field report rebuilds action cards from a single rank recording or a pair, even before matching any replays. An unscanned recording shows only manual observations. It accepts real rank slots only. Later cycles, covered positions and a different target from the selected matchup cannot supply an open-ground opening comparison. Review the individual cards separately from the shorter shared timing interval.
 
 The export adds `mediaPair` without including names, frames or media fingerprints. Different byte lengths establish a file difference. For equal sizes, the browser compares up to 64 KiB each at the start, middle and end of both clips. Identical samples leave the files indistinguishable. A file difference alone cannot establish separate battles. Older exports, manual marks without a scan, practice examples and unresolved copies cannot establish a matched timing comparison in the field report.
 
@@ -95,12 +119,15 @@ Run from the project root with Node. The browser test also needs an existing Pla
 ~~~powershell
 node research/contact/check.cjs
 node research/contact/check-browser.cjs --preview
+node research/contact/check-duties-browser.cjs --preview
 node coordination/empire.cjs check
 node coordination/check-page.cjs
 ~~~
 
 The unit checks include 288 planted pulses, dark and white blocks, travelling light, motion, gaps, ambiguous timing, unequal sample windows and crop coordinates. The browser test checks local decoding, stopping a scan, retaining prior decisions, two layouts, privacy of exported notes and widths from 320 to 3840 pixels. The optional preview writes synthetic screenshots and `local/coordination/contact-resolution.json` locally.
 
-The same command runs `node research/contact/check-doctrine.cjs`. This compares 213 onsets in 83 synthetic scans with the [firing model](../doctrine/README.md). Two scans check the 20 fps example. The other 81 test three decisions in each of 27 situations at 10 fps, one sample per model tick. Every pulse is planted, bright and unobstructed. Use real footage to assess false positives and missed flashes.
+The action tests exercise all 729 visibility combinations across A and B. The optional browser test follows two silent film exports into a private fixture of the field report. This checks ten widths, the partially obscured second rank, replacement of an invalid import and the difference between displaying observations and permitting a comparison.
+
+`node research/contact/check.cjs` also runs `node research/contact/check-doctrine.cjs`. This compares 213 onsets in 83 synthetic scans with the [firing model](../doctrine/README.md). Two scans check the 20 fps example. The other 81 test three decisions in each of 27 situations at 10 fps, one sample per model tick. Every pulse is planted, bright and unobstructed. Use real footage to assess false positives and missed flashes.
 
 The resolution chart uses solid warm squares at four positions per size without video compression. On the development browser a 3840 × 2160 full frame retained one of four 8-pixel squares and four of four 10-pixel squares. A second chart put three 3-pixel squares close together. The full view found none and a tight native-size crop found all three. These are illustrative sampling tests. Use a recording to evaluate the actual game.

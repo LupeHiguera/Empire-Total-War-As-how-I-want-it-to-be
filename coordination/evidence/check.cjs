@@ -5,7 +5,8 @@ const {collector}=require('../../research/paired/evidence.cjs');
 const {presets,terrain}=require('../../research/paired/plan.cjs');
 const {fixture,player}=require('../../research/replays/fixture.cjs');
 const signals=require('../../research/contact/signal.js'),fx=require('../../research/contact/fixture.js');
-const {inspect,choose,timing,restore}=require('./review.js');
+const duties=require('../../research/contact/duties.js');
+const {inspect,actions,choose,timing,restore}=require('./review.js');
 const {snapshot,model,page}=require('./build.cjs');
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 function card(index,edit=()=>{}){
@@ -116,7 +117,62 @@ function test(){
   const none=inspect(change(doc,x=>x.a.reviews.fill('exclude')));
   assert.equal(timing(g,[A,B],none,yes).rows.length,0);
   assert.match(timing(g,[A,B],none,{}).reason,/No rank/);
+  // Rebuild the two action cards even when no replay pair was saved.
+  // Timing remains gated independently by the selected matchup.
+  const marked=structuredClone(doc);
+  for(const d of [marked.a,marked.b]){
+    d.duties={...duties.blank(d.result.range.end),phase:'first',setting:'foot'};
+    for(let i=0;i<3;i++)duties.rate(d,i,'clear');
+  }
+  marked.a.duties.events=[{area:0,at:700,kind:'reload'},{area:1,at:780,kind:'pass',to:2}];
+  duties.rate(marked.b,1,'partial');
+  assert.deepEqual(actions(doc),[]);
+  const cards=actions(marked);
+  assert.equal(cards.length,2);
+  assert.deepEqual(cards[0].info.rows[0].gap,[300,350]);
+  assert.equal(cards[0].info.rows[1].events[0].to,2);
+  assert.equal(cards[1].info.rows[1].sight,'partial');
+  const measured=inspect(marked,1);
+  assert.equal(measured.reason,'');
+  assert.deepEqual(measured.rows.map(r=>r.delta),[50,null,50]);
+  assert.match(measured.rows[1].reason,/Partly hidden/);
+  assert.equal(timing(g,[A,B],measured,yes).rows.length,3);
+  assert.equal(timing(g,[],measured,yes).rows.length,0);
+  assert.match(inspect(marked,2).reason,/target/);
+  assert.match(timing({...g,id:3},[A,B],inspect(marked),yes).reason,/target/);
+  const alone=change(marked,x=>{x.b=null;x.a.result=null;x.a.reviews=[];});
+  const row=actions(alone)[0].info.rows[0];
+  assert.equal(row.events[0].kind,'reload');assert(!row.scanned&&!row.gap&&!row.flashes.length);
+  assert(inspect(alone).reason);
+  const light=change(marked,x=>x.a.duties.events.unshift({at:300,area:0,kind:'light'}));
+  assert.deepEqual(inspect(light,1).rows.map(r=>r.delta),[null,null,50]);
+  assert.deepEqual(actions({...marked,actions:[{gap:-1e6}],timing:{delta:1}}),cards);
+  for(const set of ['works','obstacle','charge','halted']){
+    const other=change(marked,x=>{x.a.duties.setting=x.b.duties.setting=set;});
+    assert.equal(actions(other).length,2);
+    assert(inspect(other,1).reason);
+    if(['works','obstacle'].includes(set))assert.match(inspect(other,2).reason,/Cover/);
+    else assert.deepEqual(inspect(other,3).rows.map(r=>r.delta),[50,null,50]);
+  }
+  for(const fn of [x=>x.a.duties.setting='works',x=>x.a.duties.phase='unknown',
+    x=>x.a.duties.phase=x.b.duties.phase='later',x=>delete x.a.duties]){
+    const changed=change(marked,fn);
+    assert(actions(changed).length);
+    assert(inspect(changed,1).reason);
+  }
+  const invalid=[
+    x=>x.a.source='sample',x=>x.b.example='duties',x=>x.b.mode='decks',x=>x.a.duties.phase='pretend',
+    x=>x.a.duties.events[1].to=1,x=>x.a.duties.sight.views[2]='<b>Clear</b>',x=>x.b.duties.sight.from++,
+    x=>x.a.duties.duration-=500,x=>x.a.duties.events[0].flash=true,x=>x.b.reviews[1]='sure',
+    x=>x.b.result=null,x=>x.a.duties.events[0].at=-200,x=>x.units='frames',x=>x.a.marks.Contact=-1
+  ];
+  for(const fn of invalid){
+    const changed=change(marked,fn);
+    assert(inspect(changed,1).reason);
+    assert.deepEqual(actions(changed),[],String(fn));
+  }
   const run=report(),output=model(run,data,()=>true),html=page(output);
+  for(const name of ['duties.js','duties-view.js','duties.css'])assert(html.includes('../../research/contact/'+name));
   assert.equal(output.projects[0].receipt,null);
   assert.equal(output.projects[2].receipt.state,'same');
   assert(!html.includes('<script>no()')&&!html.includes('PRIVATE_LABEL')&&!html.includes('{{payload}}'));
@@ -143,7 +199,7 @@ function test(){
     assert.throws(()=>restore(change(book,mutate),output.projects));
   }
   console.log('Battle evidence • three matchups, duplicates, staged-only controls, all eight confirmation states, '+
-    withheld.length+' rejected note variants, partial visibility, frame bounds and revision-safe checklists.');
+    (withheld.length+invalid.length)+' rejected note variants, independent action cards, partial visibility, frame bounds and revision-safe checklists.');
 }
 if(require.main===module)test();
 module.exports={report,notes,card,saved};
