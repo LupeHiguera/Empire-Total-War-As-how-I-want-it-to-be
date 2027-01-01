@@ -51,6 +51,25 @@ Use existing clips of the game window alone. MP4 and WebM require a compatible d
 - **Reforming.** Use the same turn and frontage in each run. Choose a consistent definition of **Halt**, for example when the body of the line stops. Mark **Line formed** when the last visible stragglers settle and **First aim** when barrels start to level. A negative **Line formed → First aim** means aiming began earlier. Manual timing works even if there is no usable flash. **First flash → Reload end** measures the visible interval you marked. Animation, ammunition and the engine reload timer can differ.
 - **Naval fire.** Use three distinguishable bands on one side. Mark **Order**, **In range**, **First flash**, **First impact** and **Out of range** only where visible. Attribute impacts to a gun group only with separate evidence. Heel, waves and turning can move ports between areas. Leave a missing deck unconfirmed.
 
+### Check a deck after the ship moves
+
+Open [the moving target](index.html#drift). Both test lights come from one opening on the highest rail. Slot A stays still. In B the target moves down 30 sample pixels between 0.300 s and 1.300 s. The viewer finds Upper and then Middle. There is no broad scene change large enough to interrupt this synthetic scan. The local check beside the second signal points back to Upper. Both suggestions start **Unsure**.
+
+For your own clip, open [empty gun deck slots](index.html#decks). Keep one broadside visible. Set three boxes around separate bands and start the scan a few frames before firing. Compare the first sampled image with a signal in that same scan. The gold rings mark the lit pixel and its estimated earlier position when available. The pictures include neighbouring rows, so you can see the ship pass a box boundary. Toggle **Guides** to see the unmarked sample pixels.
+
+- Look for a distinct hull fitting near the muzzle. Check whether the same fitting is visible in both crops. Avoid waves, crew, smoke and repeated ports. A shared camera motion can affect different parts of a rolling ship differently.
+- To measure the shift yourself, select the same fitting in each crop. The points appear as crosses. You can also focus a crop and use Enter or the arrow keys. **Clear markers** returns to the automatic estimate.
+- If reversing the shift moves the sampled point outside the original box or within two pixels of its edge, inspect the assignment. Use **Unsure** unless you can identify the muzzle. Mark a partly hidden band under **Gun deck actions and visibility**. Returning to the same box cannot prove the source was the same weapon.
+- The check is advisory. It leaves your review decisions and timing calculations alone. The app never exports markers, automatic shifts or images. Save any relevant observation separately.
+
+For up to the first 100 deck candidates the viewer keeps two additional crops of at most 96 × 112 sample pixels. The start and signal crops show matching coordinates from decoded samples. They are independent of the later approximate seek preview. Timing, box labels and shifts use the sampled frame. A tightly cropped scan can have a different scale from the full frame. Approximate vertical source displacement uses the actual crop height divided by its sampled height.
+
+The matcher searches up to 10 pixels horizontally and 34 vertically for a translation in each of two patches on either side of the signal. It requires texture, at least 65 samples per patch, normalized correlation of at least 0.90 and a lead of 0.08 over separated alternatives. For a close competitor, a horizontal contrast filter can corroborate the original peak. Both sides must agree on the same integer shift. A scan interruption, a peak at the search limit or an ambiguous pattern can leave the match open. Similar fittings, movement outside the search and perspective changes can fool this check. It does not track rotation or recover trajectories.
+
+In generated fixtures the matcher recovered all 1,273 interior translations of a textured patch. On a target with partially repeating ports, brightness alone resolved 51 of 335 translations. Checking local contrast resolved all 335. A perfectly repeating texture remained unresolved, as did 156 tested shifts at or beyond the search edge. These are controlled calibration cases. Actual battle footage remains unverified.
+
+The [side view study](../broadside/README.md#which-deck-lit-up) shows how the same problem can affect the Swedish range comparison even if every active light is detected.
+
 ### Check a short move
 
 Use a separate pair for the alignment question. A and B use the **same card and firing variant**. Comparing different cards here would confound movement with equipment or drill. Leave the scheduled Can Skirmish comparison separate.
@@ -120,11 +139,14 @@ Run from the project root with Node. The browser test also needs an existing Pla
 node research/contact/check.cjs
 node research/contact/check-browser.cjs --preview
 node research/contact/check-duties-browser.cjs --preview
+node research/contact/check-motion-browser.cjs --preview
 node coordination/empire.cjs check
 node coordination/check-page.cjs
 ~~~
 
 The unit checks include 288 planted pulses, dark and white blocks, travelling light, motion, gaps, ambiguous timing, unequal sample windows and crop coordinates. The browser test checks local decoding, stopping a scan, retaining prior decisions, two layouts, privacy of exported notes and widths from 320 to 3840 pixels. The optional preview writes synthetic screenshots and `local/coordination/contact-resolution.json` locally.
+
+The optional motion test runs a two-pulse geometric target through a muted WebM scan. It checks fourteen display widths, both marker controls, changing slots, cancellation and private image handling.
 
 The action tests exercise all 729 visibility combinations across A and B. The optional browser test follows two silent film exports into a private fixture of the field report. This checks ten widths, the partially obscured second rank, replacement of an invalid import and the difference between displaying observations and permitting a comparison.
 

@@ -7,6 +7,7 @@
 <title>Volley review · Empire field studies</title>
 <link rel="stylesheet" href="../company/field.css">
 <link rel="stylesheet" href="duties.css">
+<link rel="stylesheet" href="motion.css">
 <style>
 :root{--ochre:#f5c876;--mint:#61dec2;--blue:#a3cfff}
 main{width:min(81rem,94%)}.actions,.pills{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
@@ -159,7 +160,7 @@ details summary{color:var(--accent)}footer{align-items:flex-start}
 <article class="box setup">
 <span class="eyebrow">1 &nbsp; Set the view</span>
 <label>Study<select id="mode"><option value="ranks">Musket ranks</option><option value="decks">Gun decks</option></select></label>
-<p class="note" id="deckTip" hidden>Upper, Middle and Lower label the three viewing areas. On Nordstjernan, use Middle for the 14 upper battery guns. The light guns go in Upper. Check the mapping after moving or reversing areas.</p>
+<p class="note" id="deckTip" hidden>Upper, Middle and Lower label the three viewing areas. On Nordstjernan, use Middle for the 14 upper battery guns. The light guns go in Upper. Check the mapping after moving or reversing areas. <a href="index.html#drift" target="_blank" rel="noopener">Try the moving target</a> in a new tab.</p>
 <label>Active area<select id="zone"></select></label>
 <p class="note">Drag a box around each group of muzzles, leaving a gap between areas. The next area selects automatically. Keep the camera fixed. Changing areas clears actions and sightlines as well as reviews. Filter changes clear the scan and its reviews.</p>
 <div class="actions tight"><button id="redraw">Draw all three</button><button id="reverse">Reverse order</button><button id="copy">Use A’s areas</button></div>
@@ -203,6 +204,33 @@ details summary{color:var(--accent)}footer{align-items:flex-start}
 <p id="tip"></p>
 <div class="actions"><button id="jump">Show frame</button><button class="primary" id="visible">Visible flash</button><button id="exclude">Exclude</button><button id="uncertain">Unsure</button><button id="another">Next unsure</button></div>
 </div>
+<section id="motionPanel" hidden aria-labelledby="motionHeading">
+  <div class="row">
+    <span class="eyebrow" id="motionBadge"></span>
+    <div class="actions tight" id="motionSteps" hidden>
+      <button id="motionEarly">First flash</button>
+      <button id="motionLate">Later flash</button>
+    </div>
+  </div>
+  <h2 id="motionHeading">Did the ship move?</h2>
+  <p class="note" id="motionIntro"></p>
+  <div class="motion-grid">
+    <div class="motion-pair">
+      <figure><canvas id="motionStart" tabindex="0" role="application" aria-label="Scan start. Select a fitting with arrow keys or pointer." aria-describedby="motionHelp"></canvas><figcaption id="motionTimeA"></figcaption></figure>
+      <figure><canvas id="motionNow" tabindex="0" role="application" aria-label="Signal. Select the same fitting with arrow keys or pointer." aria-describedby="motionHelp"></canvas><figcaption id="motionTimeB"></figcaption></figure>
+    </div>
+    <div class="motion-copy">
+      <div id="motionReading" role="status">
+        <strong id="motionStatus"></strong>
+        <p id="motionDistance"></p>
+        <p class="note" id="motionReason"></p>
+      </div>
+      <p class="note" id="motionHelp">Select the same fitting in both images to check the shift by hand. Use a pointer or the arrow keys. Enter places the marker. Avoid smoke and waves.</p>
+      <div class="actions tight"><button id="motionGuides" aria-pressed="true">Guides</button><button id="motionReset">Clear markers</button><a id="motionLink" href="#selected">Review this flash</a></div>
+    </div>
+  </div>
+  <p class="note motion-foot" id="motionFoot"></p>
+</section>
 <details id="quality" hidden><summary>Check interruptions and rejected signals</summary>
 <p id="rejecting" class="note"></p><ol id="problems"></ol>
 </details>
@@ -264,6 +292,8 @@ details summary{color:var(--accent)}footer{align-items:flex-start}
 <script src="fixture.js"></script>
 <script src="duties.js"></script>
 <script src="duties-view.js"></script>
+<script src="deck-motion.js"></script>
+<script src="motion-panel.js"></script>
 <script src="review.js"></script>
 </body>
 </html>

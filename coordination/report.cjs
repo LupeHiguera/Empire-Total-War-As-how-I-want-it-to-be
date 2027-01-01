@@ -63,7 +63,9 @@ function page(report,root,models){
     ['32','Sound','Which morale call gets through?','local/coordination/calls.html'],
     ['33','Swedish audio','Hear the 30-second Uppland field session',field.pagePath],
     ['34','Infantry','Can one man fire late?','local/coordination/release.html'],
-    ['35','Film review','One flash, two possible explanations','research/contact/index.html',undefined,'duties']
+    ['35','Film review','One flash, two possible explanations','research/contact/index.html',undefined,'duties'],
+    ['36','Sea trials','Which deck lit up?','local/coordination/deckwatch.html'],
+    ['37','Film review','Catch a flash in the wrong box','research/contact/index.html',undefined,'drift']
   ];
   const entries=options.map(([number,topic,label,file,base,example])=>{
     if(file===field.pagePath&&!field.eligible(report))return '';
@@ -87,6 +89,10 @@ function page(report,root,models){
       !report.results.some(r=>r.name==='Kneeling reload joins and Swedish command roles'&&r.status==='PASS'))return '';
     if(['local/coordination/morale.html','local/coordination/calls.html'].includes(file)&&
       !report.results.some(r=>r.name==='Morale, cavalry contact and recovery'&&r.status==='PASS'))return '';
+    if(file==='local/coordination/deckwatch.html'&&!report.results.some(r=>r.name==='Broadside ranges and hull clearance'&&
+      r.status==='PASS'&&r.detail?.includes('Deck camera •')))return '';
+    if(example==='drift'&&!report.results.some(r=>r.name==='Local frame review for ranks and decks'&&
+      r.status==='PASS'&&r.detail?.includes('Deck motion •')))return '';
     if(example==='duties'&&!report.results.some(r=>r.name==='Local frame review for ranks and decks'&&
       r.status==='PASS'&&r.detail?.includes('Rank duties •')))return '';
     if(file==='research/contact/index.html'&&

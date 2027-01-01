@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Which deck lit up? · Empire sea trials</title>
+<style>
+:root{--ink:#122f37;--sea:#102f39;--paper:#f4f1e7;--card:#fffcf4;--line:#c7c7ba;
+  --sub:#466066;--deep:#0b5c57;--rust:#913921;--gold:#f9c979;--foam:#96e2c7;--light:#f8f4e7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:clamp(15px,1.03vw,20px)/1.46 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{width:min(94%,84em);margin:auto}
+h1,h2,h3,p,figure,ul{margin:0}
+h1,h2,h3,.answer{font-family:Georgia,serif;line-height:1.08;letter-spacing:-.025em;font-weight:400}
+h1{font-size:clamp(2.35em,4.5vw,4.3em);margin:.12em 0}
+h2{font-size:1.67em;margin:.24em 0 .4em}
+p{max-width:76ch}a{color:#0d5c5b;text-underline-offset:.23em}
+a,button,label,input,select{touch-action:manipulation}
+button,select,input{font:inherit;color:inherit;min-width:0;max-width:100%}
+button,select{cursor:pointer;border:1px solid #879996;background:var(--card);border-radius:.28em;
+  padding:.53em .8em;line-height:1.25;min-height:2.6em}
+button:hover{background:#e3eadf}
+button[aria-pressed=true]{color:var(--card);background:var(--ink);border-color:var(--ink)}
+button:disabled{cursor:default;color:#647575;background:var(--paper)}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #c17122;outline-offset:3px}
+button,select,label{font-size:.91em;font-weight:600}
+header,nav,footer,.line,.filters,.cluster,.options,.legend,.guide{display:flex;align-items:center;gap:.7em 1.15em;flex-wrap:wrap}
+header,footer,.line,.guide{justify-content:space-between}
+header,footer{border-bottom:1px solid var(--line);padding:1.12em 0}
+header nav,footer{font-size:.9em}
+footer{border-top:1px solid var(--line);margin:2.2em 0 1em;border-bottom:0}
+small,.micro{font:600 .8em/1.35 Consolas,monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--deep)}
+small::first-letter{font-weight:800}
+header strong{font:700 .88em/1.4 Consolas,monospace;letter-spacing:.1em;color:var(--ink)}
+.intro{margin:1.65em 0 1.4em;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1em;align-items:end}
+.intro p{font-size:1.03em;color:#375459;max-width:72ch}
+.filters{justify-content:flex-end;gap:.55em}
+.filters label{display:grid;gap:.33em;color:var(--sub)}
+.filters select{font-size:1em;color:var(--ink);width:100%}
+#plan{min-width:13em}
+.exhibit{display:grid;gap:.95em;grid-template-columns:minmax(0,2.65fr) minmax(17em,1fr);align-items:stretch}
+.exhibit>*,.pair>*,.comparisons>*,.intro>*,.control label,.guide>*,.filters>*{min-width:0}
+.card,.board,.comparisons button{border-radius:.47em;border:1px solid var(--line);padding:1.15em;background:var(--card)}
+.board{background:var(--sea);color:var(--light);border-color:var(--sea);padding:1em 1.18em;display:flex;flex-direction:column;gap:.6em}
+.board small{color:var(--gold)}
+.board .meta{color:#b4cfd3;font-size:.87em}
+.answer{font-size:clamp(1.38em,2.05vw,1.95em);margin-bottom:.15em;color:#fff9e9}
+.pan{display:none}
+#map{display:block;width:100%;height:auto;min-height:7em}
+#map text{font-family:system-ui,sans-serif;fill:#e4efea}
+#map [data-station]{cursor:pointer}
+#map [data-station]:hover .halo{stroke:#fff9dd;stroke-width:1.6}
+.legend{font-size:.82em;gap:.4em 1.3em;color:#d5e5df;padding:.6em 0 .18em;border-top:1px solid #3a5660}
+.legend b{font-size:1.1em}
+.good{color:var(--foam)}.miss{color:#ffc86b}.other{color:#ff917c}.off{color:#bacacd}.split{color:#d4b9ff}
+.key{display:flex;align-items:center;gap:.44em}
+#pointDetail{font-size:.94em;color:#e0eee9}
+.board figure{margin:auto 0;min-width:0}
+.board select,.board button{background:#1a424b;color:#fffbed;border-color:#759699}
+.board label{display:flex;gap:.7em;min-width:0;max-width:100%;align-items:center}
+.board button:hover,.board select:hover{background:#24525d}
+.board option{color:white;background:#1a424b}
+.board button:disabled{color:#bdd0ce}
+#station{font-size:.96em}
+.control{display:flex;flex-direction:column;gap:1.03em;justify-content:space-between}
+.control .options{gap:.35em}
+.control button{padding:.46em .73em;font-size:.87em;min-height:2.36em}
+.control output{font:700 1.06em/1.2 Consolas,monospace;color:var(--deep)}
+.control input{display:block;width:100%;margin:.65em 0 0;accent-color:var(--deep);cursor:grab}
+.control .note{padding-top:.86em;border-top:1px solid var(--line)}
+.note{font-size:.88em;line-height:1.48;color:var(--sub)}
+.comparisons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65em;margin-top:.95em}
+.comparisons button{text-align:left;padding:.87em 1.08em;font-size:1em;display:grid;gap:.36em;align-content:start}
+.comparisons button[aria-pressed=true]{background:#deebe2;color:#0c4849;border-color:#1b6b60;box-shadow:inset 0 .2em 0 var(--deep)}
+.comparisons button:hover{background:#ebf1ea}
+.comparisons button span{font-weight:500;font-size:.86em;line-height:1.4;color:var(--sub)}
+.comparisons b{font:400 1.37em/1.15 Georgia,serif}
+.comparisons em{font:700 .95em/1.3 Consolas,monospace;color:#114e4a}
+.compareHelp{margin:.7em auto 1.4em;text-align:center;max-width:92ch}
+.pair{display:grid;grid-template-columns:1.12fr 1fr;gap:.95em}
+.pair .card{padding:1.32em}
+.pair p+p{margin-top:.58em}
+#tracks{margin:.82em 0 .7em}
+.track{display:grid;grid-template-columns:4.7em minmax(0,1fr) 5.7em;align-items:center;gap:.55em;min-height:2.1em;
+  font-size:.87em;font-weight:600}
+.track i{position:relative;display:block;height:.9em;background:#e3e6db;border-radius:.15em}
+.track i span{display:block;position:absolute;top:0;bottom:0;background:#28716a;border-radius:.15em}
+.track strong{font:600 .93em/1.2 Consolas,monospace;text-align:right}
+.red{color:var(--rust)}
+#tally{width:100%;border-collapse:collapse;font-size:.89em;margin:1.1em 0}
+#tally th,#tally td{border-bottom:1px solid #d6d6c9;padding:.49em .22em;text-align:right}
+#tally th:first-child{text-align:left}
+#tally thead th{color:var(--sub);font-size:.88em}
+#tally tbody th{font-weight:600}
+.guide{margin-top:1em;background:#e2e9e0;padding:1.35em 1.55em;border-left:.22em solid #276b69}
+.guide h2{margin:0 0 .25em}
+.guide>div:first-child{flex:2 1 26em}.guide nav{flex:1 1 17em;display:grid;gap:.54em;font-size:.94em;font-weight:600}
+details{border-top:1px solid var(--line);padding-top:1em;margin-top:1.35em}
+details p{font-size:.92em;margin:.7em 0;color:var(--sub)}
+summary{font-weight:600;cursor:pointer}
+@media(max-width:1100px){
+  .intro{grid-template-columns:minmax(0,1fr)}.filters{justify-content:flex-start}
+  .exhibit{grid-template-columns:1fr}.control{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .control .line:first-child,.control .note,.control .options{grid-column:1/-1}
+}
+@media(max-width:850px){.pair{grid-template-columns:minmax(0,1fr)}.board{padding:.95em}
+  .comparisons button{padding:.72em}.comparisons b{font-size:1.18em}}
+@media(max-width:650px){
+  .comparisons,.control{grid-template-columns:minmax(0,1fr)}
+  .control{gap:.9em}.comparisons button span{font-size:.89em}
+  .intro{margin:1em 0}.intro p{font-size:.97em}.legend{gap:.25em .78em}
+  .filters{display:grid;grid-template-columns:1fr;width:100%}
+  .filters select,#plan{width:100%;min-width:0}
+  .pair .card,.guide,.control{padding:1em}
+  .board .line{gap:.54em .8em}.board label{display:grid;gap:.4em;width:100%}
+  .board .line select{width:100%}
+  #map{min-height:0}
+  .board figure{overflow:auto;overscroll-behavior-x:contain}
+  .board figure svg{min-width:43em}
+  .board .pan{display:block;margin:.1em 0;color:#c4dfd6;font-size:.8em}
+  header{gap:.4em}nav{gap:.65em}
+  #tally{font-size:.84em}#tally td,#tally th{padding:.52em .11em}
+  .track{font-size:.79em;grid-template-columns:4.3em minmax(0,1fr) 5.2em}
+}
+#sensitivity{margin:0 0 1.2em;padding:1em 1.2em;background:#ebeadd;border:1px solid #c9c8b9;border-radius:.4em}
+#quickResult{display:inline-block;margin-left:.6em;font-weight:500}
+.error-grid{display:grid;grid-template-columns:1.5fr 1fr minmax(11em,16em);gap:1.25em;align-items:center}
+.error-grid>*{min-width:0}
+.error-grid p{margin:.8em 0}
+.adjust label,.adjust input{display:block;width:100%}
+.adjust label{margin:.6em 0}
+.adjust input{accent-color:var(--deep);cursor:grab;margin:.6em 0}
+.error-grid button{font-size:.9em}
+#stressMap{width:100%;max-width:17em;display:block;margin:auto}
+#stressMap rect[data-i]{cursor:pointer}
+#stressMap rect[data-i]:hover{stroke:#172733;stroke-width:2}
+.error-grid figcaption{font-size:.78em;color:var(--sub);text-align:center}
+@media(max-width:950px){.error-grid{grid-template-columns:minmax(0,1fr) minmax(12em,17em)}
+  .error-grid>div:first-child{grid-column:1/-1}}
+@media(max-width:650px){.error-grid{grid-template-columns:minmax(0,1fr)}#quickResult{margin:0;display:block}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <strong>EMPIRE &nbsp; / &nbsp; SEA TRIALS</strong>
+  <nav><a href="index.html">Field report</a><a href="broadside.html#sea-plan">Shot ranges</a><a href="gunports.html">Gun height</a></nav>
+</header>
+<noscript>This local study requires JavaScript.</noscript>
+<section class="intro">
+  <div><small>Camera study &nbsp; / &nbsp; Synthetic lights</small>
+    <h1>Which deck lit up?</h1><p id="intro"></p></div>
+  <div class="filters">
+    <label>Hull<select id="hull" autocomplete="off"></select></label>
+    <label>Lights to place<select id="plan" autocomplete="off"><option value="grape">Ordinary grape · 160</option>
+      <option value="all">Every position</option><option value="top">Highest row only</option></select></label>
+  </div>
+</section>
+<section class="exhibit" aria-label="Gun positions at the chosen angle">
+  <div class="board">
+    <div class="line"><small id="boardTitle">Starboard view</small><span class="meta" id="scope"></span></div>
+    <p class="answer" id="answer" role="status"></p>
+    <figure tabindex="0" aria-label="Scroll to inspect the whole ship">
+      <svg id="map" role="img" aria-label="Projected positions by deck"></svg>
+    </figure>
+    <span class="pan">← Scroll across the ship to inspect the bow →</span>
+    <div class="legend">
+      <span class="key"><b class="good">●</b> Own box</span><span class="key"><b class="other">◆</b> Other box</span>
+      <span class="key"><b class="split">✦</b> Two boxes</span><span class="key"><b class="miss">×</b> Missed</span>
+      <span class="key"><b class="off">○</b> No pulse</span>
+    </div>
+    <div class="line"><label>Inspect<select id="station" autocomplete="off"></select></label><button id="next">Next mismatch</button></div>
+    <p id="pointDetail"></p>
+  </div>
+  <div class="card control">
+    <div class="line"><small>Change the view</small><button id="reset">Reset</button></div>
+    <div class="options" id="presets"></div>
+    <label><span class="line">Heel toward camera<output id="heelOut" for="heel"></output></span><input type="range" id="heel" min="-16" max="16" step="1" value="12" autocomplete="off"></label>
+    <label><span class="line">Bow lifted in picture<output id="bankOut" for="bank"></output></span><input type="range" id="bank" min="-4" max="4" step="1" value="0" autocomplete="off"></label>
+    <label><span class="line">Image moves down<output id="downOut" for="down"></output></span><input type="range" id="down" min="-32" max="32" step="1" value="0" autocomplete="off"></label>
+    <p class="note" id="allowance"></p>
+  </div>
+</section>
+<div class="comparisons" id="methods" role="group" aria-label="Compare camera alignment"></div>
+<p class="note compareHelp">Each score counts pulses found only in their own box. The tracking examples use known positions. Use the test below to see how much a misplaced reference can change the reading.</p>
+<details id="sensitivity">
+  <summary>How precise do the two marks need to be? <span class="note" id="quickResult"></span></summary>
+  <div class="error-grid">
+    <div>
+      <h2>Try an imperfect reading</h2>
+      <p id="stressResult"></p>
+      <p class="note" id="nearest"></p>
+      <div class="cluster"><button id="missAim">Show nearest mistake</button><button id="perfect">Use exact marks</button></div>
+    </div>
+    <div class="adjust">
+      <label><span class="line">Stern error <output id="aftOut" for="aft"></output></span><input type="range" id="aft" min="-6" max="6" step="1" value="0" autocomplete="off"></label>
+      <label><span class="line">Bow error <output id="foreOut" for="fore"></output></span><input type="range" id="fore" min="-6" max="6" step="1" value="0" autocomplete="off"></label>
+      <p class="note">Changing a reading selects both ends. Positive values put the mark too low. The initial points are exact. Each error grows from zero to the chosen value during the move.</p>
+    </div>
+    <figure>
+      <svg id="stressMap" role="img" aria-label="Label changes across the two reading errors" viewBox="0 0 240 211"></svg>
+      <figcaption>Green · full square &nbsp; Gold · clipped<br>Red · label changed</figcaption>
+    </figure>
+  </div>
+</details>
+<section class="pair">
+  <article class="card"><small>01 &nbsp; / &nbsp; Final view</small><h2>What the detector sees</h2>
+    <p class="note" id="counts"></p>
+    <table id="tally"><thead><tr><th scope="col">Box</th><th scope="col">Lights</th><th scope="col">Own</th><th scope="col">Other</th><th scope="col">Two</th><th scope="col">Miss</th></tr></thead><tbody id="table"></tbody></table>
+    <p id="together"></p>
+    <p class="note">The table tests each point separately. Lights in one box at the same instant can merge into a single event. The scanner cannot count the guns from that event.</p>
+  </article>
+  <article class="card"><small>02 &nbsp; / &nbsp; Full move</small><h2>Can three boxes cover it?</h2>
+    <p id="separation"></p>
+    <div id="tracks"></div>
+    <p class="note" id="gaps"></p>
+    <p class="note">The bars include every station, even a silent one. They cover 21 poses from level to this view. Values are inclusive sample rows. Two empty rows between bands are the target for this exercise.</p>
+  </article>
+</section>
+<section class="guide">
+  <div><h2>Check a flash in the viewer</h2>
+    <p>Open the moving target. A single port flashes twice. On the second flash, compare the same fitting in both pictures. Try it again with a short, side-on game clip.</p>
+  </div>
+  <nav><a href="../../research/contact/index.html#drift">Try the two flashes →</a><a href="../../research/contact/index.html#decks">Open empty gun deck slots →</a></nav>
+</section>
+<details><summary>What the study assumes</summary>
+  <p id="mapping"></p>
+  <p>Each point starts at the carriage plus the firing tag in a rigid, side-on view. The exercise rotates that point with the hull about the longitudinal model axis. It then rolls the whole picture around the centre and applies vertical drift. The faint circles mark the level positions. Displacement lines connect them to the final view. Symbols are enlarged for inspection.</p>
+  <p>Each synthetic pulse is a 5 × 5 square in a 768 × 432 sample. A small part of it can be enough for the detector. Ordinary grape uses the current table with the same distance of 160 at every gun. The other two settings place test lights regardless of range.</p>
+  <p>Perspective, waves, smoke, gun elevation, recoil, visibility, detection errors and actual camera behaviour could change this result. No game clip was sampled. No ship files are changed.</p>
+</details>
+<footer><span>Local study · No game commands</span><a href="../../research/broadside/README.md#which-deck-lit-up">Read the method</a></footer>
+</main>
+<script type="application/json" id="models">{{models}}</script>
+<script>{{signals}}</script>
+<script>{{study}}</script>
+<script>{{logic}}</script>
+<script>{{view}}</script>
+</body></html>

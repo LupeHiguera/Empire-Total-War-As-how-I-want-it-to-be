@@ -55,6 +55,8 @@ The [kneeling reload](../local/coordination/company.html) measures the pose chan
 
 [Volley review](../research/contact/index.html) finds brief flashes in three marked areas of an existing game clip. Check the sampled frames before, during and after each signal. Compare two runs from the same order, halt or range mark. The [method and examples](../research/contact/README.md) cover cavalry, delays after reforming and naval fire. The offline checks use abstract signals. Actual battle footage still needs validation.
 
+The [deck camera study](../local/coordination/deckwatch.html) tests a risk in the naval comparison. At 12° toward the camera, seven synthetic lights from the highest Swedish row reach **Middle** even with all fourteen Middle positions dark. At level they stay in Upper. The [moving target](../research/contact/index.html#drift) shows how to catch this in a clip. In **Volley review**, compare a fixed fitting near the signal between the scan start and the actual flash. Mark it on both images if needed. The [alignment guide](../research/contact/README.md#check-a-deck-after-the-ship-moves) explains when to leave the assignment open. The local check never changes a verdict or sends pictures into an export.
+
 The [gun deck view](../research/contact/index.html#decks) opens two empty slots. On Nordstjernan use **Middle** for the 14 upper battery guns and **Upper** for the eight light guns. Mark the order and end of the first cycle on both clips. For cavalry, use **In range** and **Contact** in the rank view. The comparison trims to a shared duration and leaves missing evidence blank.
 
 ## Project handoff

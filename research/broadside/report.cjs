@@ -17,6 +17,9 @@ module.exports=function(data,folder){
     fs.writeFileSync(temp,html,{flag:'wx'});
     fs.renameSync(temp,path.join(folder,file));
   }
+  const models=require('./sight.js').models(data);
+  write('deckwatch.html','sight.html',{models:encode(models),signals:source('../contact/signal.js'),
+    study:source('study.js'),logic:source('sight.js'),view:source('sight-view.js')});
   write('gunports.html','height.html',{study:encode(height),script:source('height.js')});
   write('broadside.html','view.html',tokens);
 };

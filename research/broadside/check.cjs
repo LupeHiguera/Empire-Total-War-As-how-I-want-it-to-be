@@ -147,6 +147,7 @@ function check(){
   const result=assemble();
   require('./check-reach.cjs')(result);
   require('./check-height.cjs').verify(result.height);
+  require('./check-sight.cjs')(result);
   console.log('39 installed models, 132 naval records. 47 records use the shorter grape range across 427 positions on one side.');
   console.log('Five cross-calibre links, '+checks+' reference distances, damaged pack checks and a disposable build rehearsal passed.');
   return result;

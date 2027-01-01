@@ -18,6 +18,12 @@ for(const [status,detail] of [['PASS','Older viewer'],['FAIL','Rank duties •']
   const review=page({...example,results:[{name:'Local frame review for ranks and decks',status,detail}]},root);
   assert(!review.includes('index.html#duties'));
 }
+for(const [name,stamp,link] of [['Local frame review for ranks and decks','Deck motion •','index.html#drift'],
+  ['Broadside ranges and hull clearance','Deck camera •','deckwatch.html']]){
+  for(const [status,detail] of [['PASS','Earlier checks'],['FAIL',stamp],['SKIP',stamp]]){
+    assert(!page({...example,results:[{name,status,detail}]},root).includes(link));
+  }
+}
 assert(!failed.includes('calls.html'));
 assert(!failed.includes('sound/Uppland/Listen.html'));
 require('./field-audio.cjs').test();
@@ -91,6 +97,14 @@ async function test(){
     assert.equal(await doctrine.count(),Number(hasDoctrine));
     const hasReview=json.results.some(t=>t.name==='Local frame review for ranks and decks'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="../../research/contact/index.html"]').count(),Number(hasReview));
+    const hasCamera=json.results.some(t=>t.name==='Broadside ranges and hull clearance'&&t.status==='PASS'&&
+      t.detail?.includes('Deck camera •'));
+    const hasMotion=json.results.some(t=>t.name==='Local frame review for ranks and decks'&&t.status==='PASS'&&
+      t.detail?.includes('Deck motion •'));
+    const camera=tab.locator('a[href="deckwatch.html"]');
+    const motion=tab.locator('a[href="../../research/contact/index.html#drift"]');
+    assert.equal(await camera.count(),Number(hasCamera));
+    assert.equal(await motion.count(),Number(hasMotion));
     const hasDuties=json.results.some(t=>t.name==='Local frame review for ranks and decks'&&t.status==='PASS'&&
       t.detail?.includes('Rank duties •'));
     const duties=tab.locator('a[href="../../research/contact/index.html#duties"]');
@@ -136,6 +150,19 @@ async function test(){
     if(hasRelease){
       await release.click();
       assert.deepEqual(await tab.locator('.counter b').allTextContents(),['12','23','12','23']);
+      await tab.goBack();
+    }
+    if(hasCamera){
+      await camera.click();
+      await tab.locator('#map [data-station]').first().waitFor({state:'visible',timeout:5000});
+      assert.equal(await tab.locator('#methods button').count(),3);
+      assert.equal(await tab.locator('#stressMap [data-i]').count(),169);
+      await tab.goBack();
+    }
+    if(hasMotion){
+      await motion.click();
+      await tab.locator('#motionPanel').waitFor({state:'visible',timeout:5000});
+      assert.match(await tab.locator('#motionDistance').innerText(),/30 px down/);
       await tab.goBack();
     }
     if(hasDuties){

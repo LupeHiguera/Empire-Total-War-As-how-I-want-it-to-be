@@ -20,9 +20,11 @@
   };
   function slot(mode,demo=false,take=null){
     const assignment=take==='plain'||take==='cover';
-    const duration=demo?((take&&!assignment?fx.rally.frames:fx.frames)-1)*fx.step:0;
+    const moving=take==='drift'||take==='still';
+    const count=moving?fx.drift.frames:take&&!assignment?fx.rally.frames:fx.frames;
+    const duration=demo?(count-1)*fx.step:0;
     return {mode,light:'warm',focus:false,source:demo?'sample':'empty',w:fx.w,h:fx.h,duration,
-      example:assignment?'duties':take?'rally':undefined,take,
+      example:moving?'drift':assignment?'duties':take?'rally':undefined,take,
       at:0,result:null,marks:{},reviews:[],selected:null,zones:api.presets(mode),active:0,
       start:0,length:demo?duration/1000:10,step:demo?'50':'33.333',thumbs:new Map(),media:null,url:null};
   }
@@ -30,12 +32,14 @@
   // recording, sample or inferred observation is transferred to either slot.
   const slots=location.hash==='#decks'?{a:slot('decks'),b:slot('decks')}:
     location.hash==='#ranks'?{a:slot('ranks'),b:slot('ranks')}:
+    location.hash==='#drift'?{a:slot('decks',true,'still'),b:slot('decks',true,'drift')}:
     location.hash==='#duties'?{a:slot('ranks',true,'plain'),b:slot('ranks',true,'cover')}:
     location.hash==='#rally'?{a:slot('ranks',true,'a'),b:slot('ranks',true,'b')}:
     {a:slot('ranks',true),b:slot('ranks')};
   const hasNotes=d=>!!d.result||Object.keys(d.marks).length>0||duties.active(d.duties);
   const sameStudy=(a,b)=>a.mode===b.mode&&a.source===b.source&&a.example===b.example&&a.source!=='empty';
   let key='a',current=slots.a,busy=null,pending=null,drag=null,draft=null;
+  const motion=motionPanel.init(select);
   const ledger=dutyView.editor({
     get:()=>current,slots,changed:report,locked:()=>!!(busy||pending||draft),
     go(id,at,index){
@@ -82,7 +86,7 @@
     $('export').disabled=lock||(!hasNotes(slots.a)&&!hasNotes(slots.b));
     for(const b of document.querySelectorAll('#marks button,#events button,#selected button,#runs button'))b.disabled=lock;
     if(empty)for(const b of $('marks').children)b.disabled=true;
-    ledger.enable();
+    ledger.enable();motion.lock(lock);
     preview();
   }
   function edit(){
@@ -193,12 +197,18 @@
     return out;
   }
   function keepFrames(b,frame,edges,at){
+    if(b.mode==='decks'&&!b.first)b.first=frame;
     // Resolve a pulse before registering any new rise in that same frame.
     for(const {zone,at:start,x,y} of edges.faded){
       const saved=b.rises[zone];
       if(saved?.at===start&&b.thumbs.size<100){
         const images=[saved.before,saved.atFrame,frame].map(im=>crop(im,b.boxes[zone],x,y));
-        b.thumbs.set(thumbKey(zone,start),images);
+        const item={images};
+        if(b.first){
+          const pair=deckMotion.capture(b.first,saved.atFrame,{area:zone,x,y},b.boxes);
+          item.motion={pair,pins:[null,null]};
+        }
+        b.thumbs.set(thumbKey(zone,start),item);
       }
       b.rises[zone]=null;
     }
@@ -206,7 +216,9 @@
     b.lastImage=frame;
   }
   function stills(d,e){
-    const images=e&&d.thumbs.get(thumbKey(e.area,e.at));
+    const item=e&&d.thumbs.get(thumbKey(e.area,e.at));
+    motion.show(d,e,item);
+    const images=item?.images;
     const strip=$('stills');
     strip.replaceChildren();
     if(!images)return;
@@ -255,7 +267,7 @@
   function scanExample(d){
     if(d.source!=='sample')throw Error('A synthetic study requires a sample slot');
     const s=api.scan({mode:d.mode,light:d.light,zones:d.zones,width:d.w,height:d.h});
-    const b={thumbs:new Map(),boxes:api.bounds(d.w,d.h,d.zones),rises:[]};
+    const b={mode:d.mode,thumbs:new Map(),boxes:api.bounds(d.w,d.h,d.zones),rises:[]};
     for(let i=0;i*fx.step<=d.duration;i++){
       const frame=new ImageData(fx.field(d.mode,i,d.take),d.w,d.h);
       keepFrames(b,frame,s.push(i*fx.step,frame.data),i*fx.step);
@@ -355,7 +367,7 @@
     buffer.width=width;buffer.height=height;
     const chosen=view.w===view.sourceWidth&&view.h===view.sourceHeight?
       pixels:buffer.getContext('2d',{willReadFrequently:true});
-    const b={scanner,d,original:d.at,id:null,last:null,frames:0,presented:null,
+    const b={mode:d.mode,scanner,d,original:d.at,id:null,last:null,frames:0,presented:null,
       range:{start,end:finish},view,thumbs:new Map(),boxes:api.bounds(width,height,zones),rises:[]};
     busy=b;controls();message('Reading selected interval…');
     b.timeout=setTimeout(()=>{if(busy===b)stop(false,'Time limit reached.');},(finish-start)*2+12000);
@@ -604,7 +616,8 @@
       'Full view':'Tight view')+' · '+view.w+' × '+view.h+' → '+view.width+' × '+view.height+
       (d.focus&&view.w===view.sourceWidth?' · No extra detail at this scale.':''):
       'For small flashes in a 4K clip, draw three close areas and try Around areas.');
-    put('cursor',d.example==='duties'?'Practice · geometric flash only. The action tags are hypothetical.':
+    put('cursor',d.example==='drift'?'Practice · two lights from the top row. Check whether the target stays in its box.':
+      d.example==='duties'?'Practice · geometric flash only. The action tags are hypothetical.':
       d.example==='rally'?'Last call · planted rank signals. The sample uses 181 frames at 50 ms intervals.':
       d.source==='sample'?'Synthetic pulses and a cut illustrate the review. The sample uses all 56 frames at 50 ms intervals.':
       d.source==='video'?'Seek and step by approximate clip time. Select a candidate to inspect its area. The original clip stays on this device.':
@@ -755,7 +768,14 @@
     if(busy)stop(false,'Page closed.');
     if(!e.persisted){for(const s of Object.values(slots))release(s);if(pending)release(pending);}
   });
-  if(current.example==='duties'){
+  if(current.example==='drift'){
+    for(const d of [slots.a,slots.b]){
+      scanExample(d);
+      d.selected=1;d.at=fx.drift.last*fx.step;
+      d.marks={Order:0,'End cycle':d.duration};
+    }
+    key='b';current=slots.b;setup();
+  }else if(current.example==='duties'){
     for(const [i,d] of [slots.a,slots.b].entries()){
       scanExample(d);
       d.marks={'In range':100,'End cycle':2250};

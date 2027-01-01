@@ -22,7 +22,46 @@ const contactFixture=(()=>{
     }
     return b;
   }
+  // A small calibration target moves as a single surface in the scan.
+  // The same opening on its highest rail lights twice. No footage is used.
+  const drift={frames:33,first:6,last:26,shift:30};
+  function plate(dx,dy){
+    if(!Number.isInteger(dx)||!Number.isInteger(dy))throw Error('Use whole sample pixels');
+    const b=new Uint8ClampedArray(w*h*4);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const u=x-dx,v=y-dy,j=(y*w+x)*4;
+      const layer=Math.floor((v-17)/34),row=v-34-34*layer;
+      const station=Math.round((u-119)/33),col=u-119-33*station;
+      const wood=layer>=0&&layer<3&&u>53&&u<185;
+      let r=22,g=47,t=57;
+      if(wood){
+        const seed=Math.imul((u+4729)*(v+149)+v*73,0x45d9f3b);
+        const grain=((seed>>>20)%27)-13;
+        const shade=grain+layer*8+(row%7===0?-13:0)+(Math.abs(col)>=15?-10:0);
+        r=105+shade;g=76+shade;t=49+shade;
+        if(Math.abs(row)>=15){r=55;g=41;t=30;}
+        if(row===-12||row===11){r=175-41*layer;g=139-18*layer;t=68+35*layer;}
+        if(Math.abs(row)<=7&&Math.abs(col)<=8){r=48;g=34;t=27;}
+        if(Math.abs(row)<=5&&Math.abs(col)<=6){r=19;g=27;t=32;}
+        if((col===11||col===-11)&&(row===-8||row===7)){r=185;g=159;t=105;}
+        if((Math.abs(col)===13||Math.abs(col)===12)&&row>=2*station-7&&row<=2*station+1){
+          r=44;g=74;t=74;
+        }
+        if(row>=-10&&row<=-8&&Math.abs(col)<=2+layer+station%2){r=161;g=125;t=64;}
+      }
+      b[j]=r;b[j+1]=g;b[j+2]=t;b[j+3]=255;
+    }
+    return b;
+  }
+  function drifting(take,f){
+    const k=Math.max(0,Math.min(1,(f-8)/16));
+    const dy=take==='drift'?Math.round(drift.shift*k):0;
+    const b=plate(0,dy);
+    if(f===drift.first||f===drift.last)paint(b,116,31+dy,7,7);
+    return b;
+  }
   function field(mode,f,take=null){
+    if(mode==='decks'&&(take==='drift'||take==='still'))return drifting(take,f);
     const duties=take==='plain'||take==='cover';
     if(take!==null&&(mode!=='ranks'||!duties&&!['a','b'].includes(take)))throw Error('Unknown rank example');
     const b=base(f);
@@ -41,6 +80,6 @@ const contactFixture=(()=>{
     if(f===49)paint(b,0,0,w,h,[225,184,114]);
     return b;
   }
-  return {w,h,frames,step,paint,base,preset,pulses,rally,field};
+  return {w,h,frames,step,paint,base,preset,pulses,rally,field,drift,plate};
 })();
 if(typeof module!=='undefined')module.exports=contactFixture;
