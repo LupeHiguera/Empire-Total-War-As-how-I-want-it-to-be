@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:">
+<title>The third footfall · Uppland</title>
+<style>
+:root{--ink:#f9f1de;--pale:#c1cfd2;--muted:#a2b4ba;--soft:#819caa;--line:#314856;--panel:#101f29;
+  --base:#0b161e;--blue:#8fdfdc;--gold:#ffd080;--paper:#ece0c4;--gold2:#bc934e;--rim:#4b6170;
+  --font:"Segoe UI",system-ui,sans-serif;--title:Georgia,"Times New Roman",serif;--num:Consolas,"Lucida Console",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 90% 42rem at 57% 2%,#1c3442 0%,transparent 80%),var(--base);color:var(--ink);font:15px/1.5 var(--font);font-variant-numeric:tabular-nums}
+main,header,footer{max-width:1480px;width:93%;margin:auto}
+header,footer,nav,.between,.bar,.group,.time,.key,.eyebrow,.transport,.book,.pageHead,.legend,.toggles{display:flex;align-items:center}
+header,footer,.between,.bar,.transport,.book,.pageHead{justify-content:space-between}
+header{padding:18px 0 14px;border-bottom:1px solid var(--line);color:var(--pale)}
+.eyebrow,header,footer,.over,.kicker,th,.sideNote,summary{font:600 11px/1.5 var(--font);text-transform:uppercase;letter-spacing:1.65px}
+.eyebrow{color:var(--gold);gap:13px}
+.crest{display:inline-block;width:12px;height:18px;border-radius:1px 1px 8px 8px;box-shadow:0 0 0 1px #d6b477;outline-offset:3px;background:linear-gradient(90deg,transparent 42%,#e7c477 42% 58%,transparent 58%),linear-gradient(transparent 32%,#e7c477 32% 45%,transparent 45%),#2a526d;margin-left:1px}
+header div:last-child,footer,nav{gap:18px;flex-wrap:wrap}
+a{color:var(--gold);text-decoration:underline;text-decoration-color:#c1a46785;text-underline-offset:4px}
+a:hover{color:#fff}
+header a{margin-left:24px}
+.pageHead{padding:23px 0 22px;gap:12px 25px;align-items:end}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--title);font-weight:400;line-height:1.1}
+h1{font-size:clamp(40px,4.05vw,64px);letter-spacing:-1.85px}
+.pageHead p{color:var(--pale);margin-top:8px;font-size:16px}
+.pageHead .sideNote{color:var(--blue);border:1px solid #749d9c70;background:#488d8d14;border-radius:3px;padding:7px 10px;letter-spacing:1px}
+h2{font-size:clamp(28px,2.6vw,39px);letter-spacing:-.6px}
+h3{font-size:23px;margin-bottom:8px}
+p{max-width:80ch;color:var(--pale)}
+b,strong{color:var(--ink)}
+button,select,input{font:inherit;color:inherit;accent-color:var(--gold)}
+button,select{border:1px solid var(--line);background:#142733;cursor:pointer;border-radius:5px;line-height:1.3;padding:9px 13px;font-size:14px;font-weight:500}
+button:hover,select:hover{background:#273d49;border-color:var(--rim)}
+button:disabled{cursor:default;opacity:.48}
+button[aria-pressed=true],button[aria-current=true]{color:var(--gold);background:#342f25;border-color:#a2814e}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+button.primary{color:#19222b;background:var(--gold);font-weight:650;border-color:var(--gold);min-width:72px}
+button.primary:hover{background:#ffe4af}
+[hidden]{display:none!important}
+.group,.bar,.transport,.toggles,.book,.legend,.key,.time{gap:8px;flex-wrap:wrap}
+.group{gap:5px}
+.toggles{gap:20px}
+.toggles label{display:flex;align-items:center;gap:7px;font-size:14px;cursor:pointer}
+input[type=checkbox]{width:15px;height:15px;margin:0}
+.pair{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 12px 42px #030a1040}
+.bar{gap:12px 20px;padding:11px 16px}
+.images{display:flex;align-items:center;gap:8px}
+.stage{position:relative;isolation:isolate;width:100%;height:clamp(330px,42vh,590px);overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#597483 0%,#2c4555 54%,#1c3241 94%);border-top:1px solid #5b737e60;border-bottom:1px solid var(--line)}
+.stage.split{background:radial-gradient(ellipse at 50% 38%,#587484 0%,#304a5a 52%,#1b313e 93%) 0 0/50% 100%}
+.stage:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#091820b0 0%,#14273335 20%,transparent 36% 81%,#0c1b2454 100%);z-index:-2}
+.stage.split:after{content:"";position:absolute;left:50%;top:0;height:100%;width:1px;background:#7e969e5e;pointer-events:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#view{cursor:grab;touch-action:none;pointer-events:auto}
+#view:active{cursor:grabbing}
+#view:focus-visible{outline-offset:-4px}
+.diagram #view{opacity:0}
+.tag{position:absolute;top:16px;left:18px;display:flex;gap:10px;align-items:center;line-height:1.3;pointer-events:none;text-shadow:0 1px 5px #07202d}
+.tag>strong{font:22px var(--title);padding:4px 0;text-align:center;min-width:36px;color:var(--gold);border:1px solid #c5b49091;background:#141f2590;border-radius:50%}
+.tag b{font-weight:600;font-size:15px}
+.tag output{color:#d8e6e7;display:block;font:13px/1.5 var(--num)}
+.split #tagE{left:calc(50% + 18px)}
+#tagE>strong{border-color:#8fdfdc99;color:var(--blue)}
+#loading{display:grid;place-items:center;position:absolute;inset:0;background:#102732e0;font-size:18px;pointer-events:none}
+.resets button{min-width:37px;padding-inline:10px}
+#plus,#minus{font-family:var(--num);font-size:16px;padding-block:7px}
+.inset,.transport{padding:14px 18px}
+.transport{gap:14px}
+.time{flex-wrap:nowrap;gap:6px}
+.time button{min-height:38px}
+.time output{min-width:99px;text-align:center;font:20px var(--num);letter-spacing:-.8px}
+#kind{color:var(--muted);font-size:13px}
+.marks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;min-width:min(56%,810px)}
+.marks button{font-size:13px;line-height:1.4;padding:5px 11px;text-align:left;min-width:0}
+.marks small{display:block;font:12px/1.4 var(--num);color:var(--pale)}
+.marks .impact small{color:var(--gold)}
+.marks .gear small{color:var(--blue)}
+.marks .right small{color:var(--blue)}
+.marks button.on{color:var(--gold);background:#382f21;border-color:var(--gold2)}
+#sweep{width:100%;height:101px;position:relative}
+#chart{width:100%;height:100%;display:block}
+#timeline{position:absolute;left:63px;top:0;bottom:0;margin:0;width:calc(100% - 85px);height:100%;opacity:.001;cursor:ew-resize;appearance:none;touch-action:pan-y}
+#timeline::-webkit-slider-thumb{appearance:none;width:2px;height:104px}
+#timeline::-moz-range-thumb{width:2px;height:104px;border:none}
+#sweep:focus-within{outline:2px solid var(--blue);outline-offset:-2px}
+.key{font-size:13px;color:var(--pale);align-items:center;gap:16px}
+.legend{gap:15px}
+.legend span{display:flex;align-items:center;gap:7px}
+.left:before,.rear:before{content:"";display:inline-block;width:16px;border-top:2px solid var(--gold)}
+.rear:before{border-color:var(--blue);border-top-style:dashed}
+.legend span:last-child:before{content:"";width:6px;height:6px;transform:rotate(45deg);background:var(--paper)}
+.context{background:#182e3a;border-top:1px solid var(--line);padding:14px 19px 15px;display:grid;grid-template-columns:minmax(94px,auto) 1fr auto;align-items:center;gap:12px 22px}
+.context strong{color:var(--gold);font-weight:600}
+.context p{max-width:none;font-size:15px;color:#dae6e5}
+.context button{background:#0e212c7d}
+.context button:hover{background:#263d47}
+#tools{display:flex;gap:12px;align-items:baseline;color:var(--muted);font-size:13px;justify-content:space-between;padding:10px 1px}
+#tools span:first-child{color:var(--pale)}
+.book{margin-top:22px;border-bottom:1px solid var(--line);align-items:end}
+.book button{background:none;border:none;border-radius:0;border-bottom:3px solid transparent;font-size:16px;padding:12px 0 13px;color:var(--pale);font-weight:500}
+.book nav{gap:27px}
+.book button:hover{color:white}
+.book button[aria-pressed=true]{color:var(--gold);border-bottom-color:var(--gold)}
+.book a{font-size:14px;margin-bottom:14px}
+.study{padding:26px 0 10px}
+.over,.kicker{color:var(--gold)}
+.kicker{margin-bottom:6px}
+.study>.between{flex-wrap:wrap;gap:18px}
+.lead{font-size:16px;margin:12px 0 18px}
+.splitText,.facts,.soundPick,.under{display:grid;gap:18px;margin-top:20px}
+.splitText{grid-template-columns:1fr 1fr}
+.facts{grid-template-columns:repeat(3,1fr)}
+.facts article,.chartBox{border-radius:7px;background:var(--panel);border:1px solid var(--line);padding:18px 22px}
+.facts article strong{display:block;font:29px var(--title);margin:5px 0 6px;color:var(--ink)}
+.facts article p,article small{font-size:14px}
+article small{display:block;color:var(--muted)}
+table{border-collapse:collapse;border-spacing:0;width:100%;line-height:1.4;text-align:left;table-layout:fixed}
+th,td{border-bottom:1px solid var(--line);padding:13px 16px 14px;vertical-align:middle}
+td{font-size:15px;color:var(--pale)}
+th{font-size:11px;color:var(--muted);letter-spacing:1px}
+td strong{font-weight:600}
+td small{display:block;color:var(--muted);font-size:13px}
+td button{font-family:var(--num);padding:4px 8px;font-size:15px;color:var(--ink)}
+tr.feature{background:#294e513d}
+tr.feature button{color:var(--blue);background:#203c45}
+td.gap{color:var(--gold)}
+.fit{display:flex;gap:14px;align-items:center}
+.fit .key{font-size:14px;gap:4px}
+.fit b{font-weight:500}
+.fit button{min-width:44px}
+.study article{padding-top:8px}
+.study .facts article{padding-top:18px}
+details{margin-top:18px;border:1px solid var(--line);background:#0f1d26;border-radius:7px;padding:13px 18px}
+details p{margin:12px 0 2px}
+summary{cursor:pointer;font-size:12px;color:var(--blue)}
+code{overflow-wrap:anywhere;font:14px var(--num);color:#c5eaea}
+.soundPick{grid-template-columns:minmax(220px,.76fr) minmax(0,1.7fr);align-items:stretch}
+.selectors{display:flex;flex-direction:column;gap:15px;padding:16px 0 12px}
+.selectors label{font-size:13px;display:flex;flex-direction:column;gap:5px;color:var(--pale)}
+.selectors select{width:100%;font-size:15px;color:var(--ink)}
+#pool{line-height:1.45}
+.chartBox{min-width:0}
+.chartBox .between{gap:10px;flex-wrap:wrap}
+.chartBox p{font-size:14px}
+#soundPlot{display:block;width:100%;height:164px}
+footer{padding:18px 0 32px;border-top:1px solid var(--line);margin-top:25px;color:var(--muted);letter-spacing:1px}
+@media(min-width:1800px){main,header,footer{max-width:1750px}.stage{height:clamp(530px,40vh,695px)}}
+@media(max-width:1160px){.transport{padding:12px 15px;gap:10px}.marks{flex:1;min-width:500px}.time{flex:1;min-width:290px}#kind{display:none}.time button{padding-inline:11px}.marks button{padding-inline:8px}.time output{min-width:83px;font-size:18px}.bar{gap:9px}.toggles{gap:13px}.bar button{padding-inline:10px}}
+@media(max-width:970px){.transport{display:grid;grid-template-columns:1fr;gap:11px}.marks,.time{min-width:0}.time{justify-content:center}#kind{display:block}.pageHead .sideNote{display:none}.key{gap:8px;font-size:12px}.inset{padding:10px 16px}.toggles{order:5;width:100%;justify-content:center}.stage{height:340px}.context{grid-template-columns:auto 1fr;gap:8px 14px}.context button{grid-column:1/-1;justify-self:start}.tag{top:11px;left:10px}.split #tagE{left:calc(50% + 11px)}.tag b{font-size:13px}.tag output{font-size:12px}.facts article{padding:16px}.facts article strong{font-size:24px}.book nav{gap:16px}.book button{font-size:15px}.pageHead{padding:19px 0}.pageHead p{font-size:15px}}
+@media(max-width:760px){main,header,footer{width:95%}header{padding:13px 0}.eyebrow,header{font-size:10px;letter-spacing:1.2px}header a{margin-left:10px}.pageHead{padding:15px 2px 16px}.pageHead p{margin-top:6px}.stage{height:320px}.stage.split{height:clamp(485px,91vw,680px);background-size:100% 50%}.stage.split:after{height:1px;width:100%;top:50%;left:0}.split #tagE{left:10px;top:calc(50% + 9px)}.tag{gap:7px;top:9px}.tag>strong{font-size:17px;min-width:28px}.tag output{font-size:11px}.bar{padding:9px 10px}.bar button{padding:8px;font-size:13px}.bar .group{gap:3px}.toggles label{font-size:13px}.key{align-items:flex-start;flex-direction:column}.inset{padding:9px 13px;gap:5px}.legend{gap:10px}.marks button{padding:6px;font-size:13px}.marks small{font-size:11px}.context{padding:12px 14px;display:flex;flex-wrap:wrap}.context p{font-size:14px;flex:1 1 300px}#tools{flex-direction:column;gap:5px;font-size:12px}.splitText,.soundPick{grid-template-columns:1fr}.facts{gap:9px;grid-template-columns:1fr}.book{margin-top:8px;padding-top:8px}.book nav{justify-content:space-between;width:100%}.book button{font-size:14px;padding:8px 0}.book a{display:none}.study{padding-top:19px}.lead{font-size:15px}td,th{padding:10px 5px}td,td button{font-size:13px}th{font-size:10px;letter-spacing:.5px}td small{font-size:12px}.soundPick{gap:8px}.selectors{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0}.selectors select{font-size:13px;padding:9px 6px}.selectors label{min-width:0}.selectors #pool{grid-column:1/-1}.chartBox{padding:14px}.study .facts article{padding:14px 17px}.facts article strong{font-size:26px}}
+@media(max-width:600px){.resets{order:6}.bar{display:grid;grid-template-columns:1fr auto;gap:7px 8px}.bar .group{flex-wrap:nowrap}.toggles{justify-content:start;gap:10px}.bar .resets{justify-content:end}.bar .resets button{min-width:30px;font-size:13px;padding:7px 9px}#kind,header .later{display:none}.time button{min-width:34px}.time .primary{min-width:63px}.time output{min-width:81px}.time select{padding-inline:8px}.time{gap:4px}.transport{padding:10px}.marks{gap:4px}.marks button{padding:7px 3px;text-align:center;font-size:12px}.marks small{font-size:11px}.context p{flex-basis:100%}.context strong{flex:1 1 auto}.context button{order:-1;margin-left:auto;padding:6px 9px;font-size:13px}.context strong{order:-2}.book nav{gap:8px}.pageHead h1{font-size:37px}.pageHead p{font-size:14px}.study h2{font-size:27px}td button{padding:5px}td small,.subtitle{font-size:11px}.study .over{font-size:10px}.stage.split{height:450px}.stage.single{height:250px}.toggles label{font-size:12px}.legend{gap:12px}.legend span{gap:5px}.marks .gear,.marks .impact{letter-spacing:-.15px}.tag b,.tag output{font-size:12px}.tag>div{display:flex;gap:10px;align-items:baseline}.tag{top:8px}}
+@media(max-width:420px){.bar{gap:6px 4px;padding:8px}.bar button{padding:7px 6px;font-size:12px}.bar .resets button{min-width:25px;padding:7px 6px}.toggles{gap:8px}.toggles label{font-size:11px;gap:4px}.time select{font-size:13px}.time output{min-width:76px;font-size:17px}.marks small{font-size:10px}.book button{font-size:13px}.time button{padding-inline:8px}.time .primary{min-width:57px}.transport{padding:8px}.stage.split{height:415px}.tag{left:8px}.split #tagE{left:8px}.tag>strong{font-size:15px;min-width:25px}.tag b,.tag output{font-size:11px}.context strong{font-size:14px}td button{font-size:12px;padding-inline:3px}.book nav{gap:5px}.marks button{font-size:11px}.marks{gap:3px}.marks button{padding-inline:1px}.fit{gap:7px}.study .facts p{font-size:13px}}
+
+.pageHead p{max-width:none}
+.tag{padding:6px 10px 6px 6px;border-radius:30px 7px 7px 30px;background:#0c1a245c;backdrop-filter:blur(4px)}
+#coatNote{padding:12px 18px 13px;color:#e3e7dc;background:#203947;font-size:14px}
+#coatNote a{margin-left:.4em;white-space:nowrap}
+#wardrobe{color:var(--gold)}
+@media(max-width:1270px){.bar{gap:8px}.bar button{padding-inline:9px}.bar .toggles{gap:11px}}
+@media(max-width:1080px){.bar .toggles{order:5;width:100%;justify-content:center;gap:18px}}
+@media(max-width:600px){.bar .toggles{grid-column:1/-1;justify-content:space-around;gap:3px}.bar .resets{grid-column:1/-1;justify-content:center}.bar .resets button{padding:5px 17px}.tag{padding:3px 7px 3px 3px}.bar{padding:8px}.toggles label{font-size:12px}.stage.single{height:290px}}
+@media(max-width:385px){.bar .toggles label{font-size:11px}.toggles input[type=checkbox]{width:12px;height:12px}.bar button{padding-inline:5px}.bar{padding-inline:6px}.bar .resets button{padding-inline:16px}}
+
+#wardrobe label{display:flex;align-items:center;gap:6px;font-size:14px;margin-left:7px;cursor:pointer}
+#wardrobe select{color:var(--ink);padding-left:8px}
+#standing{padding:4px 8px;margin-left:7px;font-size:13px}
+#locked{color:var(--blue)}
+@media(max-width:1180px){.bar{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:9px}.bar .resets{grid-column:3;grid-row:1;justify-content:end}.bar .toggles{grid-column:1/3;grid-row:2;justify-content:start;width:auto;gap:17px}#wardrobe{grid-column:3;grid-row:2;justify-content:end;flex-wrap:nowrap}#wardrobe select{font-size:13px;padding:7px 5px}.bar .toggles label,#wardrobe label{font-size:13px}}
+@media(max-width:760px){.bar{grid-template-columns:1fr auto}.bar .toggles{grid-column:1/-1;grid-row:auto;justify-content:space-around;width:100%;gap:5px}.bar .resets{grid-column:2;grid-row:2}#wardrobe{grid-column:1;grid-row:2;justify-content:start}.bar .resets button{padding-inline:8px}.bar #locked{font-size:10px;letter-spacing:.5px}.bar .toggles label,#wardrobe label{font-size:12px}.bar .resets{justify-content:end}#wardrobe select{font-size:12px}#coatNote{padding:9px 12px;font-size:13px}#wardrobe label{margin-left:2px}#standing{margin-top:4px}}
+@media(max-width:400px){#wardrobe select{max-width:106px;padding:7px 2px;font-size:11px}#wardrobe label{font-size:11px;gap:4px;margin:0}.bar .resets button{padding-inline:5px;min-width:23px}.bar .toggles label{font-size:12px}.bar{gap:7px 3px}.bar #locked{font-size:9px}}
+.clothes .tag output{display:none}
+.clothes .tag b{font-size:16px}
+.clothes #coatNote{line-height:1.6}
+.clothes h1{font-size:clamp(36px,4vw,62px)}
+@media(min-width:761px){.clothes .stage.split{height:clamp(400px,53vh,730px)}}
+@media(max-width:760px){.clothes .stage.split{height:clamp(545px,105vw,725px)}.clothes .tag b{font-size:13px}.clothes #outfit{display:block}.clothes #coatNote a{margin:0}.clothes #standing{margin-left:12px}}
+@media(max-width:390px){.clothes h1{font-size:32px;letter-spacing:-1px}.bar #wardrobe label{white-space:nowrap}.bar .group button[data-focus]{white-space:nowrap}}
+@media(max-width:355px){.bar #wardrobe select{max-width:95px}.bar .resets button{padding-inline:4px;min-width:21px}.bar .resets{gap:2px}.bar #wardrobe label{white-space:normal}.bar #wardrobe{gap:2px}.bar .group button[data-focus]{padding-inline:4px}}
+</style>
+
+<body>
+<header>
+  <div class="eyebrow"><span class="crest" aria-hidden="true"></span>Uppland <span>·</span> 1775</div>
+  <div><span class="later" id="topic">Bayonet 01 &nbsp; / &nbsp; Motion &amp; sound</span><a href="../../../research/melee/footwork/README.md">Field notes</a></div>
+</header>
+<main>
+  <div class="pageHead">
+    <div><h1 id="title">The third footfall</h1><p id="lead">The attack has three footstep cues. Watch the rear heel take the weight before the front foot comes back.</p></div>
+    <span class="sideNote" id="qualifier">Silent study &nbsp;·&nbsp; In-game check pending</span>
+  </div>
+  <section class="pair" aria-label="Compare the two recoveries" id="comparison">
+    <div class="bar">
+      <div class="group" id="modes" role="group" aria-label="Choose motions">
+        <button data-mode="both">Both</button>
+        <button data-mode="d" aria-label="Earlier motion D only">D</button>
+        <button data-mode="e" aria-label="New motion E only">E</button>
+      </div>
+      <span class="over" id="locked" hidden>Same motion · E</span>
+      <div class="group" role="group" aria-label="Camera">
+        <button data-focus="full">Figure</button><button data-focus="boots">Feet</button><button data-focus="coat" id="collar" hidden>Coat</button>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="flat">Diagram</label>
+        <label><input type="checkbox" id="mark" checked>Footpaths</label>
+        <label><input type="checkbox" id="show" checked>Musket</label>
+      </div>
+      <div class="group" id="wardrobe" hidden>
+        <select id="dress" aria-label="Grenadier dress">
+          <option value="A">Exhibition</option>
+          <option value="B">1770 coat</option>
+          <option value="compare">Compare</option>
+        </select>
+        <label><input type="checkbox" id="wool">White wool</label>
+      </div>
+      <div class="group resets">
+        <button id="minus" aria-label="Zoom out">−</button>
+        <button id="plus" aria-label="Zoom in">+</button>
+        <button id="reset">Reset</button>
+      </div>
+    </div>
+    <div id="coatNote" hidden>
+      <span id="outfit"></span>
+      <a href="../../../research/showcase/grenadiers/README.md">Dress evidence</a>
+      <button id="standing">Stand in guard</button>
+    </div>
+    <div class="stage split" id="stage">
+      <canvas id="ground" aria-hidden="true"></canvas>
+      <canvas id="view" tabindex="0" aria-label="The two attacks. Drag to orbit or use the figure and boots buttons."></canvas>
+      <canvas id="rings" aria-hidden="true"></canvas>
+      <div class="tag" id="tagD"><strong>D</strong><div><b>Early return</b><output id="liftD"></output></div></div>
+      <div class="tag" id="tagE"><strong>E</strong><div><b>Heel first</b><output id="liftE"></output></div></div>
+      <div id="loading">Fitting the two figures…</div>
+    </div>
+    <div class="transport">
+      <div class="time">
+        <button id="play" class="primary">Play</button>
+        <button id="prev" aria-label="Back one stored pose">−</button>
+        <output id="clock" for="timeline"></output>
+        <button id="next" aria-label="Forward one stored pose">+</button>
+        <select id="speed" aria-label="Playback speed">
+          <option value=".125">⅛×</option><option value=".25" selected>¼×</option>
+          <option value=".5">½×</option><option value="1">1×</option>
+        </select>
+        <span id="kind"></span>
+      </div>
+      <div class="marks" role="group" aria-label="Jump to a cue">
+        <button data-t="716">Left step<small>716 ms</small></button>
+        <button data-t="730" class="impact">Impact<small>730 ms</small></button>
+        <button data-t="770" class="gear">Rattle<small>770 ms</small></button>
+        <button data-t="1519" class="right">2nd step<small>1,519 ms</small></button>
+        <button data-t="1913">3rd step<small>1,913 ms</small></button>
+      </div>
+    </div>
+    <div id="sweep">
+      <canvas id="chart" aria-hidden="true"></canvas>
+      <input type="range" id="timeline" min="0" max="2000" step="1" value="1700" aria-label="Position in the two second action" aria-describedby="rangeHelp">
+    </div>
+    <div class="between inset key">
+      <div class="legend"><span class="left">Left ankle</span><span class="rear">Right ankle</span><span>Sound cue</span></div>
+      <span id="rangeHelp">Drag the graph or use ← → to step through the 20 Hz poses.</span>
+    </div>
+    <div class="context">
+      <strong id="headline"></strong><p id="context"></p>
+      <button id="moment">See the lift</button>
+    </div>
+  </section>
+  <div id="tools"><span id="description"></span><span>Drag to turn · Shift-drag to pan · Scroll or pinch to zoom</span></div>
+  <div class="book">
+    <nav aria-label="Evidence">
+      <button data-section="feet">Footwork</button>
+      <button data-section="events">Sound cues</button>
+      <button data-section="samples">Recordings</button>
+    </nav>
+    <a id="prior" href="../thrust/index.html#guard">Compare the earlier guards</a>
+  </div>
+  <section class="study" id="feet">
+    <div class="between">
+      <div><div class="kicker">01 &nbsp; / &nbsp; The return to guard</div><h2>Which foot fits each cue?</h2></div>
+      <div class="fit"><b>Height limit</b><div class="group" role="group" aria-label="Return height in millimetres">
+        <button data-limit="3">3 mm</button><button data-limit="6">6 mm</button><button data-limit="10">10 mm</button>
+      </div></div>
+    </div>
+    <p class="lead">Each time is the first low pose after an ankle rises. Select a time in D or E to inspect that step. The sound markers alone give no side.</p>
+    <table aria-label="Ankle returns by sound marker">
+      <thead><tr><th>Motion</th><th>716 ms</th><th>1,519 ms</th><th>1,913 ms</th></tr></thead>
+      <tbody id="matches"></tbody>
+    </table>
+    <div class="facts">
+      <article><span class="over">Right heel</span><strong id="heelRange"></strong><p>Rise at 900 ms in E. The front of the shoe stays near the floor. The right ankle rises by about 37 mm.</p></article>
+      <article><span class="over">Fitted heels · E</span><strong id="counts"></strong><p id="countText"></p></article>
+      <article><span class="over">Final recovery</span><strong>400 ms later</strong><p>The left foot comes down at 1,900 ms in E. In D it returns at 1,500 ms and stays there through the third marker.</p></article>
+    </div>
+    <details id="method">
+      <summary>How we counted a step</summary>
+      <p>Each ankle has to rise at least 25 mm above its starting height in two stored poses. After that, two consecutive poses at or below the limit count as a return. Only one return within 75 ms of a cue can qualify. A positive gap means the cue comes after the first low pose.</p>
+      <p>At 20 Hz, the preceding pose is 50 ms earlier. Changing the height limit shows the uncertainty. At 3 mm the original front ankle settles too late to confirm the final step. The diagram shows our two authored attacks. Their smooth curves estimate movement between stored poses.</p>
+      <p>We also measure heel vertices on 16 line and eight grenadier leg fittings. All eight grenadier fittings agree on the three steps at every setting. On four distant line fittings the lowest heel vertices also move with the shin. The rear heel can still appear high. Different soles begin at different heights. These readings use each fitting’s own starting height.</p>
+      <p>Each pair keeps the same high attack slot, timing and event numbers. We have no battle evidence yet for a particular blade, hit, damage, surface or played sample.</p>
+    </details>
+  </section>
+  <section class="study" id="events" hidden>
+    <div class="kicker">02 &nbsp; / &nbsp; The 40 ms gap</div>
+    <h2>The rattle follows the impact marker</h2>
+    <p class="lead">The animation marks an impact at 730 ms. Its sound table contains three footsteps and a rattle. The rattle comes 40 ms later. Neither marker confirms a weapon hit.</p>
+    <table aria-label="Base and patch trigger identifiers">
+      <thead><tr><th>Time</th><th>Text label</th><th>Base ID</th><th>Patch ID</th></tr></thead>
+      <tbody id="triggerRows"></tbody>
+    </table>
+    <div class="splitText">
+      <article><h3>The number changed</h3><p>Only the rattle ID changes in this 40-byte table. In 1,374 matching entries across the installation, the rattle moves from 31 to 29. In the older bank, 29 marked a heavy fall. In the patch, 31 marks sheathing a sword.</p></article>
+      <article><h3>The motion changed too</h3><p>Our weapon pivot reaches its furthest forward stored pose at 750 ms. At the rattle it has drawn back about 5 mm. The original pivot still has 109 mm of forward travel left at that time. This cue cannot identify a blade or tell us what plays.</p></article>
+    </div>
+    <details>
+      <summary>What the reader could verify</summary>
+      <p>Across 2,638 distinct paths, 3,864 of 3,866 trigger files match the markers in their own edition. Two older campaign files have no earlier marker text. Five paths change their marker sequences between editions. Only unchanged sequences contribute to the counts below.</p>
+      <table aria-label="Paired identifiers"><thead><tr><th>Label</th><th>Base</th><th>Patch</th><th>Matches</th></tr></thead>
+        <tbody id="pairs"></tbody>
+      </table>
+      <p>The trigger number cannot be used as a row number in the compiled sound catalogue. Applying 22, 29 and 31 directly as zero-based indices there points to wildlife. The exhibition’s seven reply changes preserve the rest of that catalogue when the local kit is available.</p>
+    </details>
+  </section>
+  <section class="study" id="samples" hidden>
+    <div class="kicker">03 &nbsp; / &nbsp; Inside the recordings</div>
+    <h2>How long before a sound builds?</h2>
+    <p class="lead" id="coverage"></p>
+    <div class="soundPick">
+      <div class="selectors">
+        <label>Project recording group<select id="poolChoice"></select></label>
+        <label>Relative level<select id="level"><option value="soft">−20 dB</option><option value="firm">−12 dB</option></select></label>
+        <p id="pool"></p>
+      </div>
+      <div class="chartBox">
+        <div class="between"><h3 id="choiceName"></h3><span class="over" id="poolCount"></span></div>
+        <canvas id="soundPlot" aria-hidden="true"></canvas>
+        <p id="reading"></p>
+      </div>
+    </div>
+    <div class="facts" id="soundFacts" hidden></div>
+    <details>
+      <summary>How to read these numbers</summary>
+      <p>Each project recording is split into 5 ms blocks. The first block that reaches the chosen level relative to its own strongest block gives the delay estimate. The tail marks the end of the first block that contains the 95th percentile of total energy. The lines span the minimum to maximum, with a dot at the median across paths.</p>
+      <p>Catalogue rows are zero-based. Some paths occur in more than one row. The same eight flesh-impact paths appear in two rows. The steel group includes a silent placeholder outside the twelve project clips. A shared path cannot identify which sample Empire chooses.</p>
+      <p>All measurements use the unmodified local project effects at their original speed. The page plays no audio. Distance, terrain, dynamic mixing, pitch and animation blending can all change what reaches the listener.</p>
+    </details>
+  </section>
+</main>
+<footer><span id="buildID"></span><span>Offline · No playback</span><a href="../../../research/melee/footwork/README.md">Methods and checks</a></footer>
+<script type="application/json" id="evidence">/*DATA*/</script>
+<script>
+'use strict';
+const {report,model}=JSON.parse(document.getElementById('evidence').textContent);
+const source={...model,pair:['d','e'],times:report.times};
+/*RENDER*/
+/*VIEW*/
+</script>
+</body>
+</html>

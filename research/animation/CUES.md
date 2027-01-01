@@ -65,3 +65,7 @@ node coordination/empire.cjs check
 ```
 
 The standalone settling check uses synthetic movement and preview data. The cue check also runs it and compares the private motions when available. The optional browser test is `node research/animation/check-cue-browser.cjs` with Playwright and Chrome already available. The reports remain under `local/coordination/`. The reader exports measurements only and does not stage files, launch Empire, play sounds or change the profile.
+
+## Bayonet steps and equipment
+
+[The high attack](../melee/footwork/README.md) tests the same timing question on a two-second thrust. Three walking cues surround one equipment rattle. The rattle changes numeric ID between the installed base and patch tables while keeping its name and time. The [silent viewer](../../local/melee/footwork/index.html#events) separates that change from the impact marker, contact estimates and the onset of local project recordings.

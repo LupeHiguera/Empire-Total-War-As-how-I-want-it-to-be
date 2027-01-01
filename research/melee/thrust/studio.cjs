@@ -11,6 +11,42 @@ const {at}=require('./measure.cjs');
 const {face,transforms,skin}=require('./coat.cjs');
 const root=path.resolve(home,'../showcase/grenadier-motion');
 
+// Use the alternate material only on the torso. Even untouched
+// neighbours in a texture atlas can bleed together in coarse mip levels.
+function torso(actor,proof){
+  const {catalog}=require('../../animation/audit.cjs');
+  const {parse}=require('../../showcase/native-dress.cjs');
+  const model=require('../../showcase/wardrobe.cjs').mesh('gren',1).replaceAll('/','\\');
+  const {game}=require('../../company/local.cjs');
+  const handles=[];
+  try{
+    const records=catalog(require('../../../build.cjs'),game,['models'],handles,k=>k===model);
+    assert.equal(records.length,1);
+    const raw=records[0].read();
+    assert.equal(digest(raw),proof.model);
+    // Read the stored indices directly. Importing the gallery builder
+    // would also require its optional native canvas renderer here.
+    const {parts}=parse(raw);
+    const names=['Euro_Grenadiers_arms01','Euro_Grenadiers_hat01','Euro_Grenadiers_crossbelt01',
+      'Euro_Grenadiers_body01','Euro_Grenadiers_legs01','Euro_Expat_Infantry_hands_New',
+      'Euro_Grenadiers_cuffs01','Head03'];
+    assert.deepEqual(proof.selected.map(r=>r.name),names);
+    assert.deepEqual([...parts.keys()].filter(k=>names.includes(k)),names);
+    const index=zlib.inflateSync(Buffer.from(actor.triangles,'base64'),{maxOutputLength:65536});
+    let first=0,start=0,body;
+    for(const part of proof.selected){
+      const {nv,ni,indices,body:source}=parts.get(part.name);
+      assert.equal(digest(source),part.digest);
+      for(let j=0;j<ni;j++)assert.equal(index.readUInt16LE((j+first)*2),indices.readUInt32LE(j*4)+start);
+      if(part.name==='Euro_Grenadiers_body01')body={first,count:ni};
+      first+=ni;start+=nv;
+    }
+    assert.deepEqual([first,start,index.length],[actor.base,actor.vertices,actor.base*2]);
+    assert.deepEqual(body,{first:1740,count:1386});
+    return body;
+  }finally{for(const fd of handles)fs.closeSync(fd);}
+}
+
 function dressing(revision){
   const read=(name,max)=>{
     const f=path.join(root,name),s=fs.lstatSync(f);
@@ -36,7 +72,7 @@ function dressing(revision){
   const {actor,cloth,kit,coats,musket}=data;
   const stamp=digest(JSON.stringify([actor,cloth,kit,coats,musket]));
   assert.equal(stamp,'41f172d793b4daf1d0b74c4b35721d43129c61a0f9accb33d7659e6ffd351413','Review new grenadier dressing');
-  return {actor,cloth,kit,coats,musket,stamp};
+  return {actor,cloth,kit,coats,musket,stamp,torso:torso(actor,proof)};
 }
 
 // Independently locate strict crossings of an edge and the interior of
@@ -77,14 +113,15 @@ function marker(motion,coat,gun){
   return [-x,y,z].map(v=>+v.toFixed(6)||0);
 }
 
-function track(take,body,coats,series,first){
-  const frames=401,matrices=new Float32Array(frames*41*16);
+function bake(take,times,check){
+  const frames=times.length,matrices=new Float32Array(frames*41*16);
+  assert(frames>=41&&frames<=801&&times[0]===0&&times.at(-1)===2000);
+  assert(times.every((v,i)=>Number.isInteger(v)&&(!i||v>times[i-1])));
   const bytes=unpack(take.pack).get(motionKey);
   assert.equal(digest(bytes),take.receipt.motion);
-  const markers=[],g=coats.gear[0],gun=triangles(g.verts,g.ix);
   for(let i=0;i<frames;i++){
-    const motion=at(take.clip,i*5);
-    const axes=i%10===0?pose(bytes,i/10):null;
+    const ms=times[i],motion=at(take.clip,ms);
+    const axes=ms%50===0?pose(bytes,ms/50):null;
     for(let bone=0;bone<41;bone++){
       const offset=(i*41+bone)*16,orientation=motion.q[bone];
       const vectors=[[1,0,0],[0,1,0],[0,0,1]].map(v=>rotate(orientation,v));
@@ -97,6 +134,17 @@ function track(take,body,coats,series,first){
         }
       }
     }
+    check(motion,i);
+  }
+  assert(matrices.every(Number.isFinite));
+  const raw=Buffer.from(matrices.buffer);
+  const poses=zlib.deflateSync(raw,{level:3}).toString('base64');
+  assert(zlib.inflateSync(Buffer.from(poses,'base64')).equals(raw));
+  return {poses,hash:take.receipt.motion};
+}
+function track(take,body,coats,series,first){
+  const markers=[],g=coats.gear[0],gun=triangles(g.verts,g.ix);
+  const data=bake(take,Array.from({length:401},(_,i)=>i*5),(motion,i)=>{
     for(const [bone,j] of [[0,0],[8,3],[19,11],[26,15],[30,17]]){
       assert.deepEqual(motion.p[bone].map(n=>Math.round(n*10000)||0),body[i*2][j]);
     }
@@ -104,19 +152,18 @@ function track(take,body,coats,series,first){
     const bits=first?series[2*i].masks:series[2*i].fixedMasks;
     assert.equal(Boolean(p),Boolean(bits[0]&1),'Review surface crossing at '+(5*i)+' ms');
     markers.push(p);
-  }
-  assert(matrices.every(Number.isFinite));
-  const raw=Buffer.from(matrices.buffer);
-  const poses=zlib.deflateSync(raw,{level:3}).toString('base64');
-  assert(zlib.inflateSync(Buffer.from(poses,'base64')).equals(raw));
-  return {poses,markers,hash:take.receipt.motion};
+  });
+  return {poses:data.poses,markers,hash:data.hash};
 }
-function page(source){
-  const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
+const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
+function renderer(){
   const shared=read('../../showcase/motion/view.js');
   const i=shared.indexOf('const lit='),j=shared.indexOf('function visible()');
   assert(i>=0&&j>i&&shared.slice(i,j).includes('function makeShadow()'));
-  const html=read('studio.html').replace('/*SHADERS*/',()=>shared.slice(i,j))
+  return shared.slice(i,j)+'\n'+read('render.js');
+}
+function page(source){
+  const html=read('studio.html').replace('/*SHADERS*/',renderer)
     .replace('/*DATA*/',()=>JSON.stringify(source).replaceAll('<','\\u003c')).replace('/*VIEW*/',()=>read('studio.js'));
   assert(!/\/\*(SHADERS|DATA|VIEW)\*\/|https?:\/\/|<script[^>]+src=|<iframe|<video|<audio|\.variant_weighted_mesh|\.dds\b|\.anim\b/.test(html));
   return Buffer.from(html);
@@ -135,4 +182,4 @@ function prepare(takes,gear,report){
     crossings:[a,d].map(v=>v.markers.filter(Boolean).length),html:digest(html)};
   return {summary,html};
 }
-module.exports={prepare,page,pierce,track};
+module.exports={prepare,page,pierce,track,bake,renderer,dressing,root};

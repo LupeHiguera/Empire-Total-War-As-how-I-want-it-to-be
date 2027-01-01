@@ -6,6 +6,8 @@ Start with the [grenadier comparison](../../../local/melee/thrust/index.html#gua
 
 With the local exhibition gallery, [see the two motions on the fitted grenadier](../../../local/melee/thrust/guard.html), [inspect the hip at 250 ms](../../../local/melee/thrust/guard.html?view=hip&ms=250) or [compare the two coats on motion D](../../../local/melee/thrust/guard.html?view=coat&dress=compare).
 
+For the [next comparison](../footwork/README.md), hold that wider guard fixed and follow the feet. Take D has two left steps for three walking cues. Take E rolls the rear heel and delays the left foot’s return. [See the difference at 1,700 ms](../../../local/melee/footwork/index.html?ms=1700) or [compare the uniforms](../../../local/melee/footwork/index.html?dress=compare&wool=1&ms=0) on the same recovery.
+
 ## Build and watch
 
 Use Node 22 or newer at the project root with the installed game and the matching DarthMod data available to the [Bayonet 01 builder](../README.md). The first command also accepts the path of the installed data directory as its only argument.

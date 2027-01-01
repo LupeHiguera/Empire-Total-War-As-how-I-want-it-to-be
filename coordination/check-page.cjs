@@ -36,6 +36,20 @@ for(const [status,detail] of [['FAIL',arm+line+gren+'Grenadier 3D •'],['PASS',
 }
 assert(!page({...example,results:[{name:'Bayonet thrust and coat clearance',
   status:'PASS',detail:arm+line+gren+'Grenadier 3D •'}]},root).includes('melee/thrust/guard.html'));
+const steps='Footfalls and high attack timing',marks=['Three steps •','Four cues •','Boot check •','Sound paths •'];
+const fitting='Fitted footwork •',outside='Uppland regiment and exhibition';
+const card=(detail,status='PASS',state='PASS')=>page({...example,results:[
+  {name:outside,status:state},{name:steps,status,detail}]},root);
+for(const absent of marks){
+  const rest=marks.filter(s=>s!==absent).join(' ')+fitting;
+  assert(!card(rest).includes('melee/footwork/index.html'));
+}
+for(const status of ['SKIP','FAIL']){
+  assert(!card(marks.join(' ')+fitting,status).includes('melee/footwork/index.html'));
+  assert(!card(marks.join(' ')+fitting,'PASS',status).includes('wool=1'));
+}
+assert(!card(marks.join(' ')).includes('wool=1'));
+assert(!card(undefined).includes('melee/footwork/index.html'));
 assert(!failed.includes('calls.html'));
 assert(!failed.includes('sound/Uppland/Listen.html'));
 require('./field-audio.cjs').test();
@@ -120,6 +134,13 @@ async function test(){
     const hasCoats=hasThrust&&exhibition&&json.results.some(t=>t.name==='Bayonet thrust and coat clearance'&&
       t.status==='PASS'&&t.detail?.includes('Grenadier 3D •'));
     assert.equal(await tab.locator('a[href="../melee/thrust/guard.html?view=coat&dress=compare"]').count(),Number(hasCoats));
+    const hasSteps=json.results.some(t=>t.name===steps&&t.status==='PASS'&&marks.every(m=>t.detail?.includes(m)));
+    const hasDress=exhibition&&hasSteps&&json.results.some(t=>t.name===steps&&t.status==='PASS'&&
+      t.detail?.includes(fitting));
+    const footwork=tab.locator('a[href="../melee/footwork/index.html"]');
+    const study=tab.locator('a[href="../melee/footwork/index.html?dress=compare&wool=1&ms=0"]');
+    assert.equal(await footwork.count(),Number(hasSteps));
+    assert.equal(await study.count(),Number(hasDress));
     const camera=tab.locator('a[href="deckwatch.html"]');
     const motion=tab.locator('a[href="../../research/contact/index.html#drift"]');
     assert.equal(await camera.count(),Number(hasCamera));
@@ -176,6 +197,24 @@ async function test(){
       await tab.locator('#guardRead').waitFor({state:'visible',timeout:5000});
       assert.equal(await tab.locator('#touchA').textContent(),'36');
       assert.equal(await tab.locator('#time').textContent(),'0.000 s');
+      await tab.goBack();
+    }
+    if(hasSteps){
+      await footwork.click();
+      await tab.locator('#loading').waitFor({state:'hidden',timeout:6500});
+      assert.equal(await tab.locator('#clock').textContent(),'1.700 s');
+      assert.equal(await tab.locator('#matches tr').count(),4);
+      assert.deepEqual(await tab.locator('#matches tr.feature button').allTextContents(),['L 700','R 1,500','L 1,900']);
+      await tab.goBack();
+    }
+    if(hasDress){
+      await study.click();
+      await tab.locator('#loading').waitFor({state:'hidden',timeout:6500});
+      assert.equal(await tab.locator('#clock').textContent(),'0.000 s');
+      if(await tab.locator('#wardrobe').isVisible()){
+        assert(await tab.locator('#wool').isChecked());
+        assert.equal(await tab.locator('#tagE b').textContent(),'Uniform study');
+      }else assert(await tab.locator('#flat').isDisabled());
       await tab.goBack();
     }
     if(hasCamera){

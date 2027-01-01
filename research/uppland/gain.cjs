@@ -106,5 +106,5 @@ function comparison(){
   const report={history,...verify(original,out),original:digest(original),candidate:digest(out)};
   return {original,out,report};
 }
-module.exports={comparison,key,verify};
+module.exports={comparison,key,verify,parse};
 if(require.main===module)console.log(comparison().report);

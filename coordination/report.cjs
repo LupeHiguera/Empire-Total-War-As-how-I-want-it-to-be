@@ -67,7 +67,9 @@ function page(report,root,models){
     ['36','Sea trials','Which deck lit up?','local/coordination/deckwatch.html'],
     ['37','Film review','Catch a flash in the wrong box','research/contact/index.html',undefined,'drift'],
     ['38','Melee','Watch a grenadier return to guard','local/melee/thrust/index.html',undefined,'guard'],
-    ['39','Uppland in 3D','Compare the grenadier coats','local/melee/thrust/guard.html',undefined,'coats']
+    ['39','Uppland in 3D','Compare the grenadier coats','local/melee/thrust/guard.html',undefined,'coats'],
+    ['40','Sound and motion','Find the third footfall','local/melee/footwork/index.html'],
+    ['41','Dress study','Compare the coat and stockings','local/melee/footwork/index.html',undefined,'stockings']
   ];
   const entries=options.map(([number,topic,label,file,base,example])=>{
     if(file===field.pagePath&&!field.eligible(report))return '';
@@ -97,6 +99,16 @@ function page(report,root,models){
     if((example==='guard'||example==='coats')&&!report.results.some(r=>r.name==='Bayonet thrust and coat clearance'&&
       r.status==='PASS'&&r.detail?.includes('Thrust pair •')&&r.detail.includes('Coat clearance •')&&
       r.detail.includes('Grenadier guard •')))return '';
+    if(file==='local/melee/footwork/index.html'){
+      const fitted=example==='stockings';
+      const checks=['Three steps •','Four cues •','Boot check •','Sound paths •'];
+      if(fitted){
+        if(!report.results.some(r=>r.name==='Uppland regiment and exhibition'&&r.status==='PASS'))return '';
+        checks.push('Fitted footwork •');
+      }
+      if(!report.results.some(r=>r.name==='Footfalls and high attack timing'&&r.status==='PASS'&&
+        checks.every(marker=>r.detail?.includes(marker))))return '';
+    }
     if(file==='local/coordination/deckwatch.html'&&!report.results.some(r=>r.name==='Broadside ranges and hull clearance'&&
       r.status==='PASS'&&r.detail?.includes('Deck camera •')))return '';
     if(example==='drift'&&!report.results.some(r=>r.name==='Local frame review for ranks and decks'&&
@@ -112,6 +124,7 @@ function page(report,root,models){
     const link=url(file,base);
     if(!link)return '';
     const href=example==='coats'?link+'?view=coat&amp;dress=compare':
+      example==='stockings'?link+'?dress=compare&amp;wool=1&amp;ms=0':
       example?link+'#'+encodeURIComponent(example):link;
     return '<a class="item" href="'+href+'"><small>'+number+' &nbsp; '+topic+'</small><span>'+label+'</span></a>';
   }).join('');

@@ -72,7 +72,11 @@ function clearCoat(spec){return solve(spec,[0,0,0],0,'line');}
 // one transition pose as each limb returns to guard. The attack keeps
 // the same boot targets, arm action at the cue and forward reach.
 function wideGuard(spec){return solve(spec,[0,0,0],0,'grenadier');}
-function solve(spec,offset,yawOffset=0,coat=''){
+// E holds the front foot forward until the rear heel takes the weight.
+// Translate both roots together on recovery to keep the wrists on the gun.
+// Only the active weapon is in use. The two spare roots stay untouched.
+function threeBeats(spec){return solve(spec,[0,0,0],0,'grenadier',true);}
+function solve(spec,offset,yawOffset=0,coat='',third=false){
   const tailored=coat==='grenadier';
   const {rig,fps,samples}=spec;
   assert.deepEqual([rig.length,fps,samples],[41,20,41]);
@@ -125,6 +129,17 @@ function solve(spec,offset,yawOffset=0,coat=''){
     const hipPitch=2*(1-settle)+.52*pitch;
     const hip=[C([[0,.002],[5,.053],[10,.057],[15,.097],[22,.045],[28,.039],[34,-.018],[40,.002]]),.984-crouch,.382*drive-.012];
     if(settle)for(let j=0;j<3;j++)hip[j]+=settle*(rest[0][j]-hip[j]);
+    // Carry the hips back toward the supporting leg before the
+    // front foot lifts. The gun follows the torso on the return.
+    const shift=[0,0,0];
+    if(third&&f>21&&f<40){
+      const recovery=[
+        C([[20,.057],[21,.049],[22,.045],[25,.057],[30,.093],[32,.095],[36,.024],[39,-.004],[40,rest[0][0]]]),
+        C([[20,.826],[21,.838],[24,.871],[26,.878],[30,.857],[31,.862],[34,.935],[38,.987],[40,rest[0][1]]]),
+        C([[20,.270],[21,.232],[24,.151],[28,.095],[30,.049],[32,.008],[35,-.022],[40,rest[0][2]]])
+      ];
+      for(let j=0;j<3;j++){shift[j]=recovery[j]-hip[j];hip[j]=recovery[j];}
+    }
     set(0,hip,compose(tilt(hipPitch,yaw*.24,bank*.32),axes[0]));
     for(const [i,w] of [[6,.48],[10,.79],[13,1]]){
       orient(i,compose(tilt(hipPitch+(pitch-hipPitch)*w,yaw*w,bank*w),axes[i]));
@@ -133,13 +148,23 @@ function solve(spec,offset,yawOffset=0,coat=''){
     for(const [i,w] of [[16,.58],[19,1]]){
       orient(i,compose(tilt(pitch*(1-w)+sight*w,yaw*(1-w)+6*w*(1-settle),bank*(1-w)),axes[i]));
     }
-    const advance=smooth(f,6,14)-smooth(f,23,30);
-    const lift=C([[0,0],[6,0],[10,.079],[14,0],[23,0],[26,.073],[30,0],[40,0]]);
+    const advance=smooth(f,6,14)-(third?smooth(f,30,38):smooth(f,23,30));
+    const lift=C([[0,0],[6,0],[10,.079],[14,0],...(third?
+      [[30,0],[34,.073],[38,0]]:[[23,0],[26,.073],[30,0]]),[40,0]]);
     const step=[.11*advance,lift,.39*advance];
     limb(4,8,11,add(rest[11],step),knees[0]);
     orient(11,compose(tilt(-lift*72,-6*advance),axes[11]));
-    limb(5,9,12,rest[12],knees[1]);
-    orient(12,axes[12]);
+    // Roll over a point 90 mm beyond the rear toe joint, 21 mm below
+    // it. Flex the toe to give the forefoot less rotation than the heel.
+    const heel=third?C([[0,0],[11,0],[15,11],[18,15],[22,14],[26,12],[29,5],[30,0],[40,0]]):0;
+    const sole=sub(rest[18],rest[12]);
+    const forward=unit([sole[0],0,sole[2]]),axis=cross(Y,forward);
+    const roll=turn(axis,heel),toe=turn(axis,heel/3);
+    const edge=add(scale(forward,.09),[0,-.021,0]);
+    const rear=heel?add(sub(edge,rotate(toe,edge)),sub(sole,rotate(roll,sole))):[0,0,0];
+    limb(5,9,12,add(rest[12],rear),knees[1]);
+    orient(12,heel?compose(roll,axes[12]):axes[12]);
+    if(heel)orient(18,compose(toe,axes[18]));
 
     const point=C([[0,0],[5,-.043],[8,.052],[11,.49],[14,.976],[15,1],[16,.985],[18,.82],[21,.46],[24,.18],[30,.061],[34,.053],[40,0]]);
     const bearing=C([[0,-1],[6,5],[10,5],[15,2.5],[20,1],[26,-4],[31,-5],[40,-1]]);
@@ -173,6 +198,7 @@ function solve(spec,offset,yawOffset=0,coat=''){
         gunQ=compose(delta(shaft,direction),gunQ);
       }
     }
+    if(third)for(let j=0;j<3;j++)gun[j]+=shift[j];
     set(1,gun,gunQ);
     // The right hand drives the stock while the fore-end slides through
     // the supporting hand. Its radial offset and roll are constrained.
@@ -202,8 +228,8 @@ function solve(spec,offset,yawOffset=0,coat=''){
       frame[i]=[...t.slice(0,3),...(f&&dot(frames[f-1][i].slice(3),q)<0?scale(q,-1):q)];
     }
     frames.push(frame);
-    measurements.push({f,slacks,hip,gun,step,slide});
+    measurements.push({f,slacks,hip,gun,step,slide,...(third?{rear,heel,shift}:{})});
   }
   return {frames,measurements};
 }
-module.exports={author,eased,clearCoat,wideGuard,world,binds,tip,add,sub,scale,dot,cross,len,unit,rotate,compose,inverse};
+module.exports={author,eased,clearCoat,wideGuard,threeBeats,world,binds,tip,add,sub,scale,dot,cross,len,unit,rotate,compose,inverse};

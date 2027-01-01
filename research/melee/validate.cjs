@@ -22,9 +22,9 @@ function inspect(spec,motion,clip,ref){
   const poses=[],tips=[];
   for(const [i,frame] of frames.entries()){
     const {p,q}=world(rig,frame);
-    const {step,slide,slacks}=motion.measurements[i];
+    const {step,rear=[0,0,0],slide,slacks}=motion.measurements[i];
     floor.reach=Math.min(floor.reach,...slacks);
-    peak.leg=Math.max(peak.leg,len(sub(p[11],add(bind.p[11],step))),len(sub(p[12],bind.p[12])));
+    peak.leg=Math.max(peak.leg,len(sub(p[11],add(bind.p[11],step))),len(sub(p[12],add(bind.p[12],rear))));
     floor.toe=Math.min(floor.toe,p[15][1],p[18][1]);
     const point=t=>add(p[1],rotate(q[1],[t,0,0]));
     for(const [n,[a,b]] of [[31,32],[34,35]].entries()){
