@@ -83,6 +83,7 @@
     for(const id of ['length','step','start','here','focus'])$(id).disabled=lock||current.source!=='video';
     $('copy').disabled=lock||empty||key!=='b'||slots.a.mode!==current.mode||slots.a.source!==current.source;
     $('scan').hidden=!!busy;$('halt').hidden=!busy;
+    $('recheck').disabled=lock||!canRecheck(current);
     $('export').disabled=lock||(!hasNotes(slots.a)&&!hasNotes(slots.b));
     for(const b of document.querySelectorAll('#marks button,#events button,#selected button,#runs button'))b.disabled=lock;
     if(empty)for(const b of $('marks').children)b.disabled=true;
@@ -324,6 +325,10 @@
     setAreas(zones,(current.active+1)%3);
   };
   canvas.onlostpointercapture=canvas.onpointercancel=()=>{drag=null;paint();};
+  // A cut or a pan can move the whole picture. Rechecking only helps
+  // when we missed samples or the beginning or end of the requested span.
+  const coverageGaps=r=>r.gaps.filter(g=>g.reason==='samples'||g.reason==='boundary');
+  const canRecheck=d=>d.source==='video'&&d.result?.range&&coverageGaps(d.result).length>0;
   function stop(commit,reason=''){
     const b=busy;
     if(!b)return;
@@ -338,10 +343,14 @@
       try{
         const result=b.scanner.finish(b.range);
         if(result.end-result.start<200)throw Error('Not enough distinct frames in that interval.');
+        if(b.recheck&&coverageGaps(result).length)throw Error('The slower pass still missed part of the interval.');
         result.view=b.view;
         b.d.result=result;b.d.thumbs=b.thumbs;b.d.reviews=result.events.map(()=>'uncertain');
         b.d.selected=result.events.length?0:null;
-        message('Completed · '+result.frames+' frames sampled. Check the marked intervals.');
+        const missed=coverageGaps(result).length>0;
+        message('Completed · '+result.frames+' frames sampled. '+(missed?
+          'Missing samples. Check the interruptions before judging the flashes.':
+          b.recheck?'Interval rechecked. Review each new candidate.':'Check the marked intervals.'),missed);
       }catch(err){reason=err.message;}
     }
     if(reason)message(reason+' Previous completed results retained.',true);
@@ -350,27 +359,37 @@
   function layout(d){
     return api.layout(d.rawW,d.rawH,d.zones,d.focus);
   }
-  function scan(){
+  function scan(recheck=false){
     const d=current,v=d.media;
     if(busy||pending||d.source==='empty')return;
+    if(draft||recheck&&!canRecheck(d))return;
     if(!v){analyzeDemo();return;}
     if(!v.requestVideoFrameCallback){message('This browser lacks video frame timestamps.',true);return;}
-    const start=Math.round($('start').valueAsNumber*1000),len=$('length').valueAsNumber;
-    if(!Number.isFinite(start)||start<0||start>d.duration-300||!(len>=1&&len<=30)){
-      message('Choose a start within the clip and a length of 1 to 30 seconds.',true);return;
+    // Re-read just the previous interval in one pass. Never splice two
+    // recordings together or carry a verdict onto a newly detected flash.
+    let start,finish;
+    const speed=recheck ? .25 : .5;
+    if(recheck){
+      ({start,end:finish}=d.result.range);
+    }else{
+      start=Math.round($('start').valueAsNumber*1000);
+      const len=$('length').valueAsNumber;
+      if(!Number.isFinite(start)||start<0||start>d.duration-300||!(len>=1&&len<=30)){
+        message('Choose a start within the clip and a length of 1 to 30 seconds.',true);return;
+      }
+      finish=Math.min(d.duration,start+Math.round(len*1000));
+      d.start=start;d.length=len;
     }
-    const finish=Math.min(d.duration,start+Math.round(len*1000));
-    d.start=start;d.length=len;
     const view=layout(d),{width,height,zones}=view;
     const scanner=api.scan({mode:d.mode,light:d.light,width,height,zones});
     const buffer=document.createElement('canvas');
     buffer.width=width;buffer.height=height;
     const chosen=view.w===view.sourceWidth&&view.h===view.sourceHeight?
       pixels:buffer.getContext('2d',{willReadFrequently:true});
-    const b={mode:d.mode,scanner,d,original:d.at,id:null,last:null,frames:0,presented:null,
+    const b={mode:d.mode,scanner,d,original:d.at,id:null,last:null,frames:0,presented:null,recheck,
       range:{start,end:finish},view,thumbs:new Map(),boxes:api.bounds(width,height,zones),rises:[]};
-    busy=b;controls();message('Reading selected interval…');
-    b.timeout=setTimeout(()=>{if(busy===b)stop(false,'Time limit reached.');},(finish-start)*2+12000);
+    busy=b;controls();message(recheck?'Rechecking the previous interval at ¼ speed…':'Reading selected interval…');
+    b.timeout=setTimeout(()=>{if(busy===b)stop(false,'Time limit reached.');},(finish-start)/speed+12000);
     function sampleFrame(now,meta){
       if(busy!==b)return;
       if(document.hidden){stop(false,'Review tab hidden.');return;}
@@ -397,7 +416,8 @@
     b.begin=()=>{
       if(busy!==b)return;
       v.removeEventListener('seeked',b.begin);
-      v.muted=true;v.playbackRate=.5;
+      v.muted=true;
+      try{v.playbackRate=speed;}catch{stop(false,'This browser could not set the scan speed.');return;}
       b.id=v.requestVideoFrameCallback(sampleFrame);
       v.play().catch(()=>{if(busy===b)stop(false,'Playback was unavailable.');});
     };
@@ -639,6 +659,13 @@
     put('measurements',intervals.length?intervals.map(([k,v])=>k+' '+signed(v)).join(' · '):
       'Select a mark to set it here. Select it again at the same time to remove it.');
     put('health',r?r.events.length+' candidates · '+r.gaps.length+' interruptions':'No completed scan for this view.');
+    $('missing').hidden=!canRecheck(d);
+    if(canRecheck(d)){
+      const gaps=coverageGaps(r),first=gaps[0];
+      put('missedAt',gaps.length+(gaps.length===1?' sampling gap':' sampling gaps')+
+        ' in the last scan. First gap from '+fmt(first.from)+' to '+fmt(first.to)+'.');
+      put('recoverRange',fmt(r.range.start)+' – '+fmt(r.range.end));
+    }
     put('sample',r?(d.source==='sample'?'Sample · ':'')+r.frames+' frames · '+fmt(r.start)+' to '+fmt(r.end):'Awaiting frames');
     $('empty').hidden=!!r?.events.length;
     put('empty',r?'No candidates passed. Look for hidden flashes, white smoke, motion or missing frames.':'Scan a clip or load the sample above.');
@@ -749,7 +776,8 @@
   $('start').onchange=()=>{current.start=+$('start').value*1000;};
   $('length').onchange=()=>{current.length=+$('length').value;};
   $('here').onclick=()=>{current.start=current.at;$('start').value=current.at/1000;};
-  $('scan').onclick=scan;$('halt').onclick=()=>stop(false,'Scan stopped.');
+  $('scan').onclick=()=>scan();$('halt').onclick=()=>stop(false,'Scan stopped.');
+  $('recheck').onclick=()=>scan(true);
   $('jump').onclick=()=>{select(current.selected);canvas.scrollIntoView({block:'center'});};
   $('another').onclick=()=>{
     const d=current;

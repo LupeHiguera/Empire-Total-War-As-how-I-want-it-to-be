@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
-const {synthetic}=require('./test-film.cjs');
+const {synthetic,finishFilm}=require('./test-film.cjs');
 const out=path.resolve(__dirname,'../../local/coordination');
 const widths=[320,360,390,480,640,768,960,1024,1440,2194,3840];
 // Measure the browser's downsampling with a chart of coloured squares.
@@ -217,7 +217,7 @@ async function run(){
     assert(await get('mode').isDisabled());assert(await get('file').isDisabled());
     await click('halt');assert.match(await read('status'),/stopped/);
     await click('scan');
-    await page.waitForFunction(()=>document.querySelector('#halt').hidden,null,{timeout:19000});
+    await finishFilm(page);
     assert.match(await read('status'),/Completed/);
     const video=await exportNotes();
     assert.equal(video.a.source,'video');
@@ -247,7 +247,7 @@ async function run(){
     await get('focus').selectOption('detail');
     assert.match(await read('resolution'),/Tight view.*768 × 432/);
     await click('scan');
-    await page.waitForFunction(()=>document.querySelector('#halt').hidden,null,{timeout:16000});
+    await finishFilm(page);
     assert.match(await read('status'),/Completed/);
     await checkCrops();
     const cropped=await exportNotes();

@@ -74,4 +74,24 @@ async function synthetic(page,mode,closeup=false){
   },{mode,width,height,closeup});
   return film(encoded,width,height);
 }
-module.exports={synthetic,film};
+// Use the same explicit button as a reviewer, at most once per synthetic
+// input. Timeouts, detector/count errors and motion gaps never trigger it.
+async function finishFilm(tab){
+  async function wait(){
+    await tab.waitForFunction(()=>document.getElementById('halt').hidden,null,{timeout:26000});
+    const status=await tab.locator('#status').textContent();
+    assert.match(status,/^Completed/);
+  }
+  await wait();
+  const recheck=tab.locator('#recheck');
+  if(!await recheck.isVisible())return false;
+  const reason=await tab.locator('#missedAt').textContent();
+  assert.match(reason,/sampling gap/);
+  console.log('Fixture recheck • '+reason);
+  await recheck.click();
+  await wait();
+  assert(!await recheck.isVisible(),'The second pass still has missing samples');
+  assert.match(await tab.locator('#status').textContent(),/Interval rechecked/);
+  return true;
+}
+module.exports={synthetic,film,finishFilm};

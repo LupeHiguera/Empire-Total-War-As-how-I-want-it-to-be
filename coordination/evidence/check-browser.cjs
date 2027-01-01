@@ -4,7 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {randomUUID}=require('node:crypto'),{pathToFileURL,fileURLToPath}=require('node:url');
 const {chromium}=require('playwright');
-const {film}=require('../../research/contact/test-film.cjs');
+const {film,finishFilm}=require('../../research/contact/test-film.cjs');
 const fx=require('../../research/contact/fixture.js');
 const {card,report,saved}=require('./check.cjs'),{model,page}=require('./build.cjs');
 const folder=path.resolve(__dirname,'../../local/coordination');
@@ -37,10 +37,12 @@ async function clips(tab){
     await get('file').setInputFiles({name:'fixture-'+slot+'.webm',mimeType:'video/webm',buffer:video});
     await tab.waitForFunction(()=>!document.querySelector('#file').disabled);
     await get('length').fill('1.2');await get('scan').click();
-    await tab.waitForFunction(()=>document.querySelector('#halt').hidden);
+    await finishFilm(tab);
     assert.match(await get('status').textContent(),/Completed/);
     for(const [name,time] of [['In range','0.1'],['End cycle','0.85']]){
-      await get('bar').fill(time);await tab.locator('#marks button').filter({hasText:name}).click();
+      await get('bar').fill(time);
+      await tab.waitForFunction(()=>!document.querySelector('#dutyButtons button').disabled);
+      await tab.locator('#marks button').filter({hasText:name}).click();
     }
     assert.equal(await tab.locator('#events button').count(),3);
     for(let i=0;i<3;i++){

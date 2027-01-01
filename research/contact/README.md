@@ -118,6 +118,10 @@ Use **Around areas** for small signals in 4K. It cuts a single rectangle around 
 
 Choose the same framing and light filter for both runs. Start at least a few frames before the action and allow time for flashes to fade. Keep each firing cycle in its own scan and save the notes before rescanning. **Scan clip** plays the interval silently at half speed. The tab must stay visible. A cancelled or failed scan keeps the last completed scan on that view.
 
+If the browser missed samples or part of a boundary, **Recheck at ¼ speed** repeats the last scan’s exact time range. Save your timing notes before rechecking. The slower pass leaves the start and length you entered for a future scan alone. It keeps the manual marks, sightline ratings and action notes. On success it replaces the candidate list and clears the old flash decisions for that slot. Review the new candidates before comparing. A cancelled, interrupted or failed recheck preserves the earlier result.
+
+A change across much of the image can indicate camera movement. Those interruptions stay flagged even when all frames arrive. Camera movement alone does not offer a slower pass. An uninterrupted recheck still cannot recover frames missing from the original recording. The viewer never fills in missing shots or merges detections between passes.
+
 Select a dot or a time button. Check the sampled crops, then **Show frame** for context. The crop strip preserves the scanner’s pixels, while normal video seeking and step buttons can land on a neighbouring picture. Check for a barrel, brief light and disappearance at the same location. Use **Visible flash**, **Exclude** or **Unsure**, then **Next unsure**. An unsupported sighting can stay unsure. Individual glints, officers’ weapons, enemy fire and overlapping smoke can all mislead the filter.
 
 **Save timing notes** writes a local JSON with relative areas, media times in milliseconds from the start of each recording, manual intervals, sample dimensions, candidates, reviews and gaps. The file omits paths, filenames, pixels and audio. A manual mark never confirms a rank. Changing the areas, filter or framing clears that slot's scan and decisions. Changing study, replacing the recording or loading a sample clears the slot’s marks too. Nothing is uploaded. Keep notes and recordings outside version control.
@@ -140,6 +144,7 @@ node research/contact/check.cjs
 node research/contact/check-browser.cjs --preview
 node research/contact/check-duties-browser.cjs --preview
 node research/contact/check-motion-browser.cjs --preview
+node research/contact/check-recheck-browser.cjs
 node coordination/empire.cjs check
 node coordination/check-page.cjs
 ~~~
@@ -147,6 +152,8 @@ node coordination/check-page.cjs
 The unit checks include 288 planted pulses, dark and white blocks, travelling light, motion, gaps, ambiguous timing, unequal sample windows and crop coordinates. The browser test checks local decoding, stopping a scan, retaining prior decisions, two layouts, privacy of exported notes and widths from 320 to 3840 pixels. The optional preview writes synthetic screenshots and `local/coordination/contact-resolution.json` locally.
 
 The optional motion test runs a two-pulse geometric target through a muted WebM scan. It checks fourteen display widths, both marker controls, changing slots, cancellation and private image handling.
+
+The recheck test deliberately withholds video frame callbacks for an artificial flash. It checks that the missing interval remains visible, a failed recheck retains prior evidence and a later complete scan has fresh undecided candidates. The other browser fixtures use the slower pass once if the browser reports missing samples. They print any such recheck and still require the full expected events and timings.
 
 The action tests exercise all 729 visibility combinations across A and B. The optional browser test follows two silent film exports into a private fixture of the field report. This checks ten widths, the partially obscured second rank, replacement of an invalid import and the difference between displaying observations and permitting a comparison.
 

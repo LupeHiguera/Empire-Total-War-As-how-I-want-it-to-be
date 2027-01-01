@@ -32,6 +32,8 @@ button:disabled,.file:has(input:disabled){opacity:.55;cursor:not-allowed}
 .numbers input,.numbers label{width:100%;display:block}.numbers input{padding:.35rem .5rem;margin-top:.18rem}
 #chart{display:block;width:100%;height:auto;max-height:12.5rem}
 .note{line-height:1.48}#health,#sample,#stepHelp,#measurements{overflow-wrap:anywhere}
+#missing{padding:.8rem;border:1px solid #bb9156;border-left:4px solid #97631b;border-radius:.4rem;background:#fff3d6;color:#473115}
+#missing p{margin:.2rem 0 .5rem;overflow-wrap:anywhere}#missing button{white-space:normal;max-width:100%}
 #health{font-weight:600;line-height:1.4}
 .warn{color:var(--red)}.digits{font-variant-numeric:tabular-nums;font-weight:650}
 #cursor{font-size:.83rem;max-width:63ch;margin:.6rem 0}
@@ -187,6 +189,11 @@ details summary{color:var(--accent)}footer{align-items:flex-start}
 <div class="rule"></div>
 <span class="eyebrow">3 &nbsp; Check the suggestions</span>
 <div id="health" aria-live="polite"></div>
+<div id="missing" hidden>
+<p class="digits" id="missedAt"></p>
+<p class="note" id="retryHelp">Recheck the last interval <span id="recoverRange"></span> in full. A complete pass replaces candidates and their reviews. Save your timing notes first. Manual marks stay. A cancelled or incomplete recheck keeps the previous scan.</p>
+<button id="recheck" type="button" aria-describedby="retryHelp" disabled>Recheck at ¼ speed</button>
+</div>
 <p class="note">Each dot is a possible flash. Check the image before marking it visible. No dot means the event is unconfirmed.</p>
 </article>
 </div>

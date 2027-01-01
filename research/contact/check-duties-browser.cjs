@@ -4,7 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {randomUUID}=require('node:crypto'),{pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
-const {film}=require('./test-film.cjs'),fx=require('./fixture.js');
+const {film,finishFilm}=require('./test-film.cjs'),fx=require('./fixture.js');
 const {card,report,saved}=require('../../coordination/evidence/check.cjs');
 const {model,page}=require('../../coordination/evidence/build.cjs');
 const out=path.resolve(__dirname,'../../local/coordination');
@@ -149,7 +149,7 @@ async function test(){
       }
       await get('length').fill('1.2');await get('scan').click();
       assert(await get('dutySetting').isDisabled());
-      await tab.waitForFunction(()=>document.querySelector('#halt').hidden);
+      await finishFilm(tab);
       assert.match(await text('status'),/Completed/);
       assert.equal(await at('#events button').count(),3);
       for(let i=0;i<3;i++){

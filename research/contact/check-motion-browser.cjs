@@ -3,7 +3,7 @@
 // in-memory film through the viewer. No recorded battle or user file.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url'),{chromium}=require('playwright');
-const {film}=require('./test-film.cjs'),fx=require('./fixture.js');
+const {film,finishFilm}=require('./test-film.cjs'),fx=require('./fixture.js');
 const root=path.resolve(__dirname,'../../local/coordination');
 const page=pathToFileURL(path.join(__dirname,'index.html')).href;
 const widths=[320,360,390,430,600,768,810,811,940,1024,1280,1440,1920,3840];
@@ -112,7 +112,7 @@ async function run(){
     await get('file').setInputFiles({name:'plate.webm',mimeType:'video/webm',buffer:body});
     await tab.waitForFunction(()=>!document.querySelector('#file').disabled);
     await get('length').fill('1.55');await get('scan').click();
-    await tab.waitForFunction(()=>document.querySelector('#halt').hidden);
+    await finishFilm(tab);
     assert.match(await say('status'),/Completed/);
     assert.equal(await tab.locator('#events button').count(),2);
     await tab.locator('#events button').last().click();
