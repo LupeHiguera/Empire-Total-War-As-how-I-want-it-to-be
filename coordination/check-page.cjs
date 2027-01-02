@@ -27,6 +27,23 @@ if(fs.existsSync(beltFile)){
   assert(!beltLink(detail.replace(stamp,stamp==='0'.repeat(16)?'1'.repeat(16):'0'.repeat(16))));
   assert(!beltLink(detail,'FAIL')&&!beltLink(detail,'SKIP'));
 }
+const recoil='Naval recoil and interior clearance';
+const recoilKeys=['Gun motion •','Triangle pairs •','British controls •','Swedish comparison •','Trial limits •'];
+const recoilMore=['Deck height •','Wheel height •','Wheel drawings •','Matched slices •','Carriage •','Hull details •'];
+const recoilLink=(detail,status='PASS')=>page({...example,results:[{name:recoil,status,detail}]},root)
+  .includes('broadside/recoil/index.html');
+const recoilFile=path.join(root,'local/broadside/recoil/index.html');
+assert(!recoilLink()&&!recoilLink([...recoilKeys,...recoilMore].join(' ')));
+if(fs.existsSync(recoilFile)){
+  const stamp=require('node:crypto').createHash('sha256').update(fs.readFileSync(recoilFile)).digest('hex').slice(0,16);
+  const tail=' Recoil preview • '+stamp+' •';
+  const detail=[...recoilKeys,...recoilMore].join(' ')+tail;
+  assert(recoilLink(detail));
+  assert(recoilLink(recoilKeys.join(' ').replace('Swedish comparison •','Swedish comparison • optional hull absent.')+tail));
+  for(const m of [...recoilKeys,...recoilMore])assert(!recoilLink(detail.replace(m,'')));
+  assert(!recoilLink(detail.replace(stamp,stamp==='0'.repeat(16)?'1'.repeat(16):'0'.repeat(16))));
+  assert(!recoilLink(detail,'FAIL')&&!recoilLink(detail,'SKIP'));
+}
 const support='Two infantry lines against cavalry';
 const supportMarkers=['Two lines •','Order timing •','Long approach •','Early warning •','Local alternatives •'];
 const supportLink=(detail,status='PASS')=>page({...example,results:[{name:support,status,detail}]},root).includes('support.html');
@@ -157,6 +174,22 @@ async function test(){
       assert.equal(await tab.locator('#after').textContent(),'0 mm');
       await tab.locator('[data-key="dress"]').click();
       assert.equal(await tab.locator('#right').textContent(),'1770 study');
+      await tab.goBack();
+    }
+    const hasRecoil=json.results.some(t=>t.name===recoil&&t.status==='PASS');
+    const recoilCard=tab.locator('a[href="../broadside/recoil/index.html"]');
+    assert.equal(await recoilCard.count(),Number(hasRecoil));
+    if(hasRecoil){
+      await recoilCard.click();
+      await tab.waitForFunction(()=>document.documentElement.dataset.ready==='true');
+      assert.equal(await tab.locator('#angles button').count(),63);
+      const swedish=await tab.locator('#hull').inputValue()==='current';
+      assert.equal(await tab.locator('#gun').inputValue(),swedish?'57':'15');
+      assert.equal(await tab.locator('#wheelStudy').isVisible(),swedish);
+      if(swedish)assert.match(await tab.locator('#wheelNote').innerText(),/140 of 280/);
+      await tab.locator('#swap').click();
+      assert.equal(await tab.locator('#hull').inputValue(),swedish?'room':'navy');
+      assert.equal(await tab.locator('#condition').textContent(),'Metal clear');
       await tab.goBack();
     }
     const hasSupport=json.results.some(t=>t.name===support&&t.status==='PASS');

@@ -1,6 +1,6 @@
 'use strict';
-// Measure the installed Empire naval gun rig. Only scalar summaries leave
-// this module. Geometry and per-frame poses stay in memory.
+// Measure the installed naval gun rig. The height study reads scalar summaries.
+// Optional observers can also measure the rotating barrel in memory.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {header,markers,mul,rotate}=require('../animation/clips.cjs');
 const {unpack}=require('../naval/pack.cjs');
@@ -71,7 +71,7 @@ function marker(b,h){
   assert(x===0&&.5<y&&y<.9&&.8<z&&z<1.2);
   return {height:y,forward:z};
 }
-function motion(files){
+function motion(files,observe){
   const parts={};
   for(const k of new Set([...Object.values(actions),'finishfire_idle'])){
     const b=files.get(clip(k));
@@ -85,6 +85,7 @@ function motion(files){
     }
     const rows=Array.from({length:h.frames},(_,f)=>frame(b,h,f));
     parts[k]={rows,h};
+    if(observe&&['idle','fire','finishfire'].includes(k))observe(k,b,h,rows);
   }
   const fire=parts.fire,back=parts.finishfire,stand=parts.idle.rows[0];
   const tag=marker(files.get(clip('fire')),fire.h);
@@ -106,7 +107,7 @@ function motion(files){
   return {barrel,summary};
 }
 
-function measure(b,barrel){
+function measure(b,barrel,observe){
   assert(Buffer.isBuffer(b)&&b.length>=20&&b.length<=350000,'Invalid animated gun');
   let p=0;
   const n=limit=>{const v=b.readUInt32LE(p);p+=4;assert(v<=limit,'Count out of bounds');return v;};
@@ -117,7 +118,8 @@ function measure(b,barrel){
     p+=len;return b.toString('utf16le',p-len,p);
   };
   assert.equal(n(4),4);
-  let rim;
+  let rim,metal;
+  const carriage={};
   for(const bone of [4,2,3,1]){
     assert.equal(n(0xffffffff),0x12345678);
     assert.equal(n(4),4);
@@ -129,19 +131,27 @@ function measure(b,barrel){
     for(const width of [1,4])for(let j=n(64);j>0;j--){
       assert(text().length);for(let k=0;k<width;k++)f();
     }
-    const size=n(4096),points=[];
+    const size=n(4096),points=[],rest=[],indices=[];
     assert(size>0&&p+80*size<=b.length);
     for(let j=0;j<size;j++){
       const v=[f(),f(),f()];assert(v.every(x=>Math.abs(x)<3));
       p+=68;
       if(bone===3)points.push(rotate(barrel.q,v).map((x,k)=>x+barrel.t[k]));
+      if(observe)rest.push(v);
     }
     const count=n(24000);
     assert(count>0&&count%3===0&&p+4*count+4<=b.length);
     const used=new Set();
-    for(let j=0;j<count;j++)used.add(n(size-1));
+    for(let j=0;j<count;j++){
+      const i=n(size-1);
+      used.add(i);
+      if(observe)indices.push(i);
+    }
     assert.equal(n(4),bone,'Unexpected rigid group binding');
-    if(bone!==3)continue;
+    if(bone!==3){
+      if(observe)carriage[bone]={points:rest,indices};
+      continue;
+    }
     const active=[...used].map(i=>points[i]);
     const forward=Math.max(...active.map(v=>v[2]));
     const lip=active.filter(v=>v[2]>=forward-.001);
@@ -154,12 +164,14 @@ function measure(b,barrel){
     const radius=Math.max(...active.filter(v=>v[2]>=forward-.10).map(v=>Math.hypot(v[0],v[1]-height)));
     assert(radius>.025&&radius<.14);
     rim={height,forward,radius};
+    if(observe)metal={rest,indices};
   }
   assert.equal(p,b.length,'Trailing animated gun data');
+  if(observe)observe(metal.rest,metal.indices,rim,carriage);
   return rim;
 }
 
-function read(data){
+function read(data,inspect={}){
   const {fragments,hash}=require('../../build.cjs');
   const folder=process.argv[2]||path.join(process.env['ProgramFiles(x86)'],'Steam','steamapps','common','Empire Total War','data');
   const wanted=new Set([reference,config,...[...Object.values(actions),'finishfire_idle'].map(clip)]);
@@ -197,7 +209,7 @@ function read(data){
   for(const k of ['FIRE','RETURN_TO_FIRING_POSITION','STAND'])assert.equal(mod[k],null);
   const units=fs.existsSync(pack('DME_UnitsPack'));
   if(units)assert.deepEqual(assets('DME_UnitsPack'),dme);
-  const {barrel,summary}=motion(anim);
+  const {barrel,summary}=motion(anim,inspect.motion);
   const profiles={};
   for(const w of weights){
     const lods=[];
@@ -205,7 +217,9 @@ function read(data){
       const name=filename(w,i),links=rows.filter(row=>row[3]===model(w)&&normalize(row[1])===name);
       assert.equal(links.length,1);
       assert.equal(links[0][2],i===4?0:i*10);
-      const rim=measure(main.get(name),barrel);
+      const bytes=main.get(name);
+      const rim=measure(bytes,barrel,inspect.barrel&&((points,indices,lip,carriage)=>
+        inspect.barrel(w,i,hash(bytes),points,indices,lip,carriage)));
       assert(Math.abs(rim.height-summary.tag.height)<.025&&Math.abs(rim.forward-summary.tag.forward)<.01);
       lods.push(rim);
     }

@@ -127,6 +127,10 @@ The firing marker reads 0.74 up and 1.00 forward in the clip’s coordinates. Th
 
 At 20 samples per second, the base first passes half of its one-unit recoil at 0.30 s in the one-second fire clip. In the separate 5.30 s return clip it first recovers 0.01 at 2.45 s and reaches halfway at 3.15 s. These are clip-local thresholds. The intervals cannot establish the game’s firing cadence. The extra idle clip after firing exists on disk but is absent from the inspected action list.
 
+### Room for recoil
+
+Run `node research/broadside/recoil/check.cjs` and open the [recoil viewer](../../local/broadside/recoil/index.html). It follows the moving barrel in both clips. At the nominal table position on Nordstjernan, four guns meet the interior during recoil. The clearance trial changes the two screens and stairs. **Muzzle rise** compares a separate height assumption. **Inspect the wheels** shows the cost of lowering the centre on a sloping deck. At a British lower port, the longer line can meet wood beyond the tip while the metal stays clear. The [measurement guide](recoil/README.md) covers the samples, independent checks and the limits of both comparisons.
+
 ### Cross-checking the geometry
 
 For each fixed direction the reader slices triangles in the vertical plane of aim, clips to the finite line length and merges the blocked height intervals. It checks the three centre results independently with the original triangle-distance test. Swedish cases at 0.60 must reproduce the original survey exactly. The ruler covers heights 0.40–1.00. Its rounded endpoints have no effect on scoring.

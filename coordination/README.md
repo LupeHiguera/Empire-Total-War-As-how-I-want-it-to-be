@@ -47,6 +47,8 @@ In the [sea trial planner](../local/coordination/broadside.html#sea-plan), try o
 
 The [gunport comparison](../local/coordination/broadside.html#hull) adds **Aft hinge · 6°** when the verified Swedish refit is present. Switch between the two sides to inspect the two aftermost lower ports. The close views show the calculated barrel clearance for the refit and the raised fittings. The first attended naval request still uses the current hull alone.
 
+The [recoil viewer](../local/broadside/recoil/index.html) opens on the original Swedish lower gun at the first breech contact. Try **Play side by side**, then **The stair** and **Muzzle rise**. The last comparison changes the assumed mounting height. **Inspect the wheels** shows why lowering a gun to the deck can leave one wheel under the planks. With British controls only, use **Long sight line** to compare the 2.55 line with the actual tip. The [measurement guide](../research/broadside/recoil/README.md) explains the two clips and the limits of the placement tests. Keep the clearance experiment out of live profiles.
+
 [Watch the barrel rise](../local/coordination/reload.html) compares two standing preparations. At 3.50 s the longer motion holds the barrel about 63° higher. [Review a local clip](../local/coordination/reload.html#clip) with three marks, find sudden sounds and compare the time between consecutive shots. The two examples use synthetic times.
 
 [Between volleys](../local/coordination/musket.html) compares the recorded lengths of firing and reload movements with the positions of their sound cues. It also checks the private casualty pair when available. The [motion guide](../research/animation/CUES.md) explains how to keep these tests separate from the firing flag comparison.

@@ -3,7 +3,7 @@
 // moving gun models, crew and engine hit boxes are outside this computation.
 const assert=require('node:assert/strict');
 const {dot,sub,cross,len2,gap2}=require('../spatial.cjs');
-function decodeDisplay(buf,allowPanels,installed=false){
+function decodeDisplay(buf,allowPanels,installed=false,observe=null){
   let at=0;
   const n=(max=1000000)=>{const v=buf.readUInt32LE(at);at+=4;assert(v<=max);return v;};
   const f=()=>{const v=buf.readFloatLE(at);at+=4;assert(Number.isFinite(v));return v;};
@@ -15,8 +15,8 @@ function decodeDisplay(buf,allowPanels,installed=false){
   const faces=[],damage=[],panels=[],maps=new Set();
   const layers={skin:[],linings:[],iron:[],lips:[],chips:[]},uvBounds={},hardware=[];
   let vertices=0;
-  function mesh(layout,output=null,material=null){
-    const size=n(100000);
+  function mesh(layout,output=null,material=null,texture=null){
+    const size=n(100000),begin=at;
     assert(size>0&&at+size*layout*4<=buf.length);
     const points=[],uv=[];
     const start=hardware.length;
@@ -59,6 +59,7 @@ function decodeDisplay(buf,allowPanels,installed=false){
         }
       }
     }
+    if(observe&&output===faces)observe({texture,points,begin,sphere});
     return {triangles:count/3,sphere};
   }
   const groups=n(installed?230:120);
@@ -83,7 +84,7 @@ function decodeDisplay(buf,allowPanels,installed=false){
     if(installed)assert([1,3,4].includes(n()));
     else assert.equal(n(),side?3:1);
     assert.equal(n(),1);
-    const meta=mesh(20,role==='display'?faces:panel?damage:null,side?{role,name,texture:textures[0]}:null);
+    const meta=mesh(20,role==='display'?faces:panel?damage:null,side?{role,name,texture:textures[0]}:null,textures[0]);
     if(panel){
       assert(installed||side);
       panels.push({name,texture:textures[0],...meta});
@@ -105,7 +106,7 @@ function reference(buf){
   const {faces,damage}=decodeDisplay(buf,true,true);
   return faces.concat(damage);
 }
-function display(buf){return decodeDisplay(buf,false).faces;}
+function display(buf,observe=null){return decodeDisplay(buf,false,false,observe).faces;}
 function panelMesh(buf){return decodeDisplay(buf,true);}
 // A triangle dilated by the radius consists of the normal prism through its
 // interior and three circular edge sweeps with spherical ends. Clip the axis

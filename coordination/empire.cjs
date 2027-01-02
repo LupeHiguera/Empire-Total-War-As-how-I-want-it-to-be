@@ -166,6 +166,7 @@ function checks(){
     ['Reserves and replay analysis',main,'research/reserves/check.cjs'],
     ['Nordstjernan model',main,'research/naval/check-nord.cjs'],
     ['Broadside ranges and hull clearance',main,'research/broadside/check.cjs'],
+    ['Naval recoil and interior clearance',main,'research/broadside/recoil/check.cjs'],
     ['Naval launch and rollback simulation',main,'research/naval/check-trial.cjs'],
     ['Sound cue integrity',main,'coordination/check-audio.cjs'],
     ['Uppland grenadier stockings',main,'research/showcase/grenadiers/check-stockings.cjs'],

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Room for recoil · Svea</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+  <div class="brand">
+    <svg aria-hidden="true" viewBox="0 0 52 52" width="44" height="44" fill="none" stroke="currentColor">
+      <circle cx="26" cy="26" r="19"/><circle cx="26" cy="26" r="15" stroke-dasharray="1 3"/>
+      <path d="M26 1 30 22 51 26 30 30 26 51 22 30 1 26 22 22Z" fill="#142e35"/>
+      <path d="M26 1V26L22 22ZM51 26H26L30 22ZM26 51V26L30 30ZM1 26H26L22 30Z" fill="currentColor"/>
+      <circle cx="26" cy="26" r="2" fill="currentColor"/>
+    </svg>
+    <span>SVEA</span><span class="division">Naval studies</span>
+  </div>
+  <div class="nav"><span>Offline model study</span><a href="#method" id="about">How to read it ↓</a></div>
+</div></header>
+<div id="waiting" role="status" class="wrap">Checking local measurements…</div>
+<noscript>Open the file with JavaScript enabled in a modern browser.</noscript>
+<main class="wrap" id="content" hidden>
+  <div class="cover">
+    <div><div class="kicker" id="fleetName"></div><h1>Room for recoil</h1></div>
+    <p id="intro"></p>
+  </div>
+  <nav id="examples" aria-label="Saved views"></nav>
+  <section class="card maincard" aria-label="Gun comparison">
+    <div class="toolbar" id="stationControls">
+      <label>Hull<select id="hull"></select></label>
+      <label>Station<select id="gun"></select></label>
+      <button id="other">Other side</button>
+      <label>Barrel detail<select id="detail">
+        <option value="0">1 · Closest</option><option value="1">2</option><option value="2">3</option><option value="3">4 · Distant</option>
+      </select></label>
+      <div class="group" role="group" aria-label="Projection">
+        <button id="side" aria-pressed="true">Side</button><button id="plan" aria-pressed="false">Above</button>
+      </div>
+    </div>
+    <div class="spread">
+      <div class="plate">
+        <div class="heading">
+          <h2 id="plateTitle"></h2>
+          <div class="flag" id="condition"></div>
+        </div>
+        <figure>
+          <canvas id="section" role="img" aria-label="Measured gun and hull section"></canvas>
+          <figcaption>
+            <span><i class="sample metal"></i>Barrel span</span>
+            <span><i class="sample wood"></i>Hull slice</span>
+            <span><i class="sample contact"></i>Contact</span>
+            <label><input type="checkbox" id="truck" checked>Carriage</label>
+            <label><input type="checkbox" id="ghost" checked>Initial pose</label>
+            <label><input type="checkbox" id="line" checked>2.55 line</label>
+          </figcaption>
+        </figure>
+        <div class="plane" id="plane">
+          <label><input id="follow" type="checkbox" checked> Cut through contact</label><span id="slice"></span>
+        </div>
+        <div class="trackTimes underGun">
+          <div id="carriageNote" class="caption"></div>
+          <button id="toWheels" class="plain" hidden>Inspect the wheels ↓</button>
+        </div>
+        <div class="readouts">
+          <div><span>Tip position</span><strong id="tip"></strong></div>
+          <div><span>Tip rise</span><strong id="rise"></strong></div>
+          <div><span>Barrel pitch</span><strong id="pitch"></strong></div>
+          <div><span>Line hit</span><strong id="first"></strong></div>
+        </div>
+        <div class="time">
+          <div class="group" role="group" aria-label="Recorded clip">
+            <button id="fire" aria-pressed="true">Fire</button><button id="back" aria-pressed="false">Return</button>
+          </div>
+          <button id="play" class="primary">▶ Play</button>
+          <button id="prev" aria-label="Previous frame">‹</button>
+          <button id="next" aria-label="Next frame">›</button>
+          <output id="seconds" for="pose"></output>
+          <select id="speed" aria-label="Playback speed"><option value=".25">¼ speed</option><option value=".5">½ speed</option><option value="1">1× speed</option></select>
+        </div>
+        <label class="scrub"><span id="frameStart">0 s</span>
+          <input id="pose" type="range" value="0" min="0" max="20" step="1" aria-label="Clip frame">
+          <span id="frameEnd"></span>
+        </label>
+      </div>
+      <aside class="observations">
+        <div class="note">
+          <div class="kicker" id="poseLabel"></div>
+          <h3 id="finding"></h3>
+          <p id="explain"></p>
+          <div class="kicker compareKey">Directions with contact</div>
+          <div class="comparison" id="comparison"></div>
+          <button class="accent" id="swap"></button>
+          <button id="both" aria-haspopup="dialog">Play side by side</button>
+        </div>
+        <div class="direction">
+          <div class="subrow"><h3>Heel &amp; aim</h3><button id="level" class="plain">Level both</button></div>
+          <div id="angles" role="group" aria-label="Heel in rows and aim in columns. Degrees."></div>
+          <div class="keys">
+            <span><i class="dot s0"></i>Clear</span><span><i class="dot s1"></i>At rest</span>
+            <span><i class="dot s2"></i>During fire</span><span><i class="dot s3"></i>Return only</span>
+          </div>
+          <p class="caption" id="angleText"></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <section class="card spread align">
+    <div class="chart">
+      <div class="heading"><h2>When metal meets wood</h2><button id="jump">First contact</button></div>
+      <p class="caption">Orange marks a barrel contact. Each column is one recorded pose. Select a point to change time and mounting position.</p>
+      <canvas id="plot" aria-label="Fire and return contact intervals over 1,001 mounting positions" role="img"></canvas>
+      <div class="trackTimes"><span id="fireResult"></span><span id="backResult"></span></div>
+    </div>
+    <div class="adjust">
+      <div class="subrow"><h3>Move the mount</h3><output id="offset" for="shift"></output></div>
+      <input type="range" id="shift" min="0" max="1000" value="0" step="1" aria-label="Outward placement in thousandths">
+      <div class="presets"><button id="zero">Zero</button><button id="marker"></button><button id="travel">+1.000</button></div>
+      <p class="caption">This shifts the whole gun and carriage along the sight. The direction marker gives one distance to try. Its purpose in the engine is unconfirmed.</p>
+      <div class="band">
+        <div class="kicker">Clear barrel positions</div>
+        <strong id="band"></strong>
+        <p id="bandDetail" class="caption"></p>
+        <p id="woodDetail" class="caption"></p>
+      </div>
+    </div>
+  </section>
+  <section class="card" id="wheelStudy" aria-labelledby="wheelTitle" hidden>
+    <div class="heading">
+      <div>
+        <div class="kicker" id="wheelLabel"></div>
+        <h2 id="wheelTitle">How the wheels sit on the deck</h2>
+      </div>
+      <div class="group" role="group" aria-label="Axle">
+        <button id="fore" aria-pressed="true">Front axle</button>
+        <button id="aft" aria-pressed="false">Rear axle</button>
+      </div>
+    </div>
+    <p class="caption">At level aim and zero heel, these gaps stay the same from zero to +0.853 outward, including the +0.370 marker. Negative values show how far a wheel sinks below the planks.</p>
+    <div class="axles">
+      <article>
+        <h3>Table height</h3>
+        <p class="caption">Keep the recorded origin</p>
+        <canvas id="tableRim" role="img" aria-label="Original wheel height"></canvas>
+        <div class="gaps" id="tableGaps"></div>
+      </article>
+      <article>
+        <h3>Lower to the centre</h3>
+        <p class="caption" id="centreDrop"></p>
+        <canvas id="centreRim" role="img" aria-label="Wheels after lowering"></canvas>
+        <div class="gaps" id="centreGaps"></div>
+      </article>
+      <article>
+        <h3>Match the slope</h3>
+        <p class="caption" id="slopeDrop"></p>
+        <canvas id="slopeRim" role="img" aria-label="Wheels after tilting"></canvas>
+        <div class="gaps" id="slopeGaps"></div>
+      </article>
+    </div>
+    <div class="time">
+      <div class="group" role="group" aria-label="Recorded clip for the wheel comparison">
+        <button id="wheelFire" aria-pressed="true">Fire</button><button id="wheelReturn" aria-pressed="false">Return</button>
+      </div>
+      <button id="wheelPlay" class="primary">▶ Play</button>
+      <button id="wheelPrev" aria-label="Previous axle pose">‹</button>
+      <button id="wheelNext" aria-label="Next axle pose">›</button>
+      <input type="range" id="wheelFrame" min="0" value="0" max="20" step="1" aria-label="Step all three wheel comparisons">
+      <output id="wheelTime" for="wheelFrame"></output>
+    </div>
+    <div class="wheelFoot">
+      <p id="wheelNote" class="caption"></p>
+      <button id="toSection" class="plain">Back to the gun ↑</button>
+    </div>
+  </section>
+  <section class="card locator">
+    <div class="heading"><h2 id="mapTitle"></h2><span id="mapCount"></span></div>
+    <p id="fleetIntro" class="caption"></p>
+    <div class="ends"><span>Stern</span><span>Bow</span></div>
+    <div id="layout"></div>
+    <p id="mapNote" class="caption"></p>
+  </section>
+  <dialog id="duet" aria-labelledby="duetTitle">
+    <div class="duetHead">
+      <div><div class="kicker">Svea · Recoil comparison</div><h2 id="duetTitle"></h2></div>
+      <div id="duetRead"></div>
+      <button id="closePair" autofocus>Close</button>
+    </div>
+    <div class="pairs">
+      <article>
+        <div class="heading"><h3 id="leftName"></h3><span id="leftState" class="flag"></span></div>
+        <canvas id="leftGun" role="img" aria-label="First gun"></canvas>
+        <div id="leftBands" class="bands"></div>
+      </article>
+      <article>
+        <div class="heading"><h3 id="rightName"></h3><span id="rightState" class="flag"></span></div>
+        <canvas id="rightGun" role="img" aria-label="Second gun"></canvas>
+        <div id="rightBands" class="bands"></div>
+      </article>
+    </div>
+    <div class="pairFoot">
+      <div class="pairLegend">
+        <span><i class="dot s0"></i>Clear</span><span><i class="dot s2"></i>Contact</span>
+        <span id="pairCaption"></span>
+      </div>
+      <div class="time">
+        <div class="group" role="group" aria-label="Play both clips">
+          <button id="duetFire" aria-pressed="true">Fire</button><button id="duetReturn" aria-pressed="false">Return</button>
+        </div>
+        <button id="duetPlay" class="primary">▶ Play</button>
+        <button id="duetPrev" aria-label="Step both back">‹</button>
+        <button id="duetNext" aria-label="Step both forward">›</button>
+        <input type="range" id="duetFrame" min="0" value="0" max="20" step="1" aria-label="Step both guns together">
+        <output id="duetTime" for="duetFrame"></output>
+        <button id="duetView">Above</button>
+      </div>
+    </div>
+  </dialog>
+  <details class="card methods" id="method">
+    <summary>What the measurements can tell us</summary>
+    <div class="methodGrid">
+      <div>
+        <h3>Two different tests</h3>
+        <p>The old line runs 2.55 model units from the nominal sight. The barrel tip starts about 0.99 units out. A surface beyond the tip may cross that line. Metal behind the station can also touch a stair or an interior wall without crossing the line.</p>
+        <p>Moving the mount leaves the reference line fixed. The line here starts at the estimated muzzle height for this gun. Earlier hull studies also tested other heights. A model unit has no established real-world length.</p>
+      </div>
+      <div>
+        <h3>Reading the picture</h3>
+        <p>The blue silhouette spans 29 cuts through the barrel. The brown lines cut through the hull. At zero offset the Swedish pair can take the cut through the point of contact on the current hull. The trial holds the same depth and shows the original cut dashed. Otherwise, the central slice may miss a contact to one side. The ring projects a point from three dimensions and may sit beyond a drawn edge. The full triangle tests determine the result.</p>
+        <p>Positive heel lowers this side. Positive aim points toward the bow. The two signs next to the station numbers refer to the hull’s own X axis. The plan view puts the gunner’s right at the bottom.</p>
+      </div>
+      <div>
+        <h3>Limits on the result</h3>
+        <p>Each stored pose is separate. Fire has 21 samples and Return has 107, both at 20 Hz. The timing between the two clips is unknown. These measurements cannot establish cadence or interpolation.</p>
+        <p>The map and charts cover barrel metal against the display hull. The separate carriage check covers the altered screens and stairs only. The side view draws wheels at measured centres with schematic hubs. Each direction rotates the entire assembly with the sight. The separate Swedish axle comparison holds aim level and measures the planks under each wheel. Its third view tilts the axle to match the deck slope between two points 0.74 units apart. One lowering per station fits all four details at rest. Crew and rigging are outside this study.</p>
+        <p>The assumed origin, scale and aim transform need an in-game check. A geometric contact alone cannot establish a blocked shot.</p>
+      </div>
+      <div>
+        <h3 id="methodTitle"></h3>
+        <p id="methodText"></p>
+        <p id="receipt"></p>
+      </div>
+    </div>
+  </details>
+  <footer><span>Local comparison · No deployment</span><span id="stamp"></span></footer>
+</main>
+<script id="study" type="application/octet-stream" data-digest="@@STAMP@@" data-bytes="@@SIZE@@">@@MEASURE@@</script>
+<script>@@LOGIC@@</script>
+<script>@@DRAW@@</script>
+<script>@@VIEW@@</script>
+</body>
+</html>
