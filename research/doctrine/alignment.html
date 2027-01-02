@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>One late soldier · Svea infantry</title>
+<style>/*[skin]*/</style>
+</head>
+<body>
+<p id="start">Run <code>node research/doctrine/check-alignment.cjs</code> and open <code>local/coordination/alignment.html</code> with JavaScript enabled.</p>
+<main hidden>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> Svea <span>/</span> Infantry trials</div>
+    <nav><a href="#recordings">Check two recordings</a><a href="../../research/doctrine/index.html#rally">Drill simulator</a></nav>
+  </header>
+  <section id="model" aria-labelledby="title">
+    <div class="hero">
+      <h1 id="title">Should the line wait for one man?</h1>
+      <span class="stamp">Offline model</span>
+    </div>
+    <p class="lede">Hold the formation, reloads and enemy constant. Change when one soldier in file 6 takes his place. All timings are hypothetical.</p>
+    <nav class="scenes" aria-label="Experiments">
+      <button data-scene="file">Open a rear lane</button>
+      <button data-scene="charge">Cavalry closing</button>
+      <button data-scene="lane">Kneel under charge</button>
+      <button data-scene="reload">Slow loaders</button>
+      <button data-scene="surprise">Sudden charge</button>
+    </nav>
+    <div class="settings">
+      <label>Target<select id="target">
+        <option value="foot">Stationary infantry</option><option value="rush">Charging infantry</option>
+        <option value="horse">Halted cavalry</option><option value="charge">Charging cavalry</option>
+        <option value="turn">Horse moves after 3 s</option>
+      </select></label>
+      <label>Travel time<select id="travel"></select></label>
+      <label>Order<select id="order">
+        <option value="auto">AI choice</option><option value="rank">Rank fire</option>
+        <option value="volley">Volley</option><option value="hold">Hold fire</option>
+      </select></label>
+      <label>Firing lanes<select id="files">
+        <option value="kneel">Straight · kneel</option><option value="straight">Straight · stand</option>
+        <option value="offset">Staggered · stand</option>
+      </select></label>
+      <label>Late man<select id="rank">
+        <option value="1">Front rank</option><option value="2">Second rank</option><option value="3">Third rank</option>
+      </select></label>
+      <label>Still loading<select id="loading"></select></label>
+      <label>Drill · morale<select id="crew">
+        <option value="trained">Trained · 80</option><option value="veteran">Veteran · 100</option>
+      </select></label>
+    </div>
+    <section class="dial" aria-label="Arrival and closing time">
+      <div><label for="arrival">Last arrival</label><output for="arrival" id="time"></output></div>
+      <div class="track">
+        <button id="less" aria-label="Arrive one tenth earlier">−</button>
+        <div><input type="range" id="arrival" min="0" max="80" step="1" value="25"><div class="scale" aria-hidden="true">
+          <span>0</span><span>2</span><span>4</span><span>6</span><span>8 s</span></div>
+        </div>
+        <button id="more" aria-label="Arrive one tenth later">+</button>
+      </div>
+      <div class="horizon"><b id="limit"></b><span id="deadline"></span></div>
+    </section>
+    <div class="summary" role="status" aria-atomic="true"><strong id="headline"></strong> <span id="meaning"></span></div>
+    <section id="exposure" hidden>
+      <label><input type="checkbox" id="risk"> Allow D to pause against halted cavalry</label>
+      <span id="stress"></span>
+    </section>
+    <div id="boards"></div>
+    <div class="key">
+      <span><i class="shot"></i> Fired</span><span><i></i> No shot</span>
+      <span><i class="late"></i> Arrival test</span><span><i class="focus"></i> Selected</span>
+      <span>Numbers at right give the first flash in each rank.</span>
+    </div>
+    <div class="selection">
+      <h2 id="who"></h2>
+      <span>Choose a man in any line or use the arrow keys.</span>
+      <button id="follow">Return to the late man</button>
+    </div>
+    <div id="man"></div>
+    <section class="analysis">
+      <div>
+        <h2>When do the totals change?</h2>
+        <p>Each strip covers 81 arrivals, 0 to 8 seconds in tenths. Select a row to visit the start of that interval.</p>
+        <div class="bands" id="bands"></div>
+        <div id="segments"></div>
+        <p id="gains"></p>
+      </div>
+      <div>
+        <h2>Opening cycle</h2>
+        <p>Each rank lists the number of muskets and time of every release. Only moments inside the firing window count.</p>
+        <div id="times"></div>
+        <p>A dash means no event in the window. Zero means ready at the start. Each musket can fire once.</p>
+      </div>
+    </section>
+    <details>
+      <summary>What do the four lines assume?</summary>
+      <p>The clock starts when the main body has stopped, the target is in range and the order is given. The late soldier occupies his intended lane even while moving. Everyone else keeps the same position, training and initial load schedule. The late man always starts loaded.</p>
+      <ol type="A">
+        <li><b>Already formed</b> uses the current responsive rule with all 36 men in position at zero.</li>
+        <li><b>Wait for all</b> holds every release until the last man settles. The others can still prepare. The last man needs time to aim.</li>
+        <li><b>Ready ranks</b> lets the signal, readiness threshold, time pressure and clear lanes decide who fires.</li>
+        <li><b>Clear the file</b> adds one AI choice to C. After the first release, rank II can wait up to 0.3 s for a late man already aiming. He must have a clear lane and be blocking a prepared man behind him. Kneeling after his shot can open that lane. A closing threat or manual order cancels this option. By default the AI also declines to pause against halted cavalry. The sudden charge example deliberately lifts that protection.</li>
+      </ol>
+      <p>First aim here means the model’s earliest completed preparation. A visible barrel starting to level in a recording is a different event. A straight file clears 0.6 s after a kneeling rank shot. Standing volleys never clear it. A closing target reserves the last 0.6 s for bracing. The other runs stop at 13 s.</p>
+      <p>For an early charge, score the same orders again with the cutoff 0.5 s earlier. A shot exactly at that cutoff is too late. This tests the risk in a fixed plan. The AI has no advance warning of the turn.</p>
+      <p>The model has no hit, damage, fatigue or casualty prediction. No value comes from an Empire timer. This page cannot change a drill in the game.</p>
+    </details>
+  </section>
+  <section id="recordings" aria-labelledby="fieldTitle">
+    <div class="hero"><h2 id="fieldTitle">Did the real line wait?</h2><a href="#model">Back to model</a></div>
+    <p>Check two separate battles with <b>one identical unit card</b>. Keep the firing variant fixed. Use a fresh opening with a loaded line, an enemy in range and an explicit fire order after the body of the line halts.</p>
+    <div class="steps">
+      <div><h3>A · Already formed</h3><p>Hold position. Mark In range, Fire order, First flash and Contact or End cycle. First aim and Reload end are optional.</p></div>
+      <div><h3>B · Short move</h3><p>Repeat after a straight move. Also mark Halt for the main body and Line formed for the last visible man. Keep the camera fixed.</p></div>
+      <div><h3>Save timing notes</h3><p>Use <a href="../../research/contact/index.html#ranks" target="_blank" rel="noopener">Volley review</a> for both clips. Use manual marks even when smoke hides a rank. Leave uncertain events blank.</p></div>
+    </div>
+    <div class="inputs">
+      <div>
+        <label>Load timing notes<input type="file" id="notes" accept=".json,application/json"></label>
+        <label>Uncertainty per mark<select id="error">
+          <option value="17">±17 ms</option><option value="34">±34 ms</option><option selected value="50">±50 ms</option>
+          <option value="100">±100 ms</option><option value="250">±250 ms</option>
+        </select></label>
+        <button id="clear">Clear notes</button>
+      </div>
+      <fieldset disabled id="checks">
+        <legend>Confirm the match</legend>
+        <label><input type="checkbox"> Same card, period, strength, frontage, drill and opponent.</label>
+        <label><input type="checkbox"> Two fresh openings at the same speed, range and camera angle.</label>
+        <label><input type="checkbox"> Both loaded and halted at the order. A formed. B’s last man and both first flashes visible.</label>
+      </fieldset>
+    </div>
+    <p id="status" role="status" aria-atomic="true"></p>
+    <div id="result"></div>
+    <p class="fine">Only manual timestamps from the chosen JSON enter this comparison. No files leave the browser. Nothing is stored. Mark uncertainty applies to each timestamp independently. A flash before a visible arrival challenges a strict visual wait. A flash after it cannot establish the cause or identify the firing rank.</p>
+  </section>
+</main>
+<script id="modelRules">/*[kernel]*/</script>
+<script id="marks">/*[signal]*/</script>
+<script id="alignment">/*[study]*/</script>
+<script id="ui">/*[program]*/</script>
+</body>
+</html>

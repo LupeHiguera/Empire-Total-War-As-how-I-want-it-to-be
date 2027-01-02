@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Supporting fire · Two infantry units against cavalry</title>
+<style>{{css}}</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow"><span class="stamp">S</span> Svea <span class="rule"></span> Battle orders</div>
+  <span class="tag">Offline experiment</span>
+</header>
+<section class="intro">
+  <div><h1>When should the second line join in?</h1>
+    <p>Two infantry units face one mounted group. Compare the timing of <strong>fire at will</strong>. Each order applies to an entire unit. A musket can still stay silent.</p>
+  </div>
+  <div class="choice">
+    <label class="pick">Approach<select id="preset"></select></label>
+    <label class="hold"><input type="checkbox" id="hold">Hold orders to 86 m</label>
+    <label class="hold"><input type="checkbox" id="protect">Break hold on danger</label>
+  </div>
+</section>
+<div class="stage">
+  <section class="map panel" aria-labelledby="mapTitle">
+    <div class="strip"><h2 id="mapTitle">The approach</h2><span class="time" id="moment"></span></div>
+    <div class="chart">
+      <svg id="field" role="img" aria-label="Plan view of two infantry units and approaching riders"></svg>
+    </div>
+    <div class="transport">
+      <button id="play">Play</button>
+      <button id="previous" aria-label="Back half a second">−</button>
+      <input type="range" id="tick" min="1" max="21" step="1" value="7" aria-label="Time in the approach">
+      <button id="next" aria-label="Advance half a second">+</button>
+      <button id="resetTime">Start</button>
+    </div>
+    <div class="snapshot">
+      <div><span class="flag a">A</span><span id="nowA"></span></div>
+      <div><span class="flag b">B</span><span id="nowB"></span></div>
+    </div>
+    <p class="faint" id="forecast"></p>
+  </section>
+  <section class="orders panel" aria-labelledby="orderTitle">
+    <div class="strip"><h2 id="orderTitle">Three orders</h2><span class="mini">Select a plan</span></div>
+    <p id="about"></p>
+    <p id="change"></p>
+    <div id="plans" role="group" aria-labelledby="orderTitle"></div>
+    <div class="key"><span><i class="ok"></i>Clear window</span><span><i class="cut"></i>Interrupted</span><span><i class="weak"></i>Unscored</span></div>
+    <div class="decision" aria-live="polite" aria-atomic="true">
+      <h3 id="finding"></h3>
+      <p id="reason"></p>
+      <button class="link" id="jump">Show the order</button>
+    </div>
+  </section>
+</div>
+<section class="tune panel" aria-labelledby="tuneTitle">
+  <div class="strip"><h2 id="tuneTitle">Change the situation</h2><button id="reset" class="link">Restore example</button></div>
+  <div class="variables">
+    <label>Starting depth <output id="vDistance" for="distance"></output><input id="distance" min="60" max="135" step="1" type="range"></label>
+    <label>Rider speed <output id="vSpeed" for="speed"></output><input id="speed" min="0" max="14" type="range"></label>
+    <label>Line spacing <output id="vSpacing" for="spacing"></output><input id="spacing" min="30" max="50" type="range"></label>
+    <label>Sector half-angle <output id="vAngle" for="angle"></output><input id="angle" min="25" max="45" type="range"></label>
+    <label>Time to prepare <output id="vPrepare" for="prepare"></output><input id="prepare" min="1" max="8" type="range"></label>
+    <label>Window to check <output id="vWindow" for="window"></output><input id="window" min="1" max="8" type="range"></label>
+  </div>
+  <p class="faint" id="assumption"></p>
+</section>
+<section class="study">
+  <div class="panel left">
+    <div class="strip"><h2>What does waiting cost?</h2></div>
+    <p id="pattern"></p>
+    <div class="matrix" role="group" aria-label="Outcomes by rider speed and starting depth. Use arrow keys and Enter." id="grid"></div>
+    <div class="key" id="counts"></div>
+    <p class="faint">Each square checks both units at a depth between 60 and 120 m. Pick one to load the example, or use the arrow keys and Enter. The grid varies depth and speed while retaining your other settings.</p>
+  </div>
+  <aside class="panel">
+    <div class="strip"><h2>Where the rule fails</h2></div>
+    <p id="cost"></p>
+    <div class="examples">
+      <button class="pill" id="front">Straight charge</button>
+      <button class="pill" id="turn">Turn back</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>Straight paths with the same 2 s preparation</caption>
+        <thead><tr><th>Window</th><th>Early</th><th>Fixed</th><th>Responsive</th></tr></thead>
+        <tbody id="sensitivity"></tbody>
+      </table>
+    </div>
+    <p class="faint">Each number counts pairs with two clear windows out of the same 91 drawn approaches. This reference table keeps the default geometry. It gives no odds of a hit.</p>
+  </aside>
+</section>
+<section class="pressure panel">
+  <div>
+    <h2>Is the hold worth the risk?</h2>
+    <p id="hazard"></p>
+    <p class="faint">Compare the same 952 straight paths, starting 128–135 m out at 4–12 m/s, with 35–41 m between units. Every window lasts two seconds. These reference counts stay fixed when you change the example.</p>
+    <div class="examples"><button class="pill" id="fast">Fast riders</button><button class="pill" id="swerve">Swerve and return</button></div>
+  </div>
+  <div>
+    <table>
+      <caption>Pairs with two clear windows</caption>
+      <thead><tr><th>Opening</th><th>Early</th><th>Fixed</th><th>Responsive</th></tr></thead>
+      <tbody id="openings"></tbody>
+    </table>
+    <p class="faint" id="uneven"></p>
+    <p class="faint">Try both examples with <strong>Break hold on danger</strong> off and on. Nothing here estimates damage.</p>
+  </div>
+</section>
+<section class="notes panel">
+  <h2>What Empire can tell us</h2>
+  <div class="twocol">
+    <div>
+      <h3>Earlier single-line runs</h3>
+      <div id="earlier"></div>
+    </div>
+    <div>
+      <h3>New historical scenario test</h3>
+      <p>Brandywine already has two British line units of 80 men with rank fire. A mounted American bodyguard of 16 targets A. B supports it. The nine scripts vary one character. Each plan has three ways to start. No infantry attack order, rank selection or scenario XML change.</p>
+      <p>These scripts are still untested in Empire. This exercise cannot change your game. Ordinary custom and campaign battles have no verified access to this controller.</p>
+    </div>
+  </div>
+  <details>
+    <summary>How to read the plan</summary>
+    <div class="twocol">
+      <div>
+        <h3>Order conditions</h3>
+        <p>Every half second, check the range flag for each unit. In the examples, flags can first turn on at zero and require a gap of at most 135 m. An example can turn a flag off again. The script asks Empire directly.</p>
+        <p>A line must stay within 0.75 m of its current centre across the last two seconds. The riders must lie inside the sector, more than 15.05 m ahead. A 5 cm margin applies at the sides. The other unit’s centre must stay more than 16.79 m from the segment to the riders.</p>
+        <p>With the hold on, delay the first normal order until the riders are within 86 m ahead of A or within 60 m of either line in range. Let the hold expire after six seconds with at least one range flag. Losing both flags resets that timer. The hold never restarts once it ends.</p>
+        <p><strong>Break hold on danger</strong> adds an early warning. If an otherwise ready unit projects that the riders will leave its sector or cross the depth limit, lift the common hold. The selected permission plan still determines whether the other unit waits.</p>
+        <p>The first eligible unit receives permission. A wins ties. The early plan gives the other its first opportunity too. Fixed waits three seconds from the first order. Responsive can shorten that wait.</p>
+      </div>
+      <div>
+        <h3>Responsive timing</h3>
+        <p>The dashed line shows a projection of rider movement from the last half second or two seconds. If either would leave the sector or cross the depth limit after another half second, preparation and 0.5 s of margin, give the second order now.</p>
+        <p>Even during the hold, if a unit fails a position check within 60 m or after four continuous seconds in range, return fire at will. This safety return earns no clear window. Permission stays on after an order. The first order stays on the clock even if the riders turn.</p>
+        <p>A clear window requires all checks at the order, every half second and the endpoint. A break invalidates that window. Short records leave the outcome open. The planned march direction is a proxy for facing. Terrain, individual aim, friendly fire, reloads and actual discharges remain unknown.</p>
+      </div>
+    </div>
+  </details>
+  <details>
+    <summary>Check a local script log</summary>
+    <p>Choose a single run with matching <code>SveaSupport</code> messages, up to 512 KiB. Only the markers are read. The file stays in this tab. A match checks the order calculation. It cannot authenticate a recording or prove the game acted on an order.</p>
+    <div class="file"><label>Local log <input id="log" type="file" accept=".txt,.log,.csv"></label><button id="clear" class="pill">Clear log</button></div>
+    <div id="record" role="status"></div>
+    <p class="faint" id="identity"></p>
+  </details>
+</section>
+<footer><span>Svea &nbsp; / &nbsp; Infantry orders</span><span>Simulation only &nbsp; · &nbsp; No live result</span></footer>
+</main>
+<script type="application/json" id="data">{{data}}</script>
+<script>{{program}}</script>
+</body></html>

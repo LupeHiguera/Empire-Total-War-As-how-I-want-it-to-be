@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Hold the line · Empire morale study</title>
+<style>
+{{styles}}
+header{padding:1.15rem 0}nav a{font-size:.88rem}.study{display:grid;grid-template-columns:1fr 1.22fr;gap:1rem}
+.controls select{max-width:100%}.controls label{display:grid;grid-template-columns:1fr;flex:auto}
+p.sub{font-size:1.12rem;max-width:56rem;line-height:1.5}
+ol{padding-left:1.4rem}.measure{display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin:.7rem 0}
+.measure span{flex:1}.measure input{flex:1.6;width:100%}.measure output{min-width:2.8rem;text-align:right;color:var(--ink);font-size:1.05rem}
+.plot{background:var(--deep);border-radius:.4rem;margin:.8rem 0 .4rem;color:white;padding:.9rem 1rem .65rem}
+.plot svg{display:block;width:100%;max-height:15rem;color:#fff}.plot .eyebrow{color:var(--gold)}
+.plot .info{font-size:.86rem;color:#d4e4dc}.plot b{font-size:1.15rem}.heroPair{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.sheet{padding:1rem .97rem;border:1px solid var(--line);border-radius:.4rem;background:var(--paper)}
+.sheet.hit{background:var(--deep);color:var(--card);border-color:transparent}.sheet.hit small{color:var(--gold)}
+.sheet .hero{font-size:clamp(1.5rem,2.55vw,2.5rem);margin:.25rem 0 .45rem;overflow-wrap:anywhere}
+.sheet p{font-size:.88rem;line-height:1.44;margin:0}.metric{font-size:1.35rem;font-weight:600}
+.ruler{display:flex;height:1.4rem;position:relative;align-items:center;overflow:hidden}
+.ruler:before{content:"";position:absolute;left:0;right:0;top:42%;height:16%;background:var(--line)}
+.ruler i{position:absolute;top:23%;height:55%;border-radius:.15rem;background:#8eb8a7}
+.ruler b{position:absolute;top:8%;height:84%;width:.18rem;background:var(--red);border-radius:.1rem}
+#limits th:nth-child(2){width:43%;text-align:center}#limits tr.active{background:var(--shade);font-weight:700}
+.axis{display:flex;justify-content:space-between;color:var(--dim);font-size:.75rem}
+#limits td,#limits th{padding-top:.28rem;padding-bottom:.28rem}
+.tickline{display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem}
+.tick{padding:.7rem .12rem;background:var(--paper);text-align:center;border-radius:.3rem;font-size:.78rem;color:var(--dim);overflow-wrap:anywhere}
+.tick.yes{background:var(--deep);color:#fff}.tick b{display:block}.tick.yes b{color:var(--gold)}
+#compare td{text-align:right}#compare td:first-child{text-align:left}
+#waiting{margin-bottom:0}#gradeNote,#unitNote,#sensitivity,#reason{overflow-wrap:anywhere}
+#counterPlot{display:block;width:100%;max-height:17rem}
+.warn{color:var(--red)}.code{font-family:Consolas,monospace;font-size:.82rem}
+@media(max-width:1020px){.study{grid-template-columns:1fr}.study>article{padding:1rem}.measure{gap:.4rem}}
+@media(max-width:640px){.tickline{grid-template-columns:repeat(2,1fr)}nav{gap:.65rem}.measure span{flex:1.3}.measure input{flex:1}.plot{padding:.65rem}.heroPair{gap:.5rem}.sheet{padding:.7rem}.sheet p{font-size:.8rem}#limits th:nth-child(2){width:32%}}
+@media(max-width:380px){.heroPair{grid-template-columns:1fr}.measure span{flex-basis:100%}.measure input{flex:auto;width:auto}.measure{margin:.45rem 0}.measure output{text-align:right}.study>article{padding:.78rem}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="eyebrow">Empire &nbsp; / &nbsp; Field studies</span>
+<nav><a href="#orders">Contact</a><a href="#rally">Rally</a><a href="#voices" id="soundLink" hidden>Voices</a><a href="#sources">Evidence</a></nav>
+</header>
+<section>
+<div class="row">
+<div><h1>Hold the line</h1><span class="eyebrow">Morale at close quarters</span></div>
+<div class="tabs" aria-label="Theatre"><button id="land" aria-pressed="true">On land</button><button id="sea" aria-pressed="false">At sea</button></div>
+</div>
+<p class="sub" id="lede"></p>
+<p class="note">Offline comparison of one ordinary morale check. All scores and events are examples you can adjust. Empire can take other paths before or after this check.</p>
+</section>
+<section id="orders">
+<div class="row mb"><h2 id="focus">One approaching regiment</h2><button id="reset">Reset example</button></div>
+<div class="controls mb" id="examples" aria-label="Example situations"></div>
+<p class="note mb" id="story" aria-live="polite"></p>
+<div class="study">
+<article class="box">
+<div id="landInputs">
+<div class="controls"><label>Line regiment<select id="unit"></select></label></div>
+<div class="note mt" id="unitNote"></div>
+<div class="plot">
+<div class="row"><span class="eyebrow">Contact sector</span><b id="direction"></b></div>
+<svg id="map" viewBox="0 0 388 232" role="img" aria-label="Position of the opponent around the selected formation"></svg>
+<div class="info">Facing up. The diagonals set the sectors in this example. Shape and bearing are illustrative.</div>
+</div>
+<label class="measure"><span>Bearing</span><input id="angle" type="range" min="-180" max="180" step="1"><output for="angle" id="angleVal"></output></label>
+<label class="measure"><span>Width to depth</span><input id="aspect" type="range" min="1" max="16" step="1"><output for="aspect" id="aspectVal"></output></label>
+<div class="controls mt">
+<label>Opponent<select id="opponent"><option value="mounted">Mounted horse</option><option value="foot">Infantry or dismounted</option><option value="none">No contact</option></select></label>
+<label>Contact list<select id="contact"><option value="seen">Already listed</option><option value="new">New entry</option></select></label>
+</div>
+<div class="controls mt"><label>Training<select id="training"></select></label>
+<label>Formation<select id="shape"><option value="line">Line</option><option value="square">Square</option><option value="pike">Pike square</option></select></label></div>
+<label class="mt"><input id="discipline" type="checkbox">Disciplined</label>
+<label id="doubleLabel" class="mt" hidden><input id="double" type="checkbox">Double the new direction term</label>
+<p class="note mt" id="gradeNote"></p>
+</div>
+<div id="seaInputs" hidden>
+<div class="eyebrow">Operational guns</div>
+<p class="note">Use the ship’s total reference count. Whether one side has a target in range is a separate question.</p>
+<div class="plot">
+<div class="row"><span class="eyebrow">Illustrative ship</span><b id="fraction"></b></div>
+<svg id="battery" viewBox="0 0 388 180" role="img" aria-label="Count of guns compared to the full battery"></svg>
+<div class="info">Each mark represents one gun in the count. Placement does not describe a deck layout.</div>
+</div>
+<div class="controls"><label>Reference battery<select id="capacity"><option>24</option><option>40</option><option>70</option><option>100</option></select></label></div>
+<label class="measure"><span>Operational</span><input id="count" type="range" min="0" max="70"><output id="countVal" for="count"></output></label>
+<p id="sensitivity" class="inset"></p>
+<label class="mt"><input id="rear" type="checkbox">Rear attack effect active</label>
+<label class="mt"><input id="fire" type="checkbox">Fire effect active</label>
+<label class="mt"><input id="mast" type="checkbox">Dismasting effect active</label>
+<p class="note mt">Assume these effects already qualify. The game checks additional fields. This does not predict boarding, surrender or a ship’s fate.</p>
+</div>
+</article>
+<article class="box">
+<div class="controls">
+<label>Previous state<select id="previous"></select></label>
+<label><span id="commander">General</span><select id="loss"><option value="none">No loss term</option><option value="recent">Recently killed</option><option value="dead">Dead</option><option value="fled">Recently fled</option></select></label>
+</div>
+<label class="measure"><span>Score before effects</span><input id="score" type="range" min="-35" max="35"><output for="score" id="scoreVal"></output></label>
+<label id="counterLabel" class="mb" hidden><input id="hold" type="checkbox">Counter still at zero or above</label>
+<label id="eligibleLabel" class="mb" hidden><input id="eligible" type="checkbox">Impetuous promotion allowed</label>
+<label id="breakLabel" class="mb" hidden><input id="break" type="checkbox">Additional break check passes</label>
+<div class="heroPair" aria-live="polite" id="prediction"></div>
+<div class="note mt" id="reason"></div>
+<table id="compare"><thead><tr><th>Score terms</th><th>DarthMod</th><th>Patch 2</th></tr></thead><tbody></tbody></table>
+<p class="inset mt" id="testNote"></p>
+<div class="row mt"><h3>When a state holds</h3><select id="table" aria-label="View thresholds for"><option value="DME">DarthMod</option><option value="patch2">Patch 2</option></select></div>
+<p class="note">The green band includes both ends. Crossing an end can move the unit one state. The red mark is the score after the effects selected here.</p>
+<table id="limits"><thead><tr><th>Previous</th><th><span class="axis"><span>−90</span><span>+40</span></span></th><th>Low</th><th>High</th></tr></thead><tbody></tbody></table>
+</article>
+</div>
+</section>
+<section id="rally">
+<div class="row"><h2>Experience and recovery</h2><span class="eyebrow">Internal counts · time scale unknown</span></div>
+<div class="split">
+<article class="box">
+<label class="measure"><span>Experience</span><input type="range" min="0" max="9" id="xp"><output id="xpVal" for="xp"></output></label>
+<table id="times"><thead><tr><th>Initial counter</th><th>DarthMod</th><th>Patch 2</th><th>Trial</th></tr></thead><tbody></tbody></table>
+<svg id="counterPlot" viewBox="0 0 448 222" role="img" aria-label="Initial Broken counter across ten experience levels"></svg>
+<p class="note" id="waiting"></p>
+</article>
+<article class="box" id="headcounts">
+<span class="eyebrow">One land rally check</span>
+<h3 id="strength"></h3>
+<div class="controls"><label>Entry into routing<select id="episode"><option value="1">First</option><option value="2">Second</option><option value="3">Third or later</option></select></label></div>
+<label class="measure"><span>Living men</span><input type="range" min="0" max="300" id="alive"><output id="aliveVal" for="alive"></output></label>
+<p class="inset" id="floor"></p>
+<p class="note">This example uses the unit record’s full complement. The game keeps a separate initial headcount. Count alone cannot establish a rally. Proximity, status and other checks can prevent it. An eligible recovery path returns to Wavering.</p>
+<p class="note" id="neighbour"></p>
+</article>
+<article class="box" id="shipRecovery" hidden>
+<span class="eyebrow">Different rules at sea</span>
+<h3>From Broken to Wavering</h3>
+<p>The ship has a separate path back to Wavering. It checks the routing state, a ship-specific field and other conditions. Applying the land headcount rule here would give a misleading result.</p>
+<p class="note">The active ship counter can block a normal comparison. Other branches can override a result. Surrender and sinking require separate observations.</p>
+</article>
+</div>
+</section>
+<section id="voices" hidden>
+<h2>Which calls could you hear?</h2>
+<p><a href="calls.html">Test a missed reading, a mixed label or an exact six-second change</a> with the same Swedish line role.</p>
+<p>The optional observer reads one English label twice. It waits at least six seconds after accepting a call. Each sample below assumes a perfect read every 520 ms. These are synthetic timings. This page is silent.</p>
+<div class="box">
+<div class="controls"><label>Army<select id="army"></select></label><label>Chosen role<select id="role"></select></label></div>
+<label class="measure"><span>Time at each level</span><input type="range" min="1" max="18" id="polls"><output id="pollsVal" for="polls"></output></label>
+<div id="sequence" class="tickline"></div><p id="calls" class="inset mt"></p>
+<p id="bankNote" class="note"></p>
+<details><summary>Compare an observer cue with a game order</summary>
+<table id="cueTable"><thead><tr><th>Label</th><th>Observer</th><th>Length</th><th>Seven event</th></tr></thead><tbody></tbody></table>
+<p class="note">Seven assigns recordings to existing game events. A withdrawal order can play a call while a regiment is still steady. The external observer uses the fixed army and role chosen by the listener, even over the enemy.</p>
+</details>
+<details id="reading" hidden><summary>Test English labels and conflicting readings</summary>
+<table id="recognition"><thead><tr><th>Correct outcomes</th><th>Current</th><th>With veto</th></tr></thead><tbody></tbody></table>
+<p class="note">Mixed pairs put one ordinary label beside Routing, Running amok, Shattered or Surrendered. Correct means silence for pairs and the right label for singles. The proposed veto filters the existing read. Small type and imperfect recognition can still hide a conflicting label. Synthetic Georgia text only, with no gameplay screenshots.</p>
+</details>
+</div>
+</section>
+<section id="sources">
+<h2>What to test in Empire</h2>
+<div class="split">
+<article class="box">
+<span class="eyebrow">Uninstalled · local comparisons</span>
+<h3>A single change per comparison</h3>
+<ol>
+<li>Use Facing Control and Flank in separate launches. Approach the same stationary infantry from the same side. Keep the enemy, angle, training, strength, flank cover and general unchanged. Check what changes when contact begins and while it lasts.</li>
+<li>Use the separate Österbottens pair for general loss. Keep training, experience and formation fixed. Record the moment of death, any visible morale explanation and every subsequent change.</li>
+<li>For the clock tests, compare experience levels 0, 3 and 9 on land or 0, 8 and 9 at sea. Record any later change in state in real time. Use each theatre’s own control.</li>
+</ol>
+<p class="note">Each global table trial affects the whole theatre. Use one comparison at a time after a clean baseline. Database priority and in-game effects remain open.</p>
+<a id="manifest">Inspect the 12 local builds</a>
+</article>
+<article class="box">
+<span class="eyebrow">Installed roster</span>
+<h3>Training and discipline can differ</h3>
+<p id="totals"></p>
+<table id="roster"><thead><tr><th>Training</th><th>Rows</th><th>Disciplined</th><th>Can reach Impetuous</th></tr></thead><tbody></tbody></table>
+<p class="note" id="invalid"></p>
+<p class="note">The English catalogue has other labels. An extra state after Broken can bypass the ordinary comparison. This study does not map that state to a name or a voice.</p>
+<a href="morale.json">Inspect the measurements</a>
+</article>
+</div>
+</section>
+<footer><span class="note" id="checks"></span><a href="#orders">Back to contact</a></footer>
+</main>
+<script id="data" type="application/json">{{data}}</script>
+<script>{{rules}}</script>
+<script>{{program}}</script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file: 'unsafe-inline'; script-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Which morale call gets through? · Svea</title>
+<link rel="stylesheet" href="calls.css">
+</head>
+<body>
+<p id="start">To use this offline comparison, enable JavaScript and keep the source files together.</p>
+<main hidden>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> Svea <span>/</span> Company Watch</div>
+    <div class="role">Sweden · Line infantry <span>English labels</span></div>
+    <a href="README.md">Research notes</a>
+    <button id="readerJump" aria-controls="conflicts" hidden>Compare label filters ↓</button>
+  </header>
+  <div class="intro">
+    <h1>Which morale call gets through?</h1>
+    <span class="stamp">Silent experiment</span>
+  </div>
+  <p class="lede">A call needs two matching readings. The next change must wait six seconds. Try skipping a reading or changing its label.</p>
+  <nav id="examples" aria-label="Examples"></nav>
+  <div class="controls">
+    <h2 id="scene"></h2>
+    <label>Maximum gap for C and D
+      <select id="window">
+        <option value="520">0.520 s</option><option value="1040">1.040 s</option><option value="1300" selected>1.300 s</option>
+        <option value="1560">1.560 s</option><option value="2080">2.080 s</option>
+      </select>
+    </label>
+    <button id="reset">Reset example</button>
+  </div>
+  <section aria-label="Accepted calls">
+    <div id="calls"></div>
+    <p id="finding" role="status" aria-atomic="true"></p>
+  </section>
+  <section class="workspace" aria-label="Readings and decisions">
+    <div class="trace">
+      <div class="subhead"><h2>Reading by reading</h2><p>Choose a time or use ↑ and ↓</p></div>
+      <table id="sequence">
+        <caption>Time from the start of the trace and each decision</caption>
+        <thead><tr>
+          <th scope="col">Time · input</th>
+          <th scope="col">A <span>Current</span></th>
+          <th scope="col">B <span>Label veto</span></th>
+          <th scope="col">C <span>Timing</span></th>
+          <th scope="col">D <span>Both</span></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="legend"><span><i></i> Call accepted</span><span><i></i> Timing or label blocked</span><span>Every call above jumps to its reading.</span></div>
+    </div>
+    <aside aria-labelledby="step">
+      <div class="subhead">
+        <h2 id="step"></h2>
+        <div><button id="back" aria-label="Previous reading">←</button><button id="next" aria-label="Next reading">→</button></div>
+      </div>
+      <p id="raw"></p>
+      <div class="edit">
+        <label>Input<select id="event"></select></label>
+        <label><span id="delta">Gap in ms</span><input type="number" min="1" max="12000" step="1" id="wait" required></label>
+      </div>
+      <div class="editActions"><button id="add">Repeat after 520 ms</button><button id="remove">Remove</button></div>
+      <p id="error" role="alert" hidden></p>
+      <div class="rulings" id="reasons"></div>
+      <p id="cue"></p>
+    </aside>
+  </section>
+  <article class="evidence">
+    <section>
+      <h2>How close is a pair?</h2>
+      <p>The timer asks for a sample every 520 ms. A busy reader may skip a tick. Pick a gap to see how many pairs still qualify on timing alone.</p>
+      <div id="ages" role="group" aria-label="Maximum age of the pair"></div>
+      <p>Each of seven labels appears twice, one to six ticks apart. The current rule accepts all 42 pairs. Shorter windows can also miss a genuine change that only appeared twice.</p>
+      <h3>What if the reader takes longer?</h3>
+      <p>Vary the time needed to read each label. Each column counts accepted pairs out of 49 for one state. The aim is to allow one missed tick and reject two.</p>
+      <table id="latency">
+        <caption>Accepted pairs for two ranges of synthetic reading delays</caption>
+        <thead><tr><th scope="col">Delay per read</th><th scope="col">No skips</th><th scope="col">One skip</th><th scope="col">Two skips</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="latencyFinding"></p>
+      <div id="labelsBlock" hidden>
+        <h3>Which labels did the reader miss?</h3>
+        <div class="sim">
+          <label for="labelsMode">In-memory sample</label>
+          <select id="labelsMode">
+            <option value="hits">Label alone</option>
+            <option value="leaks">Label with Routing</option>
+          </select>
+        </div>
+        <p id="labelsNote"></p>
+        <table id="labels">
+          <caption>Repeated recognition by label, before checking timing</caption>
+          <thead><tr><th scope="col">Label</th><th scope="col">16 px</th><th scope="col">12 px</th><th scope="col">10 px</th><th scope="col">Retry</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="retryNote"></p>
+      </div>
+    </section>
+    <section>
+      <h2 id="evidenceTitle">What did we test?</h2>
+      <p id="evidence"></p>
+      <p id="boundaryNote"></p>
+      <p>The inputs are synthetic. No text recognition, game observation or playback happens here. A longer gap between confirmed calls can also result from missed labels or a state that changes too quickly.</p>
+      <div id="measured" hidden>
+        <h3>What could Windows read?</h3>
+        <p id="bench"></p>
+        <p id="benchBreakdown"></p>
+        <div class="sim">
+          <label for="skipped">Simulated requests</label>
+          <select id="skipped">
+            <option value="0">Every tick</option>
+            <option value="1" selected>One missed tick</option>
+            <option value="2">Two missed ticks</option>
+          </select>
+        </div>
+        <table id="accepted">
+          <caption>Calls accepted for measured pairs under simulated timing</caption>
+          <thead><tr><th scope="col">Samples</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="pairNote" role="status" aria-atomic="true"></p>
+      </div>
+    </section>
+  </article>
+  <details id="conflicts" hidden open>
+    <summary>What happens when other words appear in the same sample?</summary>
+    <p>This separate check measures recognition before the two-read rule. It uses 504 synthetic images at each enlargement. Alone and Context count correct readings without and with other status text. False counts unwanted readings when two morale labels appear together. Each row applies the same filter at both sizes.</p>
+    <div id="compares"></div>
+    <p id="spellingNote"></p>
+    <p id="agreement"></p>
+    <p>The spelling veto can discard a suspected conflict but cannot supply a missing call. It can also mistake Rousing for Routing. The one-line rule discards any image with multiple recognized lines. Both options are experimental.</p>
+  </details>
+  <details id="interpret">
+    <summary>How to interpret the four columns</summary>
+    <ol type="A">
+      <li><b>Current</b> follows the companion’s English label and timing rules. A second identical reading can confirm a label even after a long gap with no sample.</li>
+      <li><b>Label veto</b> adds a check for a separate Routing, Shattered, Surrendered or Running amok label. It can discard a recognized label. It cannot supply a voice for an unsupported state.</li>
+      <li><b>Timing</b> requires a second matching reading inside the selected window. Its six-second clock uses elapsed ticks. A new pair starts with the first reading after an expired one.</li>
+      <li><b>Both</b> applies the veto before checking the time window. B, C and D are alternatives for review. The companion is unchanged.</li>
+    </ol>
+    <p>No reading taken leaves the pending state alone. No label found and an out-of-focus check break the pair but retain the last accepted state. Stop and rearm clears both and restarts the cooldown history. A held call is never queued for later playback. A new observation must arrive.</p>
+    <p>Every column uses the same Swedish line infantry role. The observer cannot identify whether a label belongs to that unit. The Swedish Seven withdrawal order and the Second Cast recordings are separate experiments.</p>
+  </details>
+  <footer>Local comparison · Edits last only in this tab · No changes to the game or companion</footer>
+</main>
+<script id="data" type="application/json">null</script>
+<script id="rules" src="rules.js"></script>
+<script id="callsCode" src="calls.js"></script>
+<script id="interface" src="calls-view.js"></script>
+</body>
+</html>

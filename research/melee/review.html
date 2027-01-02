@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Svea • The bayonet thrust</title>
+<style>
+:root{font:15px/1.55 system-ui,sans-serif;color:#e7edeb;background:#101c25;--gold:#edc37c;--muted:#a8bcbd;--line:#344853;color-scheme:dark}*{box-sizing:border-box}
+body{margin:0 auto;padding:30px clamp(15px,4vw,70px);max-width:1480px}header,nav,aside,.transport,.label,.facts{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:21px}small,.label,dt{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+small,.label{color:var(--gold)}h1{margin:3px 0 0;font:normal clamp(28px,3.4vw,48px)/1.12 Georgia,serif;color:#faf2df}h2{margin:10px 0 12px;font:normal 26px Georgia,serif;color:#faf2df}
+p{margin:5px 0;color:var(--muted)}button,select{background:#203541;border:1px solid #415865;color:#e9efee;padding:8px 13px;border-radius:6px;cursor:pointer;font:inherit;font-size:14px}
+button:hover,select:hover,:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button[aria-pressed=true]{background:#3b5059;color:#ffe2ac}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,24%);gap:24px}article{overflow:hidden;border:1px solid var(--line);border-radius:11px;background:#172b36}
+.stage{position:relative;isolation:isolate;background:radial-gradient(ellipse at 42% 10%,#e4e0cb,#b6c3b7 55%,#8ba69e 98%);cursor:grab;touch-action:none;aspect-ratio:1.63;overflow:hidden}.stage:active{cursor:grabbing}
+canvas{display:block;position:absolute;inset:0;inline-size:100%;block-size:100%}
+.caption{position:absolute;left:17px;top:14px;color:#22373d;font-weight:650;font-size:13px;pointer-events:none}.time{position:absolute;right:17px;top:14px;font:13px ui-monospace,monospace;color:#22373d}
+.transport{padding:10px 13px}#play{background:var(--gold);color:#152833;border-color:var(--gold);min-width:74px;font-weight:700}
+#frame{flex:1;min-width:80px;accent-color:var(--gold);cursor:pointer}aside{display:block;padding-top:10px}.beats{display:grid;gap:0;margin:13px 0 20px}
+.beats button{display:flex;justify-content:space-between;align-items:center;padding:11px 3px;background:none;border:0;border-radius:0;border-bottom:1px solid var(--line);font-size:15px;text-align:left}
+.beats time{font:13px ui-monospace,monospace;color:var(--muted)}.beats [aria-pressed=true],.beats [aria-pressed=true] time{color:var(--gold)}
+label{font-size:14px;cursor:pointer}input[type=checkbox]{accent-color:var(--gold)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;border-block:1px solid var(--line);padding:16px 0;margin:23px 0 16px}
+dt{color:var(--muted)}dd{margin:4px 0 0;color:#faf2df;font:24px Georgia,serif}.notes{font-size:14px;max-width:95ch}
+@media(max-width:940px){main{display:block}aside{padding-top:24px}.beats{grid-template-columns:1fr 1fr;column-gap:20px}.facts{grid-template-columns:1fr 1fr}.time,.caption{font-size:10px;top:8px}.caption{left:9px}.time{right:9px}}
+@media(max-width:550px){body{padding-top:20px}.stage{aspect-ratio:1.35}button,select{padding:7px 9px}.transport,nav{gap:7px}.beats{grid-template-columns:1fr}dd{font-size:20px}#play{min-width:55px}}
+</style>
+<body>
+<header><div><small>Svea &nbsp; / &nbsp; Swedish line infantry</small><h1>The bayonet thrust</h1></div>
+<nav aria-label="Camera"><button data-view="-18,7">Quarter view</button><button data-view="0,0">Side</button><button data-view="-90,8">Front</button><button data-view="-12,59">Above</button></nav></header>
+<main>
+<article>
+<div class="stage" id="scene" role="img" aria-label="Interactive three-dimensional study of the Swedish musketeer stepping in, thrusting and returning to guard. Drag to rotate.">
+<canvas id="floor"></canvas><canvas id="model"></canvas><canvas id="overlay"></canvas>
+<span class="caption" id="phase"></span><span class="time" id="clock"></span>
+</div>
+<div class="transport"><button id="play">Play</button><input id="frame" type="range" min="0" max="40" step="1" value="15" aria-label="Animation sample">
+<select id="speed" aria-label="Playback speed"><option value=".25">¼ speed</option><option value=".5" selected>½ speed</option><option value="1">1× speed</option></select></div>
+</article>
+<aside><div class="label">Original motion &nbsp; 01</div><h2>Follow the point</h2>
+<p>Drag the figure to turn the camera. Use the steps below to inspect the stance or move one sample at a time with the arrow keys.</p>
+<div class="beats"><button data-sample="0">Guard <time>0.00 s</time></button><button data-sample="5">Settle <time>0.25 s</time></button>
+<button data-sample="10">Forward step <time>0.50 s</time></button><button data-sample="15">High thrust <time>0.75 s</time></button>
+<button data-sample="21">Withdraw <time>1.05 s</time></button><button data-sample="30">Recover <time>1.50 s</time></button></div>
+<label><input type="checkbox" id="trace" checked> Show point path and impact tag</label>
+<p class="notes" id="description"></p></aside>
+</main>
+<dl class="facts">
+<div><dt>Duration</dt><dd>2.00 s</dd></div><div><dt>Frame data</dt><dd>41 samples at 20 Hz</dd></div>
+<div><dt>Impact tag</dt><dd>0.73 s</dd></div><div><dt>Estimated point error</dt><dd id="miss"></dd></div>
+</dl>
+<p class="notes">This original figure uses positions decoded from the trial pack. The musket and bayonet are approximate. The cross marks the attack’s stored impact position. Actual contact, playback speed and the engine’s choice of attack still need observation in Empire.</p>
+<script>
+const data=/*MOTION*/;
+/*VIEW*/
+</script></body></html>

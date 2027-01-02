@@ -38,12 +38,13 @@ function entries(pack,folder=dir,indexOnly=false){
 const db=entries('DME_darthmod');
 const patch5=entries('patch5');
 // DME bundled PFM schemas, units v3 and unit_stats_land v2.
-// s = counted UTF-16LE, ? = optional string, i = 32-bit integer, f = float, b = byte flag.
+// s = counted UTF-16LE, ? = optional string, i = 32-bit integer, h = unsigned 16-bit, f = float, b = byte flag.
 const formats={
   units:'ssssiiiiiibssss?isbbbibi',
   unit_stats_land:'siiis??ssssisi???ss????b??iiss?i?siiiissssii'+'fffffffibbbbbbbbbbbbbbfff'+'bbbbbbbbbbbbbbb'
 };
 function rows(table,e,fmt){
+ assert(typeof fmt==='string'&&/^[s?ihfb]+$/.test(fmt),'Unknown column type for '+table);
  const b=e.data,v=b.readUInt32LE(0)===0xfffefdfc?b.readUInt32LE(4):0;
  let i=v?8:0;
  if(b[i++]!==1)throw Error(e.name);
@@ -56,6 +57,7 @@ function rows(table,e,fmt){
      if(c==='?'){assert.ok(b[i]<2);if(!b[i++]){row.push(null);continue}c='s'}
      if(c==='s'){let k=b.readUInt16LE(i)*2;i+=2;row.push(b.toString('utf16le',i,i+k));i+=k}
      if(c==='b'){if(b[i]>1)throw Error(e.name+' '+i+' '+r+' '+JSON.stringify(row));row.push(b[i++])}
+     if(c==='h'){row.push(b.readUInt16LE(i));i+=2}
      if(c==='i'){row.push(b.readInt32LE(i));i+=4}
      if(c==='f'){row.push(b.readFloatLE(i));i+=4}
    }
@@ -89,6 +91,12 @@ formats.unit_to_unit_abilities_junctions='ss';
 const techs=fragments('technologies');
 const people=fragments('battle_personalities',[...patch5,...db],'sssss').map(r=>r.row);
 const abilityLinks=get('unit_to_unit_abilities_junctions','ss');
+// Other experiments can inspect the same validated records without rebuilding
+// the whole Swedish collection or touching its manifests.
+if(require.main!==module){
+  module.exports={hash,entries,db,patch5,formats,fragments,unique,units,land,abilityLinks,get,u32,str,expected};
+  return;
+}
 const fields={campaignCap:16,training:41,officer:4,musician:5,standardBearer:6,researchPoints:3};
 function build({name,unit,technology,changes,addAbility}){
   assert.match(name,/^[A-Za-z][A-Za-z0-9_]{2,50}$/);

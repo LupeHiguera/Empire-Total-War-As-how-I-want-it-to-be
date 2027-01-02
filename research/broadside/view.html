@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Broadside study · Empire</title>
+<style>
+:root{font-size:clamp(16px,1.14vw,26px);--ink:#142f3d;--paper:#f5f2e9;--note:#4c636c;--card:#fffef9;--green:#135c5b;--sun:#ffd486;--line:#d1d5ce;--red:#aa4938}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.48}
+main{width:min(81rem,94%);margin:0 auto 4rem}header,footer,.line,.intro,nav,.heading,.buttonbar,.keys,summary{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+header{padding:1rem 0;border-bottom:1px solid var(--line)}nav,.keys,.buttonbar{justify-content:flex-start}
+header svg{color:var(--green);width:2.05rem;height:2.05rem}a{color:var(--green);text-underline-offset:.23rem;text-decoration-thickness:1px}a:hover{color:var(--ink)}
+small,.label,header,.keys,button,select,footer{font-size:.85rem}
+.label,header strong,.numeral,.badge{font-size:.73rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.5}
+.intro{padding:1.45rem 0 1.15rem;align-items:flex-end}
+h1,h2,h3,.score{font-family:Georgia,serif;letter-spacing:-.025em;font-weight:500;line-height:1.1;margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(2.2rem,4.5vw,3.65rem)}h2{font-size:1.94rem}h3{font-size:1.44rem}
+p{margin:.55rem 0 0;color:var(--note);font-size:.94rem;max-width:70ch}.intro p{max-width:48rem}
+button,select,input{font:inherit;accent-color:var(--green);cursor:pointer}
+button,select{font-weight:600;font-size:.86rem;border:1px solid var(--line);background:var(--card);padding:.54rem .82rem;color:var(--ink);border-radius:.38rem;line-height:1.4}
+button:hover,select:hover{border-color:var(--green)}button[aria-pressed="true"]{color:white;background:var(--green);border-color:var(--green)}
+:focus-visible{outline:3px solid #bd7717;outline-offset:3px}select{display:block;max-width:100%;width:100%;margin-top:.24rem;height:2.58rem}
+#hullPick{min-width:0;width:min(21rem,100%)}.group{display:grid;gap:1.1rem;grid-template-columns:1fr 1fr;align-items:start}
+.buttonbar{gap:.37rem}.controls,.plate,.paper,details{border:1px solid var(--line);border-radius:.68rem;background:var(--card)}
+.controls,.paper{padding:1.2rem}.counter>.label{margin-right:.6rem}
+.controlrow{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:1.6rem;align-items:center}
+input[type=range]{display:block;width:100%;height:1.5rem;margin:.37rem 0;min-width:0}.ruler{display:flex;justify-content:space-between;font-size:.7rem;color:var(--note)}
+output,.numeric,td:not(:first-child),.score{font-variant-numeric:tabular-nums}
+output{font-weight:650;color:var(--green)}.controlrow .label{margin-bottom:.4rem;display:block}
+#distance{margin:0 0 .6rem}.rangegroup .line{margin-bottom:.1rem}.rangegroup button{padding:.33rem .68rem;min-width:3.2rem}
+.plate{background:#102f41;color:#fffdf6;border-color:#102f41;margin:.86rem 0;padding:1.25rem 1.45rem}
+.plate .label{color:#c1d9d8}.plate p{color:#c9dfdf;font-size:.91rem}.plate strong{font-weight:600}
+.scene{display:grid;gap:1.4rem;grid-template-columns:minmax(0,1fr) minmax(13rem,25%);align-items:center}
+.ship{width:100%;display:block;overflow:visible}.counter{border-left:1px solid #426173;padding-left:1.38rem}.score{font-size:3.45rem;color:var(--sun);display:block;margin-top:.25rem}
+.score span{font-size:1.72rem;color:#d2e3e1}.keys{gap:1.15rem;color:#d2e3e1;font-size:.82rem}.keys>span{display:inline-flex;align-items:center;gap:.42rem}
+.dot{display:inline-block;width:.7rem;height:.7rem;border:1.6px solid #b9ced5;border-radius:50%}.dot.hot{background:var(--sun);border-color:var(--sun)}.dot.rim{border-color:#ffb099;background:#a64642;border-radius:2px}.dot.axis{background:#ff9c83;border-color:#ff9c83;transform:rotate(45deg);border-radius:1px}
+.tiny{font-size:.79rem;color:var(--note);margin-top:.55rem}.badge{font-size:.67rem;padding:.39rem .66rem;border:1px solid var(--line);border-radius:1rem;color:var(--green);display:inline-block}
+.deck{display:grid;grid-template-columns:minmax(0,1.37fr) minmax(0,1fr);gap:1rem;align-items:start}
+table{width:100%;font-size:.91rem;border-collapse:collapse;text-align:left;margin-top:.7rem}
+th,td{padding:.58rem .4rem;border-bottom:1px solid var(--line)}th{font-weight:600;font-size:.74rem;color:var(--note)}
+th:not(:first-child),td:not(:first-child){text-align:right}td small{display:block;color:var(--note);font-size:.75rem}
+td:first-child,th:first-child{padding-left:0}td:last-child,th:last-child{padding-right:0}td:last-child{font-weight:650}
+.beyond td:last-child{color:var(--red)}.inside td:last-child{color:var(--green)}.unknown td:last-child{color:#885708}
+#mass{font-family:Georgia,serif;font-size:1.36rem;line-height:1.15;margin:.6rem 0 .14rem;color:var(--green)}
+section{scroll-margin-top:1.1rem}.heading{margin:1.72rem 0 .76rem;align-items:baseline}
+.numeral{margin-bottom:.33rem;color:var(--green)}.bend{display:grid;grid-template-columns:minmax(15rem,1fr) minmax(0,2.1fr);gap:1rem;align-items:stretch}
+.bend .plate{margin:0}.knob{margin-bottom:.8rem}.bend p{font-size:.88rem}.bend input{margin:.24rem 0}.bend .keys{margin:.25rem 0 .45rem}.micro{font-size:.78rem}
+#sizes{font-size:1.45rem;color:var(--sun);letter-spacing:-.015em;line-height:1.2;margin-top:.2rem}#marker{color:#f6ddbb;margin-top:.35rem;overflow-wrap:anywhere}
+.readout{color:var(--green);font-size:1.06rem;line-height:1.32;font-weight:600;margin:.5rem 0 0}
+details{margin:.67rem 0;padding:1.06rem 1.22rem}summary{cursor:pointer;justify-content:flex-start;font-weight:650;list-style:none}summary::before{content:"+";color:var(--green);font-size:1.12rem}details[open] summary::before{content:"−"}
+summary::-webkit-details-marker{display:none}details p{max-width:80ch}details ol{max-width:86ch;padding-left:1.2rem;color:var(--note);font-size:.91rem}li+li{margin-top:.5rem}
+code{font-family:Consolas,monospace;overflow-wrap:anywhere;font-size:.9em}footer{margin-top:1.25rem;border-top:1px solid var(--line);padding-top:1rem;color:var(--note)}[hidden]{display:none!important}
+@media(max-width:1050px){.controlrow{grid-template-columns:1fr 1fr;gap:1rem}.deck{grid-template-columns:1fr 1fr}.scene{grid-template-columns:minmax(0,1fr) 12.5rem}.plate{padding:1rem}.score{font-size:2.95rem}.counter{padding-left:.96rem}.intro{align-items:flex-start}.bend{grid-template-columns:1fr 1.7fr}}
+@media(max-width:800px){.group,.deck,.controlrow,.scene,.bend{grid-template-columns:1fr}.counter{border-top:1px solid #426173;padding:1rem 0 0;border-left:0}.counter .score{display:inline-block;margin-right:.8rem;font-size:2.6rem}.scene{gap:.8rem}.keys{gap:.56rem}.intro{padding-top:1.1rem}.heading{margin:1.3rem 0 .66rem}.plate,.controls,.paper,details{padding:1rem}.plate{margin:.65rem 0}.deck{gap:.65rem}.intro p{font-size:.91rem}#hullPick{width:100%}}
+@media(max-width:500px){main{width:93%}.intro{gap:.88rem}button{padding:.49rem .65rem}header strong{font-size:.69rem}header svg{width:1.4rem;height:1.4rem}.label{font-size:.7rem}.intro h1{font-size:2.12rem}.badge{letter-spacing:.06em}p,.plate p{font-size:.9rem}h2{font-size:1.7rem}h3{font-size:1.29rem}th,td{font-size:.78rem;padding:.5rem .12rem}th{font-size:.7rem}td small{font-size:.67rem}.paper,.controls,details,.plate{padding:.79rem}#portLabels{font-size:.78rem}.keys{font-size:.75rem}table{overflow-wrap:anywhere}.line{gap:.28rem}.group{gap:.75rem}.ruler{font-size:.68rem}.knees{font-size:.8rem}.counter .score{font-size:2.3rem}.counter .score span{font-size:1.35rem}#linkRows td:first-child{max-width:35%}}
+@media(max-width:500px){#fits{display:grid;grid-template-columns:1fr 1fr}#ammo button{flex:1 0 auto}#ammo button:nth-child(2){min-width:42%}#jumps button{flex:1 0 auto;padding-inline:.25rem;min-width:2.6rem}}
+.plan-grid{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:1rem;align-items:stretch}
+.plan-grid .plate{margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:.65rem}
+#sea-plan .heading p{max-width:64ch}
+#positions{color:var(--sun);font-size:1.13rem}
+#pattern{font-variant-numeric:tabular-nums}
+#sea-plan .dot.varies{border-radius:0;transform:rotate(45deg);background:linear-gradient(90deg,#fbac75 50%,transparent 50%);border-color:#fbac75}
+#sea-plan .keys{gap:.65rem 1.1rem}
+#sea-plan .track{padding-top:.8rem;border-top:1px solid #3f6775}
+#sea-plan .track output{color:var(--sun);font-size:1.1rem}
+#trialDistance{accent-color:var(--sun);margin-bottom:0}
+#watch{width:auto;max-width:100%;height:auto;margin:0;padding:.37rem .55rem}
+#modelRows td:first-child{font-size:.85rem}
+#modelRows td:last-child{font-size:1rem}
+#modelRows .possible td:last-child{color:var(--green)}
+#modelRows .absent td:last-child{color:var(--red)}
+#sighting{font-size:.86rem;font-weight:600;color:var(--ink);line-height:1.48}
+.buttons4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin:1rem 0}
+.buttons4 button{padding:.57rem .75rem;display:flex;align-items:center;justify-content:space-between;gap:.3rem;text-align:left}
+.buttons4 b{font:1.47rem/1.2 Georgia,serif;letter-spacing:-.02em;color:var(--green)}
+.buttons4 button[aria-pressed=true] b{color:#ffdf9c}
+.buttons4 button:disabled{opacity:.68;cursor:default;border-color:var(--line)}
+#boundaries{margin-top:1rem}
+.trial-sliders{display:grid;gap:.65rem 2rem;grid-template-columns:repeat(3,minmax(0,1fr))}
+.trial-sliders input{margin:.23rem 0 0}
+#testGoal{font-size:1.11rem;color:var(--green);font-weight:600;max-width:none}
+#testNote{max-width:96ch}
+#sea-plan .actions{margin-top:.9rem;border-top:1px solid var(--line);padding-top:.8rem}
+#sea-plan .actions p{margin:0;max-width:68ch;font-size:.84rem}
+#sea-plan .actions button{white-space:normal}
+@media(max-width:1140px){.plan-grid{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}.buttons4 button{padding-inline:.6rem}}
+@media(max-width:970px){.buttons4{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.trial-sliders{gap:.5rem 1rem}}
+@media(max-width:800px){.plan-grid{grid-template-columns:minmax(0,1fr);gap:.7rem}.trial-sliders{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:500px){.buttons4{gap:.4rem;margin:.65rem 0}.buttons4 b{font-size:1.21rem}.buttons4 button{font-size:.76rem;padding:.5rem;overflow-wrap:anywhere}#modelRows td:first-child{font-size:.8rem}#sea-plan .track output{font-size:1rem}}
+#hull .chooser{display:flex;flex-wrap:wrap;gap:.75rem 1.2rem;justify-content:space-between;align-items:center;margin-bottom:.82rem}
+#layers button span{font-weight:400;margin-left:.35rem}#portLabels{max-width:none}#portLink{margin-left:1rem}
+.portstudy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.14fr);margin:1rem 0;gap:1rem;align-items:stretch}
+.portstudy figure{margin:0;border-radius:.65rem;border:1px solid #c2d0cb;background:#e0e9e5;overflow:hidden}
+.portstudy svg{display:block;width:100%;height:auto}
+.portstudy figcaption{background:#fffef9;border-top:1px solid #c2d0cb;padding:.72rem 1rem;display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:baseline;justify-content:space-between}
+.portstudy output{font-size:.95rem}.portstudy output[data-touch="true"]{color:#923323}
+.portstudy p{font-size:.85rem}.portstudy .paper{padding:1rem 1.15rem}.portstudy .numeral{letter-spacing:.08em}.portstudy h3{font-size:1.34rem}
+#refitLinks{display:flex;gap:.55rem 1.3rem;flex-wrap:wrap;margin-top:.7rem;font-size:.88rem}
+#studyData td:first-child{font-weight:600}#studyData{max-width:52rem}#studyData td,#studyData th{overflow-wrap:anywhere}
+@media(max-width:1000px){.portstudy{grid-template-columns:repeat(2,minmax(0,1fr))}.portstudy .paper{grid-column:1/-1}.portstudy p{max-width:100ch}}
+@media(max-width:600px){.portstudy{grid-template-columns:minmax(0,1fr);gap:.68rem}.portstudy figcaption{padding:.62rem .8rem}#studyData td,#studyData th{font-size:.73rem;padding:.4rem .16rem}#studyData{table-layout:fixed}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<nav><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.2" stroke="currentColor" stroke-width="1.3" fill="none"/><path fill="currentColor" d="M20 0L23 15 34 6 25 17 40 20 25 23 34 34 23 25 20 40 17 25 6 34 15 23 0 20 15 17 6 6 17 15Z"/><circle cx="20" cy="20" r="2.5" fill="#f5f2e9"/></svg><strong>Empire &nbsp; / &nbsp; Sea trials</strong></nav>
+<a href="index.html">← Field report</a>
+</header>
+<div class="intro">
+<div><div class="numeral">Gunnery &nbsp;·&nbsp; Offline study</div><h1>Which guns are in range?</h1><p>Compare one broadside at a single distance. Change the ammunition or battery to see which decks reach the target in the game tables.</p></div>
+<label id="hullPick"><span class="label">Ship record</span><select id="ship"></select></label>
+</div>
+<section aria-label="Ammunition comparison" id="ammunition">
+<div class="controls">
+<div class="controlrow">
+<div>
+<span class="label">Ammunition</span>
+<div id="ammo" class="buttonbar" role="group" aria-label="Ammunition">
+<button data-ammo="grape">Grape</button><button data-ammo="improved">Improved grape</button><button data-ammo="round">Round</button><button data-ammo="chain">Chain</button><button data-ammo="rifled">Rifled</button>
+</div>
+</div>
+<div class="rangegroup">
+<div class="line"><label for="distance" class="label">Common distance</label><output id="rangeOut" for="distance">160</output></div>
+<input type="range" id="distance" min="0" max="650" step="1" value="160">
+<div id="jumps" class="buttonbar" role="group" aria-label="Distance presets">
+<button data-range="150">150</button><button data-range="160">160</button><button data-range="170">170</button><button data-range="250">250</button><button data-range="500">500</button>
+</div>
+</div>
+</div>
+</div>
+<div class="plate">
+<div class="line"><h2 id="vessel"></h2><span id="caption" class="label"></span></div>
+<div class="scene">
+<div>
+<svg class="ship" id="face" viewBox="0 0 740 236" role="img" aria-label="One side, showing mounted guns"></svg>
+<div class="keys"><span><i class="dot hot"></i>In range</span><span><i class="dot"></i>Beyond range</span><span><i class="dot rim"></i>Link unclear</span></div>
+</div>
+<div class="counter" aria-live="polite">
+<span class="label">In range</span><div class="score" id="score"></div><p id="breakdown"></p>
+</div>
+</div>
+</div>
+<div class="deck">
+<div class="paper">
+<div class="line"><h3>Battery by deck</h3><span class="badge" id="mode"></span></div>
+<table><thead><tr><th scope="col">Gun</th><th scope="col">Guns</th><th scope="col">Range</th><th scope="col">Reload</th><th scope="col">In range</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<p class="tiny" id="deckNote"></p>
+<p><a class="micro" href="#sea-plan">Plan a test at different distances ↓</a> <a id="portLink" class="micro" href="#hull" hidden>Compare gunports ↓</a> <a class="micro" href="gunports.html">Check the gun height →</a> <a class="micro" href="deckwatch.html">Which deck lit up? →</a></p>
+</div>
+<div class="paper" id="versions">
+<div id="privateFits">
+<div class="line"><h3>Compare fittings</h3><a class="micro" href="#trials">Test order ↓</a></div>
+<div class="buttonbar" id="fits" role="group" aria-label="Trial fit" style="margin-top:.87rem">
+<button data-fit="stock">Current hull</button><button data-fit="range">Range trial</button><button data-fit="mass">Mass trial</button><button data-fit="baltic">Baltic baseline</button>
+</div>
+<p id="fitNote"></p>
+</div>
+<div id="standardFits"><h3>Installed battery</h3><p id="identity"></p></div>
+<p id="mass"></p><p class="tiny" id="massNote"></p>
+</div>
+</div>
+</section>
+<section id="sea-plan" aria-labelledby="planHeading">
+<div class="heading"><div><div class="numeral">Sea trial &nbsp;·&nbsp; Four ways to measure distance</div>
+<h2 id="planHeading">Where should we test the guns?</h2>
+<p>Empire might measure from the ship’s origin or each gun, to the target’s centre or its near edge. Compare those assumptions before scoring a silent deck.</p></div>
+<a class="micro" href="#ammunition">Change battery ↑</a></div>
+<div class="buttons4" role="group" aria-label="Suggested test distances">
+<button id="through"><span>All in range</span><b></b></button>
+<button id="contrast"><span>Compare origins</span><b></b></button>
+<button id="split"><span>Separate ranges</span><b></b></button>
+<button id="out"><span>All beyond</span><b></b></button>
+</div>
+<div class="plan-grid">
+<div class="plate">
+<div><div class="label" id="planShip"></div><div id="positions"></div></div>
+<svg class="ship" id="spread" viewBox="0 0 740 236" role="img" aria-label="Gun ranges under four distance assumptions"></svg>
+<div class="keys"><span><i class="dot hot"></i>Always in</span><span><i class="dot varies"></i>Depends</span><span><i class="dot"></i>Always out</span><span><i class="dot rim"></i>Link unclear</span></div>
+<div class="track"><div class="line"><label for="trialDistance" class="label">Centre distance</label><output for="trialDistance" id="trialOut"></output></div>
+<input id="trialDistance" type="range" min="0" max="650" step="1" value="160"></div>
+</div>
+<div class="paper">
+<div class="line"><h3>Guns in reach</h3><select id="watch" aria-label="Battery to watch"></select></div>
+<table id="pattern"><thead><tr><th scope="col">Measured from</th><th scope="col">Side</th><th scope="col" id="focusN">Battery</th></tr></thead>
+<tbody id="modelRows"></tbody></table>
+<p id="sighting" role="status"></p>
+<p class="tiny" id="trialFoot"></p>
+</div>
+</div>
+<div class="paper" id="boundaries">
+<div class="trial-sliders">
+<div><div class="line"><label class="label" for="uncertainty">Distance error</label><output id="uncertaintyOut" for="uncertainty"></output></div>
+<input type="range" id="uncertainty" min="0" max="5" step="1" value="1"></div>
+<div><div class="line"><label class="label" for="offBeam">Off the beam</label><output id="offBeamOut" for="offBeam"></output></div>
+<input type="range" id="offBeam" min="0" max="16" step="1" value="2"></div>
+<div><div class="line"><label class="label" for="radius">Target radius</label><output id="radiusOut" for="radius"></output></div>
+<input type="range" id="radius" min="0" max="12" step="1" value="6"></div>
+</div>
+<p id="testGoal"></p>
+<p id="testNote"></p>
+<div class="line actions">
+<p id="deckGuide"></p>
+<div class="buttonbar"><button id="square">Exact point</button><button id="restorePlan">Restore defaults</button><button id="savePlan">Save test plan</button></div>
+</div>
+</div>
+<details><summary>How to interpret these predictions</summary>
+<p>The diagram uses the +X carriages and a flat sea. The beam is a line at right angles to the ship. The target’s centre can be anywhere within the selected angle and distance limits. Its edge is the nearest point of an illustrative circle. We do not know the engine’s reference points, hull radius or scale.</p>
+<p>The dashed band highlights the selected deck. Each table row counts guns at one shared target position. The limits are the least and most that could reach it as the position changes. Different individual guns can need incompatible bearings. Counting every diamond on the diagram can overstate how many could reach at once.</p>
+<p>“All in range” is the last whole distance at which every gun qualifies under all four rules. “All beyond” is the first at which none qualify. “Separate ranges” aims inside the gap between the shortest and longer batteries. “Compare origins” looks for a distance where the shortest battery fails from the origin but at least one gun still reaches the centre from its carriage. A dash means this test lacks a suitable distance.</p>
+<p>Only change one condition per comparison. Match orders, technology, experience, wind, target and heading. Watch a fixed side, check the ammunition and verify distance independently. Turning, obstructions, moving targets, reloads and crew behaviour can prevent a shot. This calculation omits vertical offsets, aim limits, water, collision and damage.</p>
+<p>The saved plan contains the setup, limits and calculated counts. It has no observations, game files or system paths. Save clip timings separately.</p>
+</details>
+</section>
+<section id="hull" hidden>
+<div class="heading"><div><div class="numeral">Hull clearance &nbsp;·&nbsp; Nordstjernan</div><h2>When the ship heels</h2></div><span class="badge">Separate geometry study</span></div>
+<div class="chooser" id="layers" hidden>
+<div class="buttonbar" role="group" aria-label="Hull and number of clear paths on this side">
+<button data-hull="base">Current hull <span id="baseCount"></span></button>
+<button data-hull="refit">Refit <span id="refitCount"></span></button>
+<button data-hull="fittings">Raised fittings <span id="fittingsCount"></span></button>
+</div>
+<div class="buttonbar" role="group" aria-label="Examples">
+<button id="twoDip">Light deck · 2°</button><button id="sixDip">Aft hinge · 6°</button><button id="wideDip">Beyond 6°</button>
+</div>
+</div>
+<div class="bend">
+<div class="paper">
+<div class="knob"><div class="line"><label class="label" for="heel">Heel</label><output id="heelOut" for="heel"></output></div>
+<input id="heel" type="range" min="-16" max="16" step="2" value="2"><div class="ruler"><span>Side rises</span><span>Level</span><span>Side dips</span></div></div>
+<div class="knob"><div class="line"><label class="label" for="bearing">Aim from the beam</label><output id="bearingOut" for="bearing"></output></div>
+<input id="bearing" type="range" min="-16" max="16" step="2" value="0"><div class="ruler"><span>Aft</span><span>Square</span><span>Forward</span></div></div>
+<div class="buttonbar" role="group" aria-label="Firing side"><button data-side="1">+X side</button><button data-side="-1">−X side</button><button id="level">Set level</button></div>
+<p>Both sliders move in 2° steps. Each gun points parallel to the sea in this model.</p>
+</div>
+<div class="plate">
+<div class="line"><h3 id="geometryTitle">Display mesh</h3><div id="sizes" role="status"></div></div>
+<svg class="ship" id="contact" viewBox="0 0 740 236" role="img" aria-label="Clearance at each mount"></svg>
+<div class="keys"><span><i class="dot hot"></i>Clear</span><span><i class="dot rim"></i>Outer edge touches</span><span><i class="dot axis"></i>Centre line touches</span></div>
+<p id="marker"></p>
+</div>
+</div>
+<p class="tiny" id="portLabels"></p>
+<p>These paths start 0.60 units above the carriage. The installed firing clip marks a height of 0.74 in its own coordinates. <a href="gunports.html">Compare both heights with the measured muzzle</a> before judging clearance.</p>
+<div id="metal" hidden>
+<div class="portstudy">
+<figure><svg id="pinBefore" role="img" viewBox="0 0 360 210"></svg><figcaption><strong>Refit</strong><output id="gapBefore"></output></figcaption></figure>
+<figure><svg id="pinAfter" role="img" viewBox="0 0 360 210"></svg><figcaption><strong>Raised fittings</strong><output id="gapAfter"></output></figcaption></figure>
+<div class="paper"><div class="numeral" id="mountNumber"></div><h3>A closer look at the hinge</h3>
+<p>The circle shows the barrel’s assumed outer edge. The view looks down the barrel at the top lip, hinge pin, strap and studs. A negative gap means the metal enters the circle’s swept volume.</p>
+<p id="pinReading" aria-live="polite"></p>
+<p>Try <strong>Aft hinge · 6°</strong> and switch sides. The diagram above includes the whole hull. These two views always compare the same lower gun on the two refits.</p>
+</div>
+</div>
+<details id="metalAudit"><summary>What changed at the two aft ports?</summary>
+<p id="alteration"></p>
+<p>Each number below counts clear paths across both sides. Every mount is tested once per angle pair at 2° intervals. The figures include damage panels on both refits, even transparent details. Wider angles still produce many contacts.</p>
+<table id="studyData"><thead><tr><th>Hull</th><th>±4° heel<br>±8° aim</th><th>±6° heel<br>±8° aim</th><th>±16° heel<br>±16° aim</th></tr></thead><tbody></tbody></table>
+<p id="extraMargin"></p>
+<p id="refitIdentity" class="tiny"></p>
+<div id="refitLinks"></div>
+</details>
+</div>
+</section>
+<section>
+<div class="heading"><div><div class="numeral">Across the fleets</div><h2>The 150 to 170 gap</h2></div><button id="reset">Reset comparison</button></div>
+<div class="group">
+<div class="paper"><h3 id="overlap"></h3><p id="scope"></p><p class="tiny">A record can represent a flagship, tutorial or variant. Both sides carry the same counts by deck in the inspected records.</p></div>
+<div class="paper"><h3 id="common">Compare the fleets</h3><p id="fleetBand"></p><p class="tiny">Ordinary grape only. The 12-pounder entry also reads 150 in the base game and the three inspected patches. Improved grape changes more than distance.</p></div>
+</div>
+<details><summary>Rifled shot and uncertain links</summary>
+<p id="which"></p>
+<table><thead><tr><th>Gun</th><th>Linked rifled shot</th><th>Ship records</th></tr></thead><tbody id="linkRows"></tbody></table>
+<p class="tiny">These five links appear in Patch 2 and were absent from the previous patch. Several links can coexist. No assumption about priority or the selected projectile has been made.</p>
+</details>
+<details id="trials" hidden><summary>Controlled comparison and build identity</summary>
+<ol>
+<li>Use the current Swedish custom hull alone to verify the roster, waterline, both broadsides and ordinary grape. Check for movement and obstructions.</li>
+<li>On a separate run, the private Control should reproduce that baseline. If the 12-pounder graphics, ammunition or range change, stop the comparison.</li>
+<li>Compare Control and Range in separate fresh battles, with the same wind, experience, target and heading. Watch the middle battery. With the example assumptions try 149, 165 and 182. At 160 the choice of distance rule can change the count. Check each side before comparing a turn.</li>
+<li>Keep the Mass trial separate. The lighter upper battery changes several characteristics at once.</li>
+</ol>
+<p id="version"></p><p id="files"></p>
+<p class="tiny">Use one pack per session. The generic Baltic pack shares two Swedish records with the custom hull. These comparisons have no automatic launcher.</p>
+</details>
+<details><summary>What the diagrams measure</summary>
+<p>The gun plots order stations from stern to bow by their recorded longitudinal positions. Vertical lanes separate deck slots. The outline is schematic. Empty mounts, bow and stern markers, mortars and rockets are excluded. Equal distance to all guns is a controlled simplification.</p>
+<p>Range and reload are raw table values. Crew, experience, firing orders, actual aim, shot spread, research and moving targets may change the result. No game clock or hit probability is inferred.</p>
+<p id="assume"></p>
+</details>
+</section>
+<footer><span>Local inspection · No game commands</span><a href="../../research/broadside/README.md">Read the test guide</a></footer>
+</main>
+<script type="application/json" id="source">{{data}}</script>
+<script type="application/json" id="refitSource">{{refit}}</script>
+<script>{{logic}}</script>
+<script>{{reach}}</script>
+<script>{{trial}}</script>
+<script>{{ports}}</script>
+<script>{{view}}</script>
+</body>
+</html>

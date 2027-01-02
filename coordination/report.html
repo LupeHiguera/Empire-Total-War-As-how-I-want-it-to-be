@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'">
+<title>Svea • Field report</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f5f1e7;color:#152d3a}header{position:relative;isolation:isolate;background:#102a3b;color:#fff9ed;border-bottom:4px double #b79654}
+header img{position:absolute;right:0;top:0;width:62%;height:100%;object-fit:cover;object-position:50% 54%;z-index:-2}
+header:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#102a3b 38%,#102a3bd9 49%,#102a3b21 82%)}
+main,section{max-width:1370px;margin:auto;padding:26px clamp(18px,4vw,68px)}
+small,b{display:block;font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.13em}
+header small{color:#f1cc85}header section{padding-top:39px;padding-bottom:39px}h1,h2,.item span{font-family:Georgia,serif;font-weight:normal;line-height:1.18}h1{font-size:clamp(2.5rem,5vw,4.6rem);margin:22px 0 6px;letter-spacing:-.03em}
+h2{font-size:1.8rem;margin:6px 0 14px}header p{color:#cedae0;margin:0}header strong{display:block;margin-top:20px;font-weight:500;color:#ffe3a9}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#ccc2a8;border:1px solid #ccc2a8;margin-bottom:35px}
+.item{display:block;color:inherit;text-decoration:none;padding:17px;background:#fffcf4}
+.item:hover,.item:focus-visible,summary:hover{background:#ebe2cc}
+.item small{color:#795522;margin-bottom:9px}.item span{font-size:1.2rem}
+article{display:grid;grid-template-columns:1.55fr 1fr;gap:42px}
+.replays{display:block;margin:18px 0;padding:15px 18px;background:#102a3b;color:#ffecbf;text-decoration:none}.replays:hover,.replays:focus-visible{background:#22445b}
+article>div{min-width:0}details,ol{border-top:1px solid #cec6b6}summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:11px 5px}summary span{flex:1}summary:after{content:"+"}details[open] summary:after{content:"−"}
+time{color:#58605e;font-size:.85rem;font-variant-numeric:tabular-nums}
+em{font:bold .76rem monospace;letter-spacing:.08em;color:#765414}.PASS{color:#266043}.FAIL{color:#a92e27}
+pre{font:13px/1.55 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#102a3b;color:#ebf2ef;padding:14px;margin:0 0 10px}
+aside{background:#e7e3d7;padding:14px 16px;border-left:3px solid #927134;font-size:.88rem;overflow-wrap:anywhere}ol{list-style:none;counter-reset:item;padding:0}li{padding:14px 0;border-bottom:1px solid #cec6b6;overflow-wrap:anywhere}li p{margin:5px 0;font-size:.925rem;color:#394850}li b:before{counter-increment:item;content:counter(item,decimal-leading-zero)'  ';color:#8b692b}footer{font-size:.88rem;margin:24px 0;color:#394850}footer a{color:inherit}
+@media(max-width:970px){nav{grid-template-columns:1fr 1fr}article{grid-template-columns:1fr}header:before{background:linear-gradient(90deg,#102a3b 30%,#102a3b88)}}
+@media(max-width:530px){nav{grid-template-columns:1fr}header section{padding:24px 18px}summary{font-size:.9rem}header p{font-size:.9rem}}
+.jump{display:block;width:fit-content;margin-top:16px;color:#ffdf99;text-underline-offset:4px}
+#kits{padding:0;margin:0 0 36px;scroll-margin:20px}
+#kits>p{color:#394850;margin:0 0 15px;font-size:.95rem}
+.kit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kit{background:#fffcf4;border-top:3px solid #ad7b27;padding:15px 16px;min-width:0;overflow-wrap:anywhere}
+.kit.same{border-color:#347152}.kit.invalid{border-color:#b94c42}
+.kit small{color:#765414;letter-spacing:.08em}.kit.same small{color:#266043}.kit.invalid small{color:#a92e27}
+.kit h3{font:normal 1.3rem/1.15 Georgia,serif;margin:8px 0 16px}
+.kit dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0 0 5px;color:#394850;font-size:.85rem;align-items:center}
+.kit dd{font:14px ui-monospace,Consolas,monospace;margin:0;color:#102a3b}
+.kit p{margin:12px 0 0;font-size:.9rem}
+@media(max-width:1100px){.kit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:590px){.kit-grid{grid-template-columns:1fr}}
+</style>
+<header>{{img}}<section>
+<small>SVEA &nbsp; / &nbsp; Empire · Field report</small>
+<h1>{{title}}</h1>
+<p>{{passed}} passed &nbsp; · &nbsp; {{failed}} failed &nbsp; · &nbsp; {{skipped}} skipped</p>
+<strong>Offline checks &nbsp; / &nbsp; {{when}}</strong>
+{{jump}}
+</section></header>
+<main>
+<nav aria-label="Local previews">{{entries}}</nav>
+{{kits}}
+<article>
+<div><h2>Verification</h2>{{rows}}</div>
+<div><h2>Battle queue · {{pending}}</h2><aside>{{summary}}</aside>{{formation}}{{replay}}<ol>{{queue}}</ol></div>
+</article>
+<footer>Offline checks cover files and simulations. Gameplay still needs battle evidence. &nbsp; <a href="report.md">Technical notes</a> · <a href="checks.json">Raw results</a></footer>
+</main></html>

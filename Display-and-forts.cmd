@@ -10,8 +10,9 @@ echo 4   Windowed, 1920 x 1080 for scaled desktops
 echo 5   Omit DME_Forts_OFF in the prepared DarthMod list
 echo 6   Restore previous display settings
 echo 7   Restore previous prepared mod list
+echo 8   Easy Alt+Tab, movable 1920 x 1080 window, keep graphics and controls
 echo Q   Exit
-choice /c 1234567Q /n /m "Select a profile or restore action "
+choice /c 12345678Q /n /m "Select a profile or restore action "
 set "picked=%errorlevel%"
 if "%picked%"=="7" goto restoreforts
 if "%picked%"=="6" goto restoredisplay
@@ -21,6 +22,7 @@ if "%picked%"=="2" set "profile=4k"
 if "%picked%"=="3" set "profile=readable"
 if "%picked%"=="4" set "profile=compact"
 if "%picked%"=="5" set "profile=forts"
+if "%picked%"=="8" set "profile=alt-tab"
 if not defined profile exit /b
 node profiles.cjs preview %profile%
 if errorlevel 1 goto done

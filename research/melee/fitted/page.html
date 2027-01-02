@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uppland · Bayonet 01</title>
+<style>
+:root{color-scheme:dark;--paper:#faf4e6;--muted:#b7c8d0;--gold:#f6cd84;--rule:#39505e;--slate:#162c3a}
+*{box-sizing:border-box}
+body{margin:0;background:#0d1c28;color:var(--paper);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main{margin:auto;width:min(1080px,95vw);padding:28px 0 36px}
+header,nav,.controls,footer,.meter{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin-bottom:20px}
+h1,h2,figure,p{margin:0}
+h1,h2,strong{font:normal 40px/1.12 Georgia,serif}
+h2{font-size:30px}
+small{display:block;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+header small{margin-bottom:6px}
+nav{gap:3px;background:#122431;padding:4px;border-radius:6px;border:1px solid var(--rule)}
+button,select{background:transparent;color:var(--paper);border:none;cursor:pointer;font:600 14px "Segoe UI",sans-serif;padding:10px 14px;border-radius:4px}
+select{background:var(--slate);padding:9px;border:1px solid var(--rule)}
+button:hover{background:#324851}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true],#play{background:var(--gold);color:#182634}
+section{display:grid;grid-template-columns:minmax(0,704px) 1fr;overflow:hidden;border-radius:8px;border:1px solid var(--rule);background:#132633}
+figure{min-width:0}
+.stage{position:relative;cursor:pointer}
+#picture{width:100%;height:auto;display:block}
+.controls{padding:11px;flex-wrap:wrap}
+#play{min-width:78px}
+#clock{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+input{flex:1;min-width:65px;accent-color:var(--gold)}
+aside{padding:26px;display:flex;flex-direction:column;background:var(--slate);gap:12px}
+#note{color:var(--muted);min-height:4.5em}
+#steps{display:grid;margin:auto 0 0;gap:1px}
+#steps button{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border-top:1px solid var(--rule);border-radius:0;padding:12px 4px}
+#steps button[aria-current=true]{color:var(--gold);background:#233a46;box-shadow:inset 2px 0 var(--gold);padding-left:12px}
+time{color:var(--muted);font:13px Consolas,monospace}
+.meter{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;gap:8px}
+.meter small{color:var(--muted);letter-spacing:.04em;font-size:10px}
+strong{display:block;font-size:24px;margin-top:5px}
+footer{margin-top:17px;align-items:start;color:var(--muted);font-size:13px}
+footer p{max-width:72ch}
+code{font-size:12px;color:#a4b8bc}
+@media(max-width:920px){section{grid-template-columns:1fr}main{width:min(95vw,704px)}header,footer{align-items:start;flex-wrap:wrap}aside{padding:18px}#note{min-height:0}#steps{grid-template-columns:1fr 1fr;gap:4px}.meter{margin-top:4px}}
+@media(max-width:550px){h1{font-size:33px}.controls{display:grid;grid-template-columns:auto 1fr auto}.controls input{grid-column:1/-1;grid-row:1}#clock{text-align:center}#steps button{font-size:13px;padding:11px 6px}#steps time{font-size:11px}main{padding-top:18px}}
+</style>
+<main>
+<header>
+<div><small>Svea &nbsp; / &nbsp; Uppland infantry</small><h1>Bayonet 01</h1></div>
+<nav aria-label="Camera view"><button data-camera="broad" aria-pressed="true">Full figure</button><button data-camera="detail" aria-pressed="false">Hands &amp; coat</button></nav>
+</header>
+<section>
+<figure aria-label="Bayonet motion">
+<div class="stage"><img id="picture" width="704" height="536" alt="Swedish musketeer in a blue coat and tricorn stepping into a bayonet thrust" src="cover.png"></div>
+<div class="controls"><button id="play">Play</button><input type="range" aria-label="Pose" min="0" max="40" step="1" value="15" id="seek">
+<output id="clock" for="seek">0.75 / 2.00 s</output>
+<select aria-label="Playback speed" id="rate"><option value=".25">¼×</option><option value=".5" selected>½×</option><option value="1">1×</option></select></div>
+</figure>
+<aside>
+<small id="frame">Frame 16 / 41</small>
+<h2 id="title">Full extension</h2>
+<p id="note"></p>
+<div id="steps" aria-label="Jump to a pose"></div>
+<div class="meter"><div><small>Lead foot travel</small><strong id="foot"></strong></div><div><small>Point travel</small><strong id="tip"></strong></div></div>
+</aside>
+</section>
+<footer>
+<p>Original two-second motion on the 41-bone rig. Travel measures forward displacement from guard. Use ← and → to step one frame. The local uniform and face are shown with a stock musket and plug bayonet. This offline render cannot confirm how Empire selects or blends the attack.</p>
+<code>Build <!--REVISION--></code>
+</footer>
+</main>
+<script>
+'use strict';
+const series=/*SERIES*/;
+const beats=[
+[0,'Guard','Start at the stock. The right hand holds the lock close to the hip while the left hand supports the fore-end.'],
+[5,'Settle','Watch the knees bend and the point dip as the weight settles onto the rear leg.'],
+[10,'Step in','The lead foot lifts. The stock starts to move forward while the rear foot stays planted.'],
+[15,'Full extension','The lead boot has landed. Switch to Hands & coat to follow the fore-end sliding through the supporting hand.'],
+[21,'Draw back','The point comes back first. The planted forward foot still supports the body as the elbows bend.'],
+[26,'Recover','The lead boot clears the ground again and the shoulders rise over the rear leg.'],
+[34,'Re-form','The feet are back in their starting positions. The musket settles into guard.']
+];
+const by=id=>document.getElementById(id),views=[...document.querySelectorAll('nav button')];
+let view='broad',frame=15,raf=0,previous=-1,last=0,elapsed=0,fresh=true;
+const cache={};
+function preload(camera){
+  if(cache[camera])return;
+  cache[camera]=series.map((_,i)=>{const img=new Image();img.src=camera+'-'+String(i).padStart(2,'0')+'.png';return img});
+}
+const steps=beats.map(([frame,label])=>{
+  const b=document.createElement('button');
+  b.innerHTML='<span>'+label+'</span><time>'+ (frame/20).toFixed(2)+' s</time>';
+  by('steps').append(b);b.onclick=()=>go(frame);return b;
+});
+function draw(n){
+  frame=Math.max(0,Math.min(40,n));preload(view);
+  by('picture').src=cache[view][frame].src;
+  by('seek').value=frame;
+  by('clock').textContent=(frame/20).toFixed(2)+' / 2.00 s';
+  by('frame').textContent='Frame '+String(frame+1).padStart(2,'0')+' / 41';
+  by('foot').textContent=series[frame][0]+' cm';
+  by('tip').textContent=series[frame][1]+' cm';
+  const index=beats.findLastIndex(b=>frame>=b[0]);
+  if(index!==previous){
+    steps.forEach((b,i)=>b.setAttribute('aria-current',i===index));
+    by('title').textContent=beats[index][1];by('note').textContent=beats[index][2];previous=index;
+  }
+}
+function stop(){cancelAnimationFrame(raf);raf=0;by('play').textContent='Play'}
+function go(n){stop();fresh=false;draw(n)}
+function tick(now){
+  elapsed+=Math.max(0,now-last)*Number(by('rate').value);last=now;
+  const n=Math.min(40,Math.floor(elapsed/50));
+  if(n!==frame)draw(n);
+  if(n===40)stop();else raf=requestAnimationFrame(tick);
+}
+function play(){
+  if(raf)return stop();
+  if(fresh||frame===40)draw(0);
+  fresh=false;last=performance.now();elapsed=frame*50;by('play').textContent='Pause';raf=requestAnimationFrame(tick);
+}
+for(const b of views)b.onclick=()=>{
+  view=b.dataset.camera;
+  views.forEach(x=>x.setAttribute('aria-pressed',x===b));draw(frame);
+};
+by('seek').oninput=e=>go(+e.target.value);
+by('play').onclick=by('picture').onclick=play;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT')return;
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();go(frame+(e.key==='ArrowLeft'?-1:1))}
+  if(e.code==='Space'&&e.target===document.body){e.preventDefault();play()}
+});
+draw(frame);
+</script>
+</html>

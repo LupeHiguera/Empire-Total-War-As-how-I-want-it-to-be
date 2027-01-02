@@ -11,6 +11,8 @@
 /Sweden/manifest.json
 /prototypes/manifest.json
 /research/firing/evidence.json
+/research/firing/logs/
+/research/firing/session/
 
 # Local game files, extracted references and profile backups
 /local/
@@ -19,6 +21,9 @@
 *.svea-applied
 *.empire_script.txt
 *.empire_save
+*.empire_replay
+*.empire_battle_preferences
+__pycache__/
 *.esf
 *.exe
 *.dll

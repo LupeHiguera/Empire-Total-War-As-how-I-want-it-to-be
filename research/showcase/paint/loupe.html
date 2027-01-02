@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Faces of Uppland · Musketeer study</title>
+<style>
+:root{color-scheme:dark;--ink:#0a1723;--slate:#112435;--rule:#314759;--paper:#f2ebdb;--dim:#b6c7d1;--gold:#e4be75;--brass:#baa16e;font:15px/1.5 "Segoe UI",Arial,sans-serif;background:var(--ink);color:var(--paper)}
+*{box-sizing:border-box}
+body,h1,h2,p,figure{margin:0}
+body{background:radial-gradient(ellipse at 25% 0%,#193345,transparent 60%),var(--ink)}
+main{max-width:1200px;margin:auto;padding:25px 32px 42px}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:1px solid var(--rule);background:var(--slate);padding:.5em .9em;border-radius:4px}
+button:hover{color:var(--gold);border-color:var(--gold)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ffda8f;outline-offset:3px;z-index:2}
+button[aria-pressed=true]{color:#142434;background:var(--gold);border-color:var(--gold);font-weight:600}
+a{color:var(--gold);text-underline-offset:4px}
+a:hover{color:#ffdda2}
+.eyebrow,.mark,.hint,.side,.book small,.tag{font-size:11px;text-transform:uppercase;letter-spacing:.17em;font-weight:650;color:var(--gold)}
+header,.bar,.book,.dialogtop,.dialogfoot,.meta{display:flex;align-items:center;gap:18px;justify-content:space-between}
+.mark,.group,.seg,.controls,.bar .hint,.caption,.pair-title,.tools{display:flex;align-items:center;gap:10px}
+.flag{width:31px;height:20px;background:linear-gradient(transparent 40%,#efc671 40% 59%,transparent 59%),linear-gradient(90deg,#2a6188 31%,#efc671 31% 44%,#2a6188 44%)}
+h1,h2,.number{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.1}
+h1{font-size:clamp(38px,4.2vw,57px);letter-spacing:-.03em;margin:8px 0 3px}
+h2{font-size:31px;margin:8px 0 12px}
+p{color:var(--dim)}
+.proof{text-align:right;font-size:13px}
+.proof a{display:inline-block;margin-top:9px}
+.proof .seal{color:var(--gold);display:flex;align-items:center;justify-content:end;gap:5px;font-size:14px}
+.bar{padding:13px 0;margin:18px 0 14px;border:solid var(--brass);border-width:1px 0;gap:12px}
+.controls{gap:24px;flex-wrap:wrap}
+.group{gap:9px}
+.seg{gap:0}
+.seg button{border-radius:0;font-size:14px;min-width:39px;height:37px;padding:0 13px}
+.seg button+button{margin-left:-1px}
+.seg button:first-child{border-radius:5px 0 0 5px}
+.seg button:last-child{border-radius:0 5px 5px 0}
+.group span,.dialogfoot{font-size:13px;color:var(--dim)}
+.bar .hint{color:var(--dim);letter-spacing:.08em;font-size:10px}
+.grid,.pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+figure{background:#0f202e;isolation:isolate;border:1px solid #465864;border-radius:5px;overflow:hidden}
+.caption{height:39px;padding:0 13px;background:linear-gradient(to right,#182e3f,#102332);justify-content:space-between}
+.number{font-size:20px;color:var(--paper)}
+.tag{letter-spacing:.1em;font-size:10px}
+.plate,.zoom{position:relative;display:block;width:100%;background:radial-gradient(ellipse at 50% 39%,#9aa7a6 0%,#5a7480 43%,#213949 100%);padding:0;border:0;border-radius:0;overflow:hidden;cursor:zoom-in}
+.plate+.plate{border-top:1px solid var(--rule)}
+.plate:focus-visible,.zoom:focus-visible{outline-offset:-4px}
+.plate img,.zoom img{display:block;width:100%;aspect-ratio:512/464}
+.side{position:absolute;left:0;bottom:0;padding:28px 10px 8px;text-align:left;width:100%;font-size:10px;color:#fff1d0;background:linear-gradient(transparent,#081420d6);text-shadow:0 1px 2px #051120;display:flex;justify-content:space-between;align-items:center}
+.side svg{color:#ffdf9d;opacity:.7}
+.plate:hover .side svg,.plate:focus-visible .side svg{opacity:1}
+.plate:hover{box-shadow:inset 0 0 0 2px var(--gold)}
+.meta{font-size:13px;padding:12px 0 24px;color:var(--dim);align-items:start}
+#status{color:var(--gold)}
+.book{padding:24px 0;gap:30px;border-top:1px solid var(--rule);align-items:center}
+.book>a{flex:0 1 360px;min-width:220px;display:block}
+.book img{width:100%;display:block;border:1px solid var(--rule)}
+.book>div{flex:1 1 560px}
+.tools{gap:18px;flex-wrap:wrap;margin-top:17px;font-size:14px}
+.primary{padding:9px 16px;background:var(--gold);border-radius:4px;color:var(--ink);font-weight:600;text-decoration:none}
+.primary:hover{background:#ffdea2;color:#06131f}
+details{border-top:1px solid var(--rule);padding:15px 0;color:var(--dim);font-size:14px}
+summary{cursor:pointer;color:var(--paper)}
+details p{max-width:880px;margin:12px 0}
+code{color:var(--paper)}
+footer{color:#97acba;font-size:12px;border-top:1px solid var(--rule);padding-top:14px}
+dialog{width:min(1120px,96vw);padding:20px;color:var(--paper);background:var(--ink);border:1px solid var(--brass);border-radius:6px}
+dialog::backdrop{background:#030912e0}
+dialog h2{margin:4px 0;font-size:25px}
+.pair{grid-template-columns:1fr 1fr;gap:12px;margin:16px auto;max-width:min(1060px,136vh)}
+.pair .zoom{touch-action:manipulation}
+.pair .zoom img{transform-origin:var(--x,50%) var(--y,43%)}
+.pair.magnified img{transform:scale(2)}
+.pair.magnified .zoom{cursor:zoom-out}
+.dialogtop,.dialogfoot{gap:12px;flex-wrap:wrap}
+.dialogfoot button{min-height:41px}
+#dismiss{font-size:24px;line-height:1;width:41px;height:41px;padding:0}
+.dialogtop .group{margin-left:auto}
+body:has(dialog[open]){overflow:hidden}
+svg{flex-shrink:0}
+@media(max-width:990px){
+ main{padding:20px}.bar .hint{display:none}.controls{justify-content:space-between;width:100%;gap:13px}
+ .grid{gap:10px}.proof{display:none}.group{gap:7px}.caption{padding:0 8px}
+ .bar{margin-top:14px}.dialogfoot p{display:none}.book{gap:20px}
+}
+@media(max-width:740px){
+ main{padding:18px 14px 28px}.bar{padding:11px 0}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.group{display:block}.group span{display:block;margin-bottom:5px}
+ .controls .group:first-child{grid-column:1/-1;display:flex;gap:14px}.seg{flex:auto}
+ .seg button{flex:1;height:40px;padding:0 7px}.caption{height:35px}.number{font-size:18px}
+ .side{font-size:9px}.book,.meta{flex-direction:column;gap:10px}.book>div,.book>a{flex:auto;width:100%}.book>a{order:2}
+ .tools{gap:13px}h2{font-size:27px}.mark{font-size:10px;letter-spacing:.12em}h1{font-size:39px}p{font-size:14px}
+ .pair{grid-template-columns:1fr;max-width:min(100%,39vh);margin:8px auto;gap:5px}
+ dialog{padding:12px;width:96vw;max-width:96vw;max-height:96dvh}
+ .dialogtop{gap:6px}.dialogtop h2{font-size:18px}.dialogtop .eyebrow{font-size:9px}
+ .dialogtop button{min-width:0}.dialogtop .seg button{font-size:13px;height:37px}
+ .dialogfoot{gap:5px;font-size:13px}.dialogfoot button{padding:5px 10px}
+}
+@media(max-width:365px){.tag{font-size:9px}.number{font-size:17px}.seg button{font-size:13px}.dialogtop .eyebrow{display:none}}
+</style>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="glass" viewBox="0 0 22 22"><g stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"><circle cx="9" cy="9" r="6.4"/><path d="m14 14 5 5M6 9h6M9 6v6"/></g></symbol>
+</svg>
+<main>
+ <header>
+  <div>
+   <div class="mark"><span class="flag" aria-hidden="true"></span>Sweden &nbsp;/&nbsp; Line infantry</div>
+   <h1>Faces of Uppland</h1>
+   <p>Four original Empire heads in a fitted musketeer pose. Select any portrait to compare uniforms.</p>
+  </div>
+  <div class="proof"><div class="seal">✓ &nbsp; Original geometry verified</div><a href="#kit">Open the painting desk ↓</a></div>
+ </header>
+ <div class="bar">
+  <div class="controls">
+   <div class="group"><span>Detail level</span><div class="seg" role="group" aria-label="Mesh detail level">
+    <button data-lod="1" aria-pressed="true">1</button><button data-lod="2">2</button><button data-lod="3">3</button><button data-lod="4">4</button>
+   </div></div>
+   <div class="group"><span>Uniform</span><div class="seg" role="group" aria-label="Uniform">
+    <button data-style="stock">Original</button><button data-style="plain">Tailored</button>
+   </div></div>
+   <div class="group"><span>Tricorn</span><div class="seg" role="group" aria-label="Tricorn">
+    <button data-hat="plain">Plain</button><button data-hat="braid" title="Show the tailored corporal’s tricorn">Braid</button>
+   </div></div>
+  </div>
+  <div class="hint"><svg width="19" height="19"><use href="#glass"/></svg>Inspect a portrait</div>
+ </div>
+ <section class="grid" aria-label="Front and profile fittings of the four musketeer heads"></section>
+ <div class="meta"><span id="status" role="status"></span><span>Level 1 shows the closest mesh. Level 4 shows the most distant.</span></div>
+ <section class="book" id="kit">
+  <a href="preview.png"><img src="preview.png" alt="Open the full painting guide with wire, seam and eye protection overlays"></a>
+  <div>
+   <small>Photoshop study &nbsp; / &nbsp; 1024 × 1024</small>
+   <h2>The painting desk</h2>
+   <p id="kit-summary"></p>
+   <div class="tools"><a class="primary" href="Stock-Heads.psd" download>Save a PSD copy ↓</a><a href="UV-guide.png">UV overlay</a><a href="preview.png">Guide sheet</a><a href="README.md">Artist notes</a></div>
+  </div>
+ </section>
+ <details id="evidence">
+  <summary>What was verified</summary>
+  <p id="matches"></p>
+  <p>The head shape, pose and camera stay fixed across uniform options at each detail level. The tailored version changes clothing. Plain uses the second native hat. Braid shows a pale cord on the first. At the furthest detail level Empire supplies one plain tricorn, so either option shows that hat. This is a local fitting with studio lighting, independent of Empire’s shaders and campaign rendering.</p>
+  <p id="period"></p>
+  <p>Keep the original 1024 × 1024 layout and 10 stored mip levels. The installed Swedish diffuse uses DXT1. Shared normal and gloss maps use DXT5. The template is a separate art exercise and contains no painted faces.</p>
+ </details>
+ <details><summary>Keyboard controls</summary>
+  <p>Press 1–4 to select detail, U to switch uniforms and B to toggle braid. Use Tab and Enter to inspect a portrait. The detail and braid shortcuts also work in the comparison. Use the left and right arrows to cycle through heads, V to change the view, Z to magnify and Escape to close.</p>
+ </details>
+ <footer>Fitted model study &nbsp; / &nbsp; Private local preview &nbsp; / &nbsp; Build <code id="revision"></code></footer>
+</main>
+<dialog aria-labelledby="comparison-title">
+ <div class="dialogtop">
+  <div aria-live="polite"><div class="eyebrow" id="detail"></div><h2 id="comparison-title"></h2></div>
+  <div class="group"><div class="seg" role="group" aria-label="Comparison angle"><button data-view="front">Front</button><button data-view="profile">Profile</button></div></div>
+  <button id="dismiss" aria-label="Close comparison">×</button>
+ </div>
+ <div class="pair"></div>
+ <div class="dialogfoot"><button id="prev">← Previous</button><p>Move the pointer to inspect the same area in both views.</p><button id="magnify" aria-pressed="false">2× zoom</button><button id="next">Next →</button></div>
+</dialog>
+<script>
+'use strict';
+const proof=/*PROOF*/null;
+const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
+const angles=['front','profile'],description={stock:'Original',plain:'Tailored',braid:'Tailored with braid'};
+const dialog=$('dialog'),pair=$('.pair'),num=n=>'0'+n,cap=s=>s[0].toUpperCase()+s.slice(1);
+let lod=1,style='plain',head=1,view='front',zoom=false;
+const labelFor=id=>lod===4&&id==='braid'?'Tailored · single plain hat':description[id];
+const file=(h,s,v)=>'plate-'+[lod,h,s,v].join('-')+'.webp';
+const icon='<svg aria-hidden="true" width="18" height="18"><use href="#glass"/></svg>';
+const press=(el,on)=>el.setAttribute('aria-pressed',String(on));
+const button=(cls,label)=>{
+ const el=document.createElement('button');el.className=cls;
+ el.innerHTML='<img alt="" width="512" height="464" decoding="sync" style="height:auto"><span class="side"><span>'+label+'</span>'+icon+'</span>';return el;
+};
+for(let n=1;n<=4;n++){
+ const fig=document.createElement('figure');
+ fig.innerHTML='<figcaption class="caption"><span class="number">Head '+num(n)+'</span><span class="tag"></span></figcaption>';
+ for(const angle of angles){
+  const b=button('plate',angle);
+  b.setAttribute('aria-label','Inspect head '+n+', '+angle);
+  b.onclick=()=>{head=n;view=angle;magnify(false);showPair();dialog.showModal()};
+  fig.append(b);
+ }
+ $('.grid').append(fig);
+}
+for(const index of [0,1]){
+ const b=button('zoom','');b.onclick=e=>{if(!zoom)centre(e,b);magnify(!zoom)};
+ b.onpointermove=e=>{if(zoom&&e.pointerType!=='touch')centre(e,b)};
+ pair.append(b);
+}
+function centre(e,el){
+ const r=el.getBoundingClientRect();
+ const set=(axis,n)=>pair.style.setProperty('--'+axis,Math.max(0,Math.min(100,n))+'%');
+ set('x',e.type==='click'&&!e.detail?50:(e.clientX-r.left)*100/r.width);
+ set('y',e.type==='click'&&!e.detail?43:(e.clientY-r.top)*100/r.height);
+}
+function magnify(on){
+ zoom=on;pair.classList.toggle('magnified',zoom);
+ if(!on){pair.style.removeProperty('--x');pair.style.removeProperty('--y')}
+ press($('#magnify'),zoom);$('#magnify').textContent=zoom?'Fit both':'2× zoom';
+}
+function showPair(){
+ $('#detail').textContent='LOD '+lod;$('#comparison-title').textContent='Head '+num(head);
+ for(const b of all('[data-view]'))press(b,b.dataset.view===view);
+ for(const [index,b] of all('.zoom').entries()){
+  const choice=index===0?'stock':style==='braid'?'braid':'plain';
+  b.querySelector('img').src=file(head,choice,view);
+  b.querySelector('.side span').textContent=labelFor(choice);
+  b.setAttribute('aria-label','Toggle zoom on '+labelFor(choice).toLowerCase()+' '+view);
+ }
+}
+function refresh(){
+ for(const b of all('[data-lod]'))press(b,+b.dataset.lod===lod);
+ for(const b of all('[data-style]'))press(b,(style==='stock')===(b.dataset.style==='stock'));
+ for(const b of all('[data-hat]'))press(b,(style==='braid')===(b.dataset.hat==='braid'));
+ for(const [i,b] of all('.plate').entries())b.querySelector('img').src=file(1+Math.floor(i/2),style,angles[i%2]);
+ for(const el of all('.tag'))el.textContent='LOD '+lod;
+ $('#status').textContent=labelFor(style)+' · '+[364,218,100,32][lod-1]+' triangles per head';
+ if(dialog.open)showPair();
+}
+function tricorn(braid){style=braid?'braid':style==='stock'?'stock':'plain';refresh()}
+for(const b of all('[data-lod]'))b.onclick=()=>{lod=+b.dataset.lod;refresh()};
+for(const b of all('[data-style]'))b.onclick=()=>{if(b.dataset.style==='stock'||style==='stock')style=b.dataset.style;refresh()};
+for(const b of all('[data-hat]'))b.onclick=()=>tricorn(b.dataset.hat==='braid');
+for(const b of all('[data-view]'))b.onclick=()=>{view=b.dataset.view;showPair()};
+function step(by){head=(head-1+by+4)%4+1;showPair()}
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+$('#magnify').onclick=()=>magnify(!zoom);
+$('#dismiss').onclick=()=>dialog.close();
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+ const k=e.key.toLowerCase();
+ if(/^[1-4]$/.test(k)){lod=+k;refresh()}
+ else if(k==='b')tricorn(style!=='braid');
+ else if(dialog.open){
+  if(k==='arrowleft'||k==='arrowright')step(k==='arrowleft'?-1:1);
+  else if(k==='v'){view=angles[1-angles.indexOf(view)];showPair()}
+  else if(k==='z')magnify(!zoom);
+  else return;
+ }else if(k==='u'){style=style==='stock'?'plain':'stock';refresh()}
+ else return;
+ e.preventDefault();
+});
+$('#revision').textContent=proof.revision;
+$('#kit-summary').textContent='The '+proof.layers+'-layer template includes four blank paint layers, wire guides for every detail level and protected eye patches. Selections cover '+proof.selection.reduce((a,b)=>a+b,0).toLocaleString('en-US')+' pixels inside all four mesh levels.';
+$('#matches').textContent='All '+proof.matched+' head meshes match the originals byte for byte. The audit checked '+proof.triangles.toLocaleString('en-US')+' head triangles across the four detail levels. Face and hand texture blocks match across all three maps and every stored mip level.';
+$('#period').textContent='Photoshop CS2 Windows appears in '+proof.cs2+' shipped flag, terrain and fence documents. '+proof.year2008+' date to 2008. The tools used to paint the faces remain unknown. Pillow decoded every layer of the new template. Opening it in CS2 remains untested.';
+refresh();
+</script>
+</body>
+</html>

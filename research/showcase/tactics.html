@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Upplands regemente • A battalion in motion</title>
+<style>
+:root{--paper:#f5f1e6;--line:#cfc8b6;--deep:#112d35;--ocean:#143e47;--dim:#4e6063;--foamy:#dfeee8;--amber:#f4c974;--scarlet:#ac3c2b;--serif:Georgia,Cambria,serif}
+*{box-sizing:border-box}body{margin:0;font:15px/1.48 system-ui,"Segoe UI",sans-serif;color:var(--deep);background:var(--paper)}
+main{max-width:1690px;margin:auto;padding:18px clamp(15px,3.1vw,54px) 30px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;line-height:1.12;letter-spacing:-.025em}
+h1{font-size:clamp(29px,2.7vw,44px)}h2{font-size:clamp(25px,2.2vw,36px)}h3{font-size:21px}
+header,.brand,.header-tools,.ribbon,.seg,.map-head,.legend,.transport,.glass-head,.roles,.roll-head,.roles>span{display:flex;gap:12px;align-items:center}
+header,.ribbon,.map-head,.glass-head,.roll-head{justify-content:space-between;flex-wrap:wrap}
+header{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.brand{gap:16px}.header-tools{gap:24px}
+.small,summary{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.15em}
+.brand .small{color:var(--scarlet);margin-bottom:2px}
+a{color:#1c5862;text-underline-offset:4px}
+header a{font-size:13px}
+button,summary,input{accent-color:var(--scarlet);cursor:pointer;font:inherit}
+button{background:transparent;border:1px solid #c2c3b6;border-radius:5px;font-weight:600;font-size:14px;color:inherit;padding:7px 12px}
+button:hover{background:#e4e5d8}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #e08e2f;outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+.seg{border:1px solid #b7bba9;border-radius:6px;gap:0;overflow:hidden}
+.seg button{border:0;border-radius:0;font-weight:500}.seg button:focus-visible{outline-offset:-3px}
+.seg button+button{border-left:1px solid #b7bba9}
+.seg button[aria-pressed=true],#play{background:var(--deep);color:white}
+.date button{padding:7px 22px;font:22px var(--serif)}
+.ribbon{margin:13px 0}
+.ribbon b{font-weight:700}.ribbon span{color:var(--dim)}
+.map,.glass{color:#fff9e9;background:var(--deep);border-radius:8px;overflow:hidden}
+.map-head{padding:13px clamp(15px,1.7vw,28px);border-bottom:1px solid #446269}
+.map .small{color:var(--amber)}
+.legend{gap:17px;flex-wrap:wrap;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;background:currentColor}
+.legend .window{background:none;border:1.5px solid #fff}
+.Muskets{color:#81ceeb}.Pikes{color:#f49778}.Grenadiers{color:#f8cc76}
+.plate{width:100%;display:block;background:linear-gradient(150deg,#143442,#174548 62%,#12373f)}
+#line{cursor:crosshair;touch-action:pan-y}
+.lens{fill:#e3f6ed;fill-opacity:.14;stroke:#fff;stroke-width:2.5;vector-effect:non-scaling-stroke}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid #446269}
+.cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cards button{min-width:0;text-align:left;padding:10px clamp(9px,1.25vw,19px);border:none;border-radius:0;line-height:1.4}
+.cards button+button{border-left:1px solid #446269}
+.cards button .slot{color:#b1cbc5;font-size:12px;display:block;font-weight:500}
+.cards button b{font-weight:650}
+.cards button[aria-pressed=true]{background:#24525a;box-shadow:inset 0 -4px var(--amber)}
+.cards button:hover{background:#254f56}
+.cards button:focus-visible{outline-offset:-3px}
+.strip{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(14px,2vw,36px);padding:14px 0 17px;border-bottom:1px solid var(--line)}
+.transport{gap:5px}.transport button{width:35px;height:35px;padding:0;font-size:24px;font-family:var(--serif);line-height:1}
+#play{font:14px system-ui;margin-right:2px}
+.scrub{position:relative;padding-bottom:22px}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.stages button{padding:3px 0;border:none;font-size:14px;font-weight:550}
+.stages [aria-pressed=true]{color:var(--scarlet);font-weight:800}
+input[type=range]{display:block;margin:0;height:18px}
+#stage{position:absolute;bottom:0;left:calc(10% - 8px);width:calc(80% + 16px)}
+.branch{border-color:#be7766;color:#9c3c27}
+.branch[aria-pressed=true]{background:var(--scarlet);color:white;border-color:var(--scarlet)}
+.detail-grid{display:grid;grid-template-columns:1fr 1.28fr;gap:clamp(22px,3vw,53px);padding:18px 0;align-items:start}
+.explain{padding:5px 0}
+.explain .small{letter-spacing:.12em;color:var(--scarlet);margin-bottom:8px}
+.explain p{margin:10px 0 0;max-width:68ch}
+#lesson{font-size:clamp(15px,1.16vw,18px)}
+#boundary{font-size:14px;color:var(--dim);border-left:2px solid #af8c4c;padding-left:12px}
+.glass h3{font-size:19px;color:#fff6da}.glass-head{padding:10px 16px;border-bottom:1px solid #446269}
+.glass-head span{font-size:13px;color:#b4d1d2}
+#file{width:calc(100% - 48px);margin:2px auto 0;accent-color:var(--amber)}
+.roles{gap:9px 21px;justify-content:center;flex-wrap:wrap;padding:5px 10px 9px;font-size:13px}
+.roles>span{gap:5px}.roles svg{height:24px;width:24px;display:block}
+#roll{border-top:4px solid var(--deep);padding:18px 0}
+.roll-head{margin-bottom:8px}.roll-head .small{color:var(--scarlet);margin-bottom:6px}
+#roll-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:19px 0 24px}
+.company{background:#fffdf5;border:1px solid var(--line);padding:14px;border-radius:5px}
+.company h3{font-size:clamp(17px,1.5vw,25px);margin-bottom:12px}
+.company svg{width:100%;display:block}.corporal,.red{fill:#ac3c2b;color:#ac3c2b}.private,.blue{fill:#225567;color:#225567}
+.roll-foot,.sources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.roll-foot p,.sources p,#roll-dates{font-size:14px;color:var(--dim);margin:9px 0}
+footer{padding-top:14px;border-top:1px solid var(--line)}
+.fine{font-size:13px;color:var(--dim)}summary{font-weight:650;line-height:1.35;margin:10px 0 16px}
+@media(min-width:1540px){body{font-size:17px}.cards button,.legend,.roles,.stages button,.seg:not(.date) button,.roll-foot p,.sources p,#boundary{font-size:16px}.glass h3,.company h3{font-size:23px}.cards button .slot,.glass-head span,.fine{font-size:15px}.small{font-size:13px}}
+@media(max-width:1110px){.detail-grid{grid-template-columns:1fr 1fr}.cards button{font-size:13px}.seg:not(.date) button{font-size:13px}.legend{gap:12px}.header-tools{gap:15px}.ribbon{font-size:14px}#roll-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:880px){.detail-grid,.sources,.roll-foot{grid-template-columns:1fr}.detail-grid{gap:14px}.cards:not(.three){grid-template-columns:repeat(3,minmax(0,1fr))}.cards button{border-top:1px solid #446269}.strip{grid-template-columns:1fr auto;gap:10px}.scrub{grid-column:1/-1;grid-row:1}.legend{gap:10px}.ribbon{align-items:start}.roll-foot,.sources{gap:11px}.header-tools{width:100%;justify-content:space-between}header{gap:10px}}
+@media(max-width:515px){.seg:not(.date){display:grid;grid-template-columns:1fr 1fr;width:100%}.seg:not(.date) button{padding:8px 4px;font-size:14px}.date button{font-size:20px;padding:6px 14px}.brand{gap:10px}.brand svg{width:33px}.brand h1{font-size:27px}.stages button{font-size:11px}.cards button,.legend,.roles{font-size:12px}.cards button b{display:block}.roles{gap:7px}.cards button .slot{font-size:11px}#roll-grid{grid-template-columns:1fr}.map-head{gap:6px}.map-head p{font-size:14px}.ribbon b,.ribbon span{font-size:13px}#boundary{font-size:13px}}
+</style>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="43" height="48" viewBox="0 0 46 52" aria-hidden="true">
+        <path d="M2 2H44V26Q44 42 23 50Q2 42 2 26Z" fill="#a23827" stroke="#ffefbe" stroke-width="1.5"/>
+        <circle cx="23" cy="30" r="12" fill="#edbf64"/><path d="M11 30H35M23 18V30" stroke="#a23827" stroke-width="2"/>
+        <path d="M23 6V18M17 11H29" stroke="#edbf64" stroke-width="3"/>
+      </svg>
+      <div><div class="small">Svea &nbsp; / &nbsp; Field studies</div><h1>Upplands regemente</h1></div>
+    </div>
+    <div class="header-tools">
+      <a href="#notes">Evidence &amp; limits ↓</a>
+      <div class="seg date" role="group" aria-label="Period">
+        <button data-year="1712">1712</button><button data-year="1775">1775</button>
+      </div>
+    </div>
+  </header>
+  <div class="ribbon">
+    <div><b>1,200 men</b><span id="subtitle"></span></div>
+    <div class="seg" role="group" aria-label="Scope of the diagram">
+      <button data-view="all">Regiment</button><button data-view="I">Battalion I</button>
+      <button data-view="II">Battalion II</button><button data-view="roll">8 companies</button>
+    </div>
+  </div>
+  <div id="field">
+    <section class="map">
+      <div class="map-head">
+        <div><span class="small" id="map-title"></span><p id="formation"></p></div>
+        <div class="legend" id="key"></div>
+      </div>
+      <svg id="line" class="plate" viewBox="0 0 1720 310" role="img" aria-label="Battle formation"></svg>
+      <div id="cards" class="cards" role="group" aria-label="Choose a card for inspection"></div>
+    </section>
+    <div class="strip">
+      <div class="transport">
+        <button id="play" aria-label="Play drill" title="Play the five stages">▶</button>
+        <button id="back" aria-label="Previous stage">‹</button>
+        <button id="next" aria-label="Next stage">›</button>
+      </div>
+      <div class="scrub">
+        <div class="stages" role="group" aria-label="Attack sequence">
+          <button data-stage="0">Deploy</button><button data-stage="1">Approach</button>
+          <button data-stage="2">First volley</button><button data-stage="3">Final volley</button>
+          <button data-stage="4">Attack</button>
+        </div>
+        <input type="range" id="stage" min="0" max="4" step="1" aria-label="Drill stage">
+      </div>
+      <button class="branch" id="horse" aria-pressed="false">Cavalry threat</button>
+    </div>
+    <section class="detail-grid">
+      <div class="explain" aria-live="polite">
+        <div id="eyebrow" class="small"></div>
+        <h2 id="heading"></h2>
+        <p id="lesson"></p>
+        <p id="boundary"></p>
+      </div>
+      <div class="glass">
+        <div class="glass-head">
+          <h3 id="detail-title"></h3>
+          <span id="file-label"></span>
+        </div>
+        <svg id="detail" class="plate" viewBox="-14 0 748 172" role="img" aria-label="Close view of files"></svg>
+        <input type="range" id="file" min="0" max="99" step="1" aria-label="Move the close view across the battalion">
+        <div class="roles" id="roles"></div>
+      </div>
+    </section>
+  </div>
+  <section id="roll" hidden>
+    <div class="roll-head"><div><div class="small">The administrative roll</div><h2>Eight companies of 150</h2></div>
+      <div class="legend"><span class="blue">● &nbsp; Soldier</span><span class="red">◆ &nbsp; Corporal</span></div>
+    </div>
+    <p id="roll-dates"></p>
+    <div id="roll-grid"></div>
+    <div class="roll-foot">
+      <div><h3>What the 150 includes</h3><p>Each row represents a group of 24 soldiers and one corporal. Six groups give 144 soldiers and six corporals. Across the regiment that makes 1,152 soldiers and 48 corporals. These rows show allotments, without prescribing a battlefield formation.</p></div>
+      <div><h3>Where the officers belong</h3><p>The company commander, lieutenant, ensign, other staff and musicians held separate posts. Senior field officers could also command companies. Wartime vacancies and extra appointments varied. The six flags on the battle view identify the six playable cards.</p></div>
+      <div><h3>From roll to battlefield</h3><p id="roll-link"></p><button id="to-field">Show the two battalions →</button></div>
+    </div>
+  </section>
+  <footer id="notes">
+    <div class="fine">Offline teaching diagram &nbsp; · &nbsp; No game connection &nbsp; · &nbsp; Each field mark represents one nominal soldier.</div>
+    <details>
+      <summary>Read the sources &amp; reconstruction notes</summary>
+      <div class="sources">
+        <section>
+          <h3>Two moments in Swedish drill</h3>
+          <p>Peter Jonsson’s <a href="https://kkrva.se/hot/2023:3/jonsson-peter-arvet-efter-karolinerna.pdf#page=11">study for the Royal Swedish Academy of War Sciences</a> describes four ranks, a central pike division and alternative mixed files in 1700–12. See <a href="https://kkrva.se/hot/2023:3/jonsson-peter-arvet-efter-karolinerna.pdf#page=15">the changing order of fire</a> and the <a href="https://kkrva.se/hot/2023:3/jonsson-peter-arvet-efter-karolinerna.pdf#page=13">1775 formation</a>. A 600-man late battalion is a working assumption in this comparison.</p>
+          <p>The <a href="https://kkrva.se/hot/2023:3/jonsson-peter-arvet-efter-karolinerna.pdf#page=18">1775 attack</a> allowed choices about firing. Each battalion’s two grenadier cards represent <a href="https://kkrva.se/hot/2023:3/jonsson-peter-arvet-efter-karolinerna.pdf#page=35">the 96 men calculated in notes 47 and 51</a>. Their symmetric placement is a showcase choice. Guns, pickets and detachments are omitted.</p>
+        </section>
+        <section>
+          <h3>Numbers and names</h3>
+          <p>The <a href="https://digital.ub.umu.se/relation/1161165">Swedish General Staff’s 1708 campaign table</a> lists Uppland at 1,200 in two battalions. That is a planning strength. The unit was reconstituted after Poltava. Neither display claims to reproduce a dated return of soldiers present. See the <a href="https://runslingan.se/soldatregistret-i-uppland/">Uppland soldier register</a> and <a href="https://www.hhogman.se/regementen_infanteriet-1.htm">Högman on company organization</a>.</p>
+          <p>The <a href="https://www.hhogman.se/regiments_infantry-1.htm">early company list</a> is adjusted for <a href="https://svmm.se/registerkort-nr-c06-3/">Lagunda</a> and <a href="https://svmm.se/registerkort-nr-b14/">Hundra härads</a> in the 1692 muster. The later list draws on a <a href="https://www.diva-portal.org/smash/get/diva2%3A1340195/FULLTEXT01.pdf#page=125">study of the 1780, 1800 and 1820 rolls</a>. Names can follow the commander’s title.</p>
+        </section>
+        <section>
+          <h3>What the showcase can test</h3>
+          <p>The roster files request six units, their sizes, rank depths and command slots. The game can change frontage and firing behavior. Numbered cards and staff symbols are visual aids. Their flags are original markers, with no claim to reproduce period colours. Neither a fifer on a late card nor the precise placement of a flag proves a historical appointment.</p>
+          <p>The <a href="https://digital.ub.umu.se/relation/1160797">earlier drill before forming square</a> provides the mixed-rank example. <a href="https://digital.ub.umu.se/relation/1161132">Instructions in 1707</a> sought to retain company cohesion where possible. Real maneuvers depended on terrain and the enemy. Arrows show direction only. Animation pace and gaps between marks are illustrative.</p>
+        </section>
+      </div>
+    </details>
+  </footer>
+</main>
+<noscript>The local field study needs JavaScript enabled.</noscript>
+<script id="formation-model">
+// One nominal man per card position. Units stay intact on the roll, even if the
+// teaching diagram rearranges files or shows two original ranks interleaved.
+const Tactics=(()=>{
+  'use strict';
+  const years=[1712,1775];
+  const names={
+    1712:['Livkompaniet','Överstelöjtnantens','Majorens','Hundra härads','Rasbo','Sigtuna','Lagunda','Bälings'],
+    1775:['Livkompaniet','Överstelöjtnantens','Förste majorens','Andre majorens','Hundra härads','Bälinge','Sigtuna','Rasbo']
+  };
+  const roster=year=>{
+    if(!years.includes(year))throw Error('Unknown year');
+    const early=year===1712;
+    return Array.from({length:6},(_,id)=>{
+      const place=id%3, centre=place===1;
+      const role=early?(centre?'Pikes':'Muskets'):(centre?'Muskets':'Grenadiers');
+      const men=early?200:centre?504:48;
+      const ranks=early?4:3;
+      return {id,role,men,ranks,files:men/ranks,battalion:id<3?'I':'II',place,
+        position:['Left','Centre','Right'][place],officer:centre?'captain':'lieutenant',
+        music:place===0?'fife':'drum'};
+    });
+  };
+  function formation(year,stage){
+    if(![0,1,2,3,4,'horse'].includes(stage))throw Error('Unknown stage');
+    const early=year===1712, horse=stage==='horse', mixed=horse&&early;
+    const fold=early&&!horse&&stage>=2;
+    const width=mixed?100:early?150:200;
+    const depth=mixed?6:fold?2:early?4:3;
+    const cards=roster(year), men=[];
+    for(const c of cards){
+      const x0=early?c.place*50:[0,16,184][c.place];
+      const pike=c.role==='Pikes';
+      c.anchor=mixed?[25,50,75][c.place]:x0+c.files/2;
+      const start=mixed?(c.place===2?50:0):x0;
+      c.start=start;
+      c.span=mixed&&pike?100:c.files;
+      for(let file=0;file<c.files;file++){
+        for(let r=0;r<c.ranks;r++){
+          let slot=start+file, x=slot+.5, rank=r;
+          if(mixed){
+            // 100 files. Two pike ranks in the middle of each six-deep file.
+            if(pike){slot=file*2+r%2;x=slot+.5;rank=2+Math.floor(r/2);}
+            else if(r>=2)rank=r+2;
+          }else if(fold){
+            x=slot+(r<2 ? .25 : .75);
+            rank=r%2;
+          }
+          const fire=!pike&&(early?(stage===2?r>=2:stage===3&&r<2):stage===2||stage===3&&r>0);
+          const kneel=!early&&r===0&&(stage===2||stage===3);
+          men.push({id:men.length,card:c.id,battalion:c.battalion,role:c.role,
+            original:r,slot,x,rank,fire,kneel});
+        }
+      }
+    }
+    return {year,stage,cards,men,width,depth,early,mixed,fold,horse};
+  }
+  return {roster,formation,names,years};
+})();
+</script>
+<script id="drawing">
+const Drawing=(()=>{
+  'use strict';
+  const defs=prefix=>'<defs>'+
+    '<pattern id="'+prefix+'-grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M0 48V0H48" fill="none" stroke="#8bc2b5" stroke-opacity=".09" stroke-width="1.4"/></pattern>'+
+    '<marker id="'+prefix+'-arrow" viewBox="0 0 12 12" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12L3 6Z" fill="context-stroke"/></marker>'+
+    '<g id="'+prefix+'-troop"><rect x="-3.8" y="-3.8" width="7.6" height="7.6" rx="1.6" fill="currentColor"/><path d="M-2.8-1L0-3L2.8-1L0 .5Z" fill="#0b2c34"/></g>'+
+    '<g id="'+prefix+'-flash"><path d="M0 -8L1 -3L5 -5L3 0L5 4L1 2L0 6L-2 3L-5 4L-3 0L-5 -4L-1 -3Z" fill="#fff0b0"/></g>'+
+    '<g id="'+prefix+'-soldier"><path d="M-8 6Q-11 5-9-3Q0-10 9-3Q11 5 8 6L0 8Z" fill="currentColor" stroke="#091c26" stroke-width="1"/><path d="M-8 -1L6 6M8 -1L-6 6" stroke="#f2e7c2" stroke-width="1.5"/><path d="M-7 -1L0-8L7-1L0 3Z" stroke="#d4bc86" fill="#112132" stroke-width="1"/></g>'+
+    '<g id="'+prefix+'-kneel"><ellipse rx="9" ry="5" fill="currentColor" stroke="#fff1c9" stroke-width="1.4"/><path d="M-6 -1L0-5L6-1L0 3Z" fill="#112132"/><path d="M-7 7H7" stroke="#fff1c9" stroke-width="2"/></g>'+
+    '<g id="'+prefix+'-flag"><path d="M-8 13V-15" stroke="#f7dfb3" stroke-width="2"/><path d="M-8-12Q-3-15 3-12T15-12V3Q10 6 3 3T-8 3Z" fill="#ba4634" stroke="#f4d8a1" stroke-width="1.2"/><circle cx="3" cy="-4" r="3.4" fill="#ffce67"/><path d="M0-9H6M3-11V-6" stroke="#ffce67" stroke-width="1.5"/></g>'+
+    '<g id="'+prefix+'-lieutenant"><path d="M-7 3L0-4L7 3" fill="none" stroke="#f7cf81" stroke-width="3"/></g>'+
+    '<g id="'+prefix+'-captain"><path d="M-7 0L0-7L7 0M-7 7L0 0L7 7" fill="none" stroke="#f7cf81" stroke-width="2.5"/></g>'+
+    '<g id="'+prefix+'-drum"><path d="M-8-5V5Q0 9 8 5V-5Z" fill="#aa503b" stroke="#f8d593" stroke-width="1.4"/><path d="M-7-4L-3 6L1-3L5 6L8-4" fill="none" stroke="#fff1bf" stroke-width="1.1"/><ellipse rx="8" ry="2.5" cy="-5" fill="#fdeabd"/></g>'+
+    '<g id="'+prefix+'-fife"><path d="M-8 6L8-6" stroke="#fac765" stroke-width="5" stroke-linecap="round"/><path d="M-4 3L5-4" stroke="#183039" stroke-width="2" stroke-dasharray="1.8 2"/></g>'+
+    '<g id="'+prefix+'-horse"><path d="M-12 11Q-13-2-7-9L-10-16L0-13L8-14L8-9L16 2L12 7L3 3L7 15Z" fill="#a44f42" stroke="#f6bb99" stroke-width="1.7"/><circle cx="5" cy="-6" r="1.7" fill="#ffe7b3"/></g>'+
+    '</defs>';
+  const icon=(p,key,x,y,k=1)=>'<use href="#'+p+'-'+key+'" transform="translate('+x+' '+y+') scale('+k+')"/>';
+  const segment=(x,y,u,v,tone='#d3b773',dash=false,arrow=false)=>
+    '<path d="M'+x+' '+y+' L'+u+' '+v+'" fill="none" stroke="'+tone+'" stroke-width="2"'+(dash?' stroke-dasharray="6 6"':'')+(arrow?' marker-end="url(#map-arrow)"':'')+'/>';
+  const grid=(p,w,h)=>'<rect width="'+w+'" height="'+h+'" fill="url(#'+p+'-grid)"/>';
+  function geometry(f,view){
+    const both=view==='all', dx=both?4:8;
+    const span=dx*f.width;
+    const start=both?860-span-32:860-span/2;
+    const origin=b=>start+(both&&b==='II'?span+64:0);
+    return {both,dx,span,start,origin};
+  }
+  function overview(f,view,chosen,from){
+    const {both,dx,span,start,origin}=geometry(f,view);
+    const step=f.mixed?14:f.fold?27:f.stage===0?20:f.stage===1?17:16;
+    const front=f.horse?156:f.stage===0?180:f.stage===1?145:f.stage===4?70:115;
+    const visible=b=>both||view===b;
+    let art='<title>Select a file to move the close view</title>'+defs('map')+grid('map',1720,310);
+    const warn=f.horse;
+    // The opponent symbol is an axis marker, not a second force count.
+    if(warn){
+      for(const x of [145,240,1480,1575]){
+        art+=icon('map','horse',x,21,1.25);
+        art+=segment(x,49,x<860?start+22:1720-start-22,front-31,'#ff9b79',true,true);
+      }
+    }else{
+      for(const side of [0,1]){
+        const x=side===0?310:1410;
+        art+='<path d="M'+(x-202)+' 20h404" stroke="#f4957f" stroke-width="12" stroke-dasharray="13 6"/>';
+      }
+    }
+    art+='<text x="860" y="29" fill="#f4bda4" font-size="24" letter-spacing="4" text-anchor="middle">'+(warn?'MOUNTED THREAT':'OPPOSING LINE')+'</text>';
+    for(const b of ['I','II']){
+      if(!visible(b))continue;
+      const x=origin(b);
+      const units=f.cards.filter(c=>c.battalion===b);
+      for(const c of units){
+        const at=x+c.anchor*dx;
+        if(f.stage===1||f.stage===4)art+=segment(at,front-15,at,f.stage===4?32:57,'#d8efdc',false,true);
+        if((f.stage===2||f.stage===3)&&c.role!=='Pikes'){
+          const target=f.early?x+span*(c.place===0 ? .45 : .55):at;
+          for(const shift of [-1,0,1]){
+            const displacement=shift*Math.min(32,c.span*dx*.24);
+            art+=segment(at+displacement,front-24,target+displacement,44,'#ffe0a2',false,true);
+          }
+        }
+      }
+      const y=front+step*(f.depth-1)+17;
+      art+=segment(x,y,x+span,y,'#689697');
+      for(const c of units){
+        const at=x+c.anchor*dx;
+        art+=segment(at,y,at,270,'#688c89',true);
+        art+='<g data-command="'+c.id+'">'+icon('map',c.officer,at-22,287)+icon('map','flag',at-2,287,1.23)+icon('map',c.music,at+24,287)+'</g>';
+      }
+      if(f.cards[chosen].battalion===b){
+        const x0=x+from*dx, h=step*(f.depth-1)+26;
+        art+='<rect class="lens" x="'+(x0-2)+'" y="'+(front-13)+'" width="'+(dx*12+4)+'" height="'+h+'" rx="4"/>';
+      }
+    }
+    for(const m of f.men){
+      if(!visible(m.battalion))continue;
+      const x=origin(m.battalion)+m.x*dx,y=front+m.rank*step;
+      const scale=dx*(f.fold ? .054 : .109)+' '+(f.fold?1.38:1.05);
+      art+='<g class="'+m.role+'" data-post="'+m.id+'">'+icon('map','troop',x,y,scale);
+      if(m.fire)art+=icon('map','flash',x,y-(f.fold?11:8),f.fold ? .37 : .55);
+      if(m.role==='Pikes'&&(m.rank===0||f.mixed&&m.rank===2))art+=segment(x,y-6,x,y-(f.mixed?48:20),'#e2ad74');
+      if(m.kneel)art+=segment(x-dx*.23,y+5,x+dx*.23,y+5,'#fcf0d3');
+      art+='</g>';
+    }
+    return art;
+  }
+  function detail(f,chosen,from){
+    const b=f.cards[chosen].battalion;
+    let art=defs('close')+grid('close',720,172);
+    const step=f.mixed?22:f.fold?44:f.depth===3?36:32;
+    const front=93-(f.depth-1)*step/2;
+    const men=f.men.filter(m=>m.battalion===b&&m.slot>=from&&m.slot<from+12);
+    for(let i=0;i<12;i++)art+='<path d="M'+(30+i*60)+' 10v150" stroke="#b7d8c0" stroke-opacity=".14" stroke-dasharray="3 6"/>';
+    const arms=[],flashes=[];
+    for(const m of men){
+      const x=(m.x-from)*60,y=front+m.rank*step;
+      const pike=m.role==='Pikes', inHand=f.stage===4||f.horse;
+      const weapon=pike?'#fbd28f':'#e2d0ac';
+      const size=pike?(f.mixed?68:39):m.fire?27:inHand?24:17;
+      const shift=m.fire&&f.early?(m.card%3===0?10:-10):0;
+      art+='<g class="'+m.role+'" data-close="'+m.id+'"><title>'+m.role+' · starting rank '+(m.original+1)+(m.fire?' · firing':m.kneel?' · kneeling':'')+'</title>'+
+        icon('close',m.kneel?'kneel':'soldier',x,y)+'</g>';
+      const hand=x+(f.mixed&&pike?-12:9);
+      arms.push(segment(hand,y+3,hand+shift,y-size,weapon));
+      if(m.fire)flashes.push(icon('close','flash',hand+shift,y-size,1.5));
+      if(inHand||pike)arms.push('<path d="M'+(hand+shift)+' '+(y-size-4)+'l-2 7h4z" fill="#f4efe2"/>');
+    }
+    return art+arms.join('')+flashes.join('');
+  }
+  function roll(year){
+    return Tactics.names[year].map((title,k)=>{
+      let people='';
+      for(let i=0;i<150;i++){
+        const x=(i%25)*12+6,y=Math.floor(i/25)*12+6;
+        people+=i%25===0?'<path class="corporal" d="M'+x+' '+(y-5)+'l5 5-5 5-5-5z"/>':
+          '<circle class="private" cx="'+x+'" cy="'+y+'" r="3.4"/>';
+      }
+      return '<div class="company"><h3>'+title+'</h3><svg viewBox="0 0 300 72" role="img" aria-label="Six groups of 25, each with one corporal">'+people+'</svg></div>';
+    }).join('');
+  }
+  return {overview,detail,roll,geometry,icon};
+})();
+</script>
+<script id="controller">
+(()=>{
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const buttons=key=>Array.from(document.querySelectorAll('[data-'+key+']'));
+  const pressed=(node,yes)=>node.setAttribute('aria-pressed',String(yes));
+  const choice=(key,value)=>buttons(key).forEach(node=>pressed(node,node.dataset[key]===String(value)));
+  const set=(id,value)=>$(id).textContent=value;
+  const fmt=n=>n.toLocaleString('en-US');
+  const maxFile=()=>f.width-12;
+  const clamp=x=>Math.max(0,Math.min(maxFile(),Math.round(x)));
+  const query=new URLSearchParams(location.search);
+  let year=query.get('year')==='1775'?1775:1712;
+  let view=['I','II','roll'].includes(query.get('view'))?query.get('view'):'all';
+  let horse=query.get('stage')==='horse';
+  let stage=/^[0-4]$/.test(query.get('stage'))?Number(query.get('stage')):2;
+  let chosen=(view==='II'?3:0)+(year===1775?1:0);
+  let f,from,timer;
+  const lessons={
+    1712:{
+      0:['Pikes in the middle',
+        'Read the line from above. A file runs from front to back, a rank from side to side. Each battalion has 50 files of musketeers on each side of 50 files of pikemen. Four men per file give 600 men.',
+        'The six flags identify playable units. Select any card to move the white window, then drag the lower slider to inspect nearby files.'],
+      1:['Leave gaps for the rear ranks',
+        'The musketeers approach with space between files. The third and fourth ranks will use those gaps to join the front pair. The pikes advance in the centre, where the battalion intends to break the opposing line.',
+        'The arrows indicate direction. Terrain, dress and the pace of the advance could alter the intervals.'],
+      2:['The rear pair fires first',
+        'Ranks three and four step into the gaps of the front pair. Look for the flashes between the waiting men. The wings aim inwards at the enemy in front of the pikes. The men who have just fired stay forward.',
+        'This shows the closer attack described by 1708. Earlier drill had the rear ranks fall back after firing. The window follows twelve original files as they double up.'],
+      3:['The front pair holds until close',
+        'Now the other musketeers fire. The same two closed ranks contain different shooters. Step back one stage to compare the flashes. The pikes keep moving with the wings.',
+        'These are two successive groups of men. A musketeer can reach the attack without loading a second time.'],
+      4:['Drive through the centre',
+        'The pikemen present their points horizontally as the battalion closes. If the line breaks and the fight becomes a close mêlée, a sword is easier to handle than a long pike.',
+        'Accounts differ on the use of muskets and bayonets at impact. The short blades in the detail mark close combat without assigning a weapon to every man.'],
+      horse:['Bring the pikes into the files',
+        'In this alternative, each battalion contracts from 150 to 100 files. Two pike ranks sit between two pairs of musket ranks. The front stays armed with muskets. Move the window across the line to see the pikes throughout.',
+        'Earlier Swedish drill used this arrangement before forming square. Here you see only the preparatory line. Moving pikes into musket files would require more than ordering six independent cards.']
+    },
+    1775:{
+      0:['A wider, three-deep line',
+        'A battalion of 600 now covers 200 files. The 1775 drill placed the tallest men in front, the shortest in the middle and the rest behind. Our two small grenadier wings take 16 files apiece, leaving 168 for the centre.',
+        'The drill specifies three ranks. The 600-man battalion and symmetrical grenadier wings are choices for this comparison.'],
+      1:['Close the ranks for fire',
+        'The intervals shrink as the men prepare to fire. With no central body of pikes, the battalion can bring muskets to bear across its entire frontage. The commander can order a battalion volley or fire by rank.',
+        'Follow the two-volley option here. A commander could also order a single volley or take advantage of disorder and go straight in.'],
+      2:['All three ranks open fire',
+        'Look for the white bars beneath the kneeling front rank. The other two ranks close behind it. All three discharge in the first volley, including the grenadier wings in this example.',
+        'Every flash represents a nominal firing position. In Empire the three-rank result against horse was observed twice with Österbottens. This Uppland formation still needs its own test.'],
+      3:['Keep the first rank loaded',
+        'After reloading, only the two rear ranks fire the last volley. The front rank keeps a loaded musket for a second enemy line or reinforcements. Compare the flashes with the previous stage.',
+        'The 1775 instructions prescribe this reserve when multiple volleys are used. The gap between stages includes the reload.'],
+      4:['Go in with the bayonet',
+        'The front rank rises. The men lower bayonets and advance together. A commander who saw the enemy waver could also press the attack with all three ranks still loaded.',
+        'The diagram stops at the approach to contact. Its arrows give no speed, advantage or probability of breaking the line.'],
+      horse:['Can the line keep its fire?',
+        'The horsemen threaten both ends of a three-deep line. Watch the short grenadier wings. With no pike files to redistribute, can they stay aligned with the centre and fire before contact?',
+        'This is a test question. The 1775 drill supports the close order shown here. The mounted approach is an illustrative scenario with no prescribed response or predicted result.']
+    }
+  };
+  function showRoll(){
+    const early=year===1712;
+    set('roll-dates',early?'The early names use the older company list and the 1692 muster. They are a reconstruction for this view.':
+      'The later names use rolls studied from 1780 onwards. The titles provide a guide to 1775 and may differ from those on a particular return.');
+    $('roll-grid').innerHTML=Drawing.roll(year);
+    set('roll-link','Four company strengths equal one battalion of 600. '+
+      (early?'Its three playable groups have 200 men apiece.':'Its three playable groups have 48, 504 and 48 men.')+
+      ' The arithmetic alone cannot tell us where a named company stood.');
+  }
+  function lens(){
+    const c=f.cards[chosen];
+    const box=$('line').querySelector('.lens');
+    const {origin,dx}=Drawing.geometry(f,view);
+    box.setAttribute('x',origin(c.battalion)+from*dx-2);
+    $('detail').innerHTML=Drawing.detail(f,chosen,from);
+    $('file').max=maxFile();
+    $('file').value=from;
+    const label=(f.fold?'Original files ':'Files ')+(from+1)+'–'+(from+12)+' of '+f.width;
+    set('file-label',label);
+    $('file').setAttribute('aria-valuetext',label);
+    const heading='Battalion '+c.battalion+' · '+(f.mixed?'Mixed files':c.position.toLowerCase()+' '+c.role.toLowerCase());
+    set('detail-title',heading);
+    $('detail').setAttribute('aria-label',heading+'. '+label+'. '+f.depth+' ranks.');
+    const posts=[[c.officer,c.officer==='captain'?'Captain':'Lieutenant'],['flag','Colour'],[c.music,c.music==='drum'?'Drummer':'Fifer']];
+    $('roles').innerHTML='<strong>Card '+(chosen+1)+'</strong>'+posts.map(([key,role])=>
+      '<span><svg viewBox="-17 -17 34 34" aria-hidden="true">'+Drawing.icon('map',key,0,0,1.3)+'</svg>'+role+'</span>').join('');
+    choice('card',chosen);
+  }
+  function render(){
+    const roll=view==='roll',both=view==='all',scope=both?'Regiment':'Battalion '+view;
+    choice('year',year);
+    choice('view',view);
+    $('roll').hidden=!roll;
+    $('field').hidden=roll;
+    set('subtitle',roll?' · 8 companies · 150 men each':' · 2 battalions · 6 cards · '+(year===1712?'Early':'Late'));
+    if(roll){showRoll();return;}
+    const previous=f;
+    f=Tactics.formation(year,horse?'horse':stage);
+    if(!previous||previous.width!==f.width)from=clamp(f.cards[chosen].anchor-6);
+    function inView(c){return both||c.battalion===view;}
+    const visible=f.men.filter(inView);
+    const firing=visible.filter(m=>m.fire).length;
+    set('map-title',scope+' · '+fmt(visible.length)+' men');
+    const frontage=(both?'2 × ':'')+(f.fold?'300 men abreast':f.width+' files')+' · '+f.depth+(f.fold?' closed ranks':' ranks');
+    set('formation',frontage);
+    $('line').setAttribute('aria-label',scope+'. '+frontage+'. '+fmt(firing)+' firing positions.');
+    $('key').innerHTML=['Muskets',f.early?'Pikes':'Grenadiers'].map(k=>
+      '<span class="'+k+'"><i></i>'+k+' '+fmt(visible.filter(m=>m.role===k).length)+'</span>').join('')+
+      (firing?'<span style="color:#fff0b0">✷ '+fmt(firing)+' firing</span>':'')+'<span><i class="window"></i>Select a file</span>';
+    $('line').innerHTML=Drawing.overview(f,view,chosen,from);
+    const cards=$('cards');
+    cards.classList.toggle('three',!both);
+    if(cards.dataset.layout!==year+view){
+      cards.dataset.layout=year+view;
+      cards.innerHTML=f.cards.filter(inView).map(c=>'<button data-card="'+c.id+'">'+
+        '<span class="slot">'+c.battalion+' · '+c.position+'</span><b class="'+c.role+'">'+c.role+'</b> &nbsp;'+c.men+'</button>').join('');
+    }
+    lens();
+    $('stage').value=stage;
+    choice('stage',f.stage);
+    $('stage').setAttribute('aria-valuetext',buttons('stage')[stage].textContent);
+    pressed($('horse'),horse);
+    $('back').disabled=!horse&&stage===0;
+    $('next').disabled=!horse&&stage===4;
+    set('eyebrow',year+'  /  '+(horse?'Alternate · cavalry threat':'Step '+(stage+1)+' of 5 · '+buttons('stage')[stage].textContent));
+    const passage=lessons[year][f.stage];
+    ['heading','lesson','boundary'].forEach((id,i)=>set(id,passage[i]));
+  }
+  function stop(){
+    clearInterval(timer);timer=null;
+    set('play','▶');$('play').setAttribute('aria-label','Play drill');
+  }
+  function select(key,fn){
+    for(const button of buttons(key))button.onclick=()=>{
+      stop();fn(button.dataset[key]);render();
+    };
+  }
+  select('year',value=>{
+    if(year!==+value)chosen=(chosen<3?0:3)+(+value===1712?0:1);
+    year=+value;
+  });
+  function scope(value){
+    view=value;
+    if(view==='I'||view==='II')chosen=chosen%3+(view==='II'?3:0);
+  }
+  select('view',scope);
+  select('stage',value=>{stage=+value;horse=false;});
+  $('stage').oninput=e=>{stop();horse=false;stage=+e.target.value;render();};
+  $('horse').onclick=()=>{stop();horse=!horse;render();};
+  $('to-field').onclick=()=>{scope('all');render();};
+  $('cards').onclick=e=>{
+    const card=e.target.closest('button');
+    if(!card)return;
+    stop();
+    const b=f.cards[chosen].battalion;
+    chosen=+card.dataset.card;
+    from=clamp(f.cards[chosen].anchor-6);
+    if(b!==f.cards[chosen].battalion)render();
+    else lens();
+  };
+  function inspect(first,b){
+    stop();
+    from=clamp(first);
+    const mid=from+6;
+    if(!f.mixed)chosen=f.cards.find(c=>c.battalion===b&&mid>=c.start&&mid<c.start+c.span).id;
+    else chosen=(b==='II'?3:0)+(mid<50?0:2);
+    lens();
+  }
+  $('file').oninput=e=>inspect(+e.target.value,f.cards[chosen].battalion);
+  function inspectPoint(e){
+    const map=$('line'),{both,origin,dx}=Drawing.geometry(f,view);
+    const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse()).x;
+    const b=both?(x<860?'I':'II'):view;
+    const first=clamp((x-origin(b))/dx-6);
+    if(from!==first||b!==f.cards[chosen].battalion)inspect(first,b);
+  }
+  $('line').onpointerdown=e=>{
+    if(e.button!==0||!e.isPrimary)return;
+    $('line').setPointerCapture(e.pointerId);
+    inspectPoint(e);
+  };
+  $('line').onpointermove=e=>{if($('line').hasPointerCapture(e.pointerId))inspectPoint(e);};
+  function move(d){
+    stop();
+    if(!horse)stage=Math.min(4,Math.max(0,stage+d));
+    horse=false;render();
+  }
+  $('back').onclick=()=>move(-1);
+  $('next').onclick=()=>move(1);
+  $('play').onclick=()=>{
+    if(timer){stop();return;}
+    if(horse||stage===4)stage=0;
+    horse=false;
+    render();
+    set('play','Ⅱ');$('play').setAttribute('aria-label','Pause drill');
+    timer=setInterval(()=>{stage++;render();if(stage===4)stop();},3000);
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+  document.querySelector('a[href="#notes"]').onclick=()=>{$('notes').querySelector('details').open=true;};
+  render();
+})();
+</script>
+</body>
+</html>

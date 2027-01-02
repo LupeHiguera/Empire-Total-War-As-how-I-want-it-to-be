@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Gun height · Empire</title>
+<style>
+:root{--ink:#132f37;--ocean:#102d36;--paper:#f5f1e7;--card:#fffcf4;--rule:#c9c6b9;--muted:#4e6264;--green:#10675e;--brass:#f6cb72;--rust:#913921;--mint:#ace3d6;--n:clamp(14px,1.04vw,21px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:var(--n)/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(92%,86em);margin:auto;padding-bottom:3em}
+header,footer,nav,.row,.line,.key,.choice,.tools,.levels,.angleRow,.split{display:flex;align-items:center;flex-wrap:wrap;gap:.8em}
+header,footer,.line{justify-content:space-between}
+header{border-bottom:1px solid var(--rule);padding:1.15em 0}
+.brand,.tag,th,.over,.badge,.controls label span{font:700 .76em/1.35 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.12em}
+.brand,.badge{display:inline-flex;align-items:center;gap:.8em}
+.brand svg{color:var(--green);width:2.6em;height:2.6em}
+nav,footer{font-size:.92em;gap:1.6em}
+a{color:var(--green);font-weight:650;text-underline-offset:.25em}
+a:hover{text-decoration-thickness:.16em}
+button,select{font:inherit;line-height:1.25;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:.36em;padding:.68em .92em;cursor:pointer;max-width:100%;font-weight:600}
+button:hover{border-color:currentColor}
+:focus-visible{outline:3px solid #116ea7;outline-offset:3px;position:relative;z-index:2}
+.dark :focus-visible{outline-color:#ffd987}
+button[aria-pressed=true],.primary{background:var(--ink);color:white;border-color:var(--ink)}
+h1,h2,h3{margin:0;font:normal 2.05em/1.1 Georgia,serif;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(2.5em,4.1vw,4.2em)}
+h3{font-size:1.55em}
+p{margin:.7em 0}
+button[hidden],[hidden]{display:none!important}
+.intro{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);align-items:center;gap:2.5em;margin:1.8em 0}
+.intro p{color:var(--muted);font-size:1.08em;max-width:48em;margin:0}
+.over{color:var(--green);margin-bottom:.55em}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.75fr);align-items:end;gap:1.2em;margin-bottom:1em}
+.controls label,.controls label span{display:block;min-width:0}
+.controls label span,.tag{color:var(--muted)}
+.controls label span{margin-bottom:.55em}
+.controls select{width:100%;padding-right:.4em;background:var(--card)}
+.tools{gap:.42em;justify-content:flex-end}
+.tools button{padding-inline:.75em}
+.dark{background:var(--ocean);color:var(--card);border-radius:.65em;overflow:hidden;box-shadow:0 .45em 1.6em #112d3514}
+.dark .tag{color:#b3cece}
+.dark h2{font-size:1.85em}
+.band{padding:1.15em 1.65em;border-bottom:1px solid #34545c;gap:1.1em}
+.badge{border:1px solid #517079;border-radius:4em;padding:.65em 1em;color:var(--mint);font-size:.74em}
+#title{margin-top:.22em}
+.plots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.03fr)}
+.chart,.readout{min-width:0;padding:1.45em 1.7em}
+.readout{background:#153640;border-left:1px solid #3e5d63}
+.small{color:var(--muted);font-size:.88em}
+.dark .small{color:#c4dada}
+.angleRow{justify-content:space-between;align-items:baseline}
+#angle{font-weight:650;color:var(--brass)}
+.grid{display:grid;grid-template-columns:2.6em repeat(9,minmax(0,1fr));gap:.25em;margin:.65em auto;align-items:center;text-align:center}
+.axis{color:#c3d6d7;font:600 .83em/1.1 ui-monospace,Consolas,monospace;letter-spacing:-.04em;margin:.22em 0}
+.axis.heel{text-align:right;padding-right:.45em}
+#grid button{position:relative;display:grid;place-items:center;height:2.38em;border:1px solid transparent;border-radius:.28em;padding:0;line-height:1}
+#grid button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 1px #fff,0 0 0 .24em #0c252f,inset 0 0 0 1px #162727;z-index:1}
+#grid button:focus-visible{outline-offset:.26em;z-index:3}
+#grid button:hover{border-color:#fff}
+.s0{--fill:#1c494f;--fg:#a3ded0;--light:#d6e6d9;--ink2:#18483f}
+.s1{--fill:#7db1c4;--fg:#0d303d;--light:#cce2ec;--ink2:#143c53}
+.s2{--fill:#f2c475;--fg:#422809;--light:#f1d4a3;--ink2:#573710}
+.s3{--fill:#f08068;--fg:#46180e;--light:#f3c0ad;--ink2:#651e0e}
+.cell,.square{background:var(--fill)!important;color:var(--fg)!important}
+.icon{display:inline-block;position:relative;width:.84em;height:.84em;flex-shrink:0;vertical-align:middle}
+.s0 .icon{border-radius:50%;background:currentColor;width:.32em;height:.32em}
+.s1 .icon{border:2px solid;border-radius:50%}
+.s2 .icon{background:currentColor;transform:rotate(45deg);height:.62em;width:.62em}
+.s3 .icon:before,.s3 .icon:after{content:"";width:112%;height:2px;background:currentColor;transform:rotate(45deg);position:absolute;top:calc(50% - 1px);left:-6%}
+.s3 .icon:after{transform:rotate(-45deg)}
+.key{font-size:.84em;gap:.65em 1.1em;margin:1em 0 0}
+.key span,.state{display:inline-flex;gap:.5em;align-items:center}
+.square{display:inline-grid;place-items:center;width:1.55em;height:1.55em;border-radius:.24em}
+.caption{font-size:.87em;color:#bdd5d3;margin:.8em 0 0}
+.choice{display:grid;gap:.44em;margin-top:.85em}
+.choice button{display:grid;grid-template-columns:minmax(0,1fr) 5em 9.5em;gap:.7em;text-align:left;align-items:center;width:100%;border:1px solid #47646b;background:transparent;color:var(--card);padding:.62em .8em}
+.choice button[aria-pressed=true]{border-color:var(--brass);background:#214450;box-shadow:inset .21em 0 var(--brass)}
+.choice button:hover{border-color:white}
+.choice b{font-size:1.04em;font-weight:600;letter-spacing:.02em}
+.value{font:500 1.03em ui-monospace,Consolas,monospace;color:#ddecea}
+.state{font-size:.83em;font-weight:650;justify-self:start}
+.ruler{margin:1.15em 0 .3em;padding:0 .95em}
+#strip{height:1.65em;position:relative;border-radius:.18em;background:#28555b}
+#strip .stop{position:absolute;top:0;height:100%;min-width:1px;background:repeating-linear-gradient(-45deg,#c8614f 0 3px,#a34a41 3px 6px)}
+#strip .pin{position:absolute;top:-.22em;height:2.09em;border-left:2px solid #f9ffff}
+#strip .pin.active{border-left:3px solid #ffdc91;z-index:1}
+.pin.active:before{content:"";position:absolute;left:-.39em;top:-.2em;border-inline:.3em solid transparent;border-top:.46em solid #ffdc91}
+.ticks{display:flex;justify-content:space-between;color:#c9dfde;margin:.65em -1em .2em;font:500 .8em ui-monospace,Consolas,monospace}
+#blocked{margin-top:.65em;line-height:1.4}
+.divider{margin-top:1.15em;padding-top:1.12em;border-top:1px solid #43636b}
+.verdict{padding:1em 1.65em;background:#0d272e;display:flex;gap:1.3em;align-items:baseline}
+.verdict strong{color:var(--brass);flex-shrink:0}
+.verdict p{margin:0}
+.guard{display:grid;align-items:center;grid-template-columns:1fr auto;gap:1.1em;background:#e5ebe0;padding:1.25em 1.6em;border-radius:.5em;margin-top:1em}
+.guard h3{font-size:1.4em}
+.guard p{margin:.35em 0 0;max-width:68em}
+.guard .tag{margin-bottom:.45em}
+.guard button{font-size:.93em}
+.note{border-left:.25em solid var(--green);margin:1.2em 0 2.5em;padding:.15em 0 .15em 1em;font-size:.97em;max-width:78em}
+.sub{margin:2.4em 0 1em}
+.sub p{margin:.45em 0 0;color:var(--muted)}
+.sheet{background:var(--card);border:1px solid var(--rule);border-radius:.65em;padding:1.4em;min-width:0}
+.mains{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:1.1em}
+.levels{gap:.35em}
+.levels button{border-radius:.3em;padding:.65em .78em;font-size:.87em}
+table{border-collapse:collapse;text-align:right;width:100%;margin-top:.85em;font-size:.93em}
+th,td{padding:.68em .56em;border-bottom:1px solid #d8d7c9}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+th{font-size:.8em;color:var(--muted);letter-spacing:.055em}
+td{font-weight:520}
+td button{font-size:1em;border:0;padding:.22em 0;text-align:left;color:var(--green);text-decoration:underline;text-underline-offset:.23em}
+tr.chosen{background:#e6eee4}
+tr.chosen td:first-child{box-shadow:-.5em 0 #e6eee4}
+td.active{font-weight:800;color:var(--rust)}
+#racks{display:grid;gap:.35em;margin-top:1.05em}
+.rack{display:grid;grid-template-columns:4.2em repeat(14,minmax(0,1fr));gap:.22em;align-items:center}
+.rack span{font-size:.78em;color:var(--muted)}
+.rack button{padding:0;aspect-ratio:1.04;border:1px solid transparent;background:var(--light);color:var(--ink2);font-size:.78em}
+.rack button[aria-pressed=true],.rack button:hover{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.side{display:flex;justify-content:space-between;align-items:center;font-size:.83em;font-weight:650;margin-bottom:.25em}
+.side:not(:first-child){margin-top:.75em}
+.aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2em}
+.aside p{color:var(--muted)}
+.film{margin:1.35em 0 .9em}
+.film strong{font-size:.93em}
+.duration{height:.9em;margin:.4em 0;position:relative;border-radius:.15em;background:#e3e4da}
+.elapsed{display:block;height:100%;border-radius:.15em;background:#216c61}
+.mark{position:absolute;height:1.5em;border-left:2px solid var(--rust);top:-.28em}
+details{margin:1em 0;border-top:1px solid var(--rule);padding:1.35em 0}
+summary{font-size:1.12em;font-weight:650;cursor:pointer;color:var(--green)}
+details p{max-width:71em}
+footer{padding:1.1em 0;border-top:1px solid var(--rule);color:var(--muted)}
+@media(max-width:1100px){
+  .tools button{font-size:.9em;padding-inline:.65em}
+  .controls{gap:.8em}
+  .chart,.readout{padding:1.3em}
+  .mains{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .rack{gap:.16em;grid-template-columns:3.8em repeat(14,minmax(0,1fr))}
+  .rack button{font-size:.72em}
+}
+@media(max-width:925px){
+  main{width:min(94%,48em)}
+  .controls{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+  .tools{grid-column:1/-1;justify-content:flex-start}
+  .plots,.mains,.aside,.guard{grid-template-columns:minmax(0,1fr)}
+  .guard{padding:1.2em}
+  .readout{border-left:0;border-top:1px solid #3e5d63}
+  .intro{grid-template-columns:minmax(0,1fr);gap:.75em}
+  .verdict{display:block}
+  .verdict p{margin-top:.45em}
+  .aside{gap:1.3em}
+  #grid button{height:2.75em}
+  .rack{gap:.3em}
+  .rack button{font-size:.92em;min-height:2.25em}
+}
+@media(max-width:540px){
+  main{width:94%}
+  header,footer,nav{gap:.6em 1em}
+  .intro{margin:1.3em 0}
+  .controls{grid-template-columns:minmax(0,1fr);gap:.72em}
+  .tools{gap:.34em}
+  .tools button{flex:auto;font-size:.84em;padding:.82em .35em}
+  .band,.chart,.readout,.verdict,.sheet{padding:1.05em}
+  .dark h2{font-size:1.6em}
+  .band{gap:.65em}
+  .angleRow{gap:.48em}
+  .grid{grid-template-columns:1.75em repeat(9,minmax(0,1fr));gap:.22em}
+  #grid button{height:2.4em}
+  .axis{font-size:.73em}
+  .axis.heel{padding:0 .22em 0 0}
+  .cell .icon{font-size:.92em}
+  .choice button{gap:.32em;grid-template-columns:minmax(0,1fr) 4.4em 7em;padding:.72em .62em}
+  .choice .value,.choice b{font-size:.92em}
+  .state{font-size:.76em}
+  .key{gap:.7em 1em}
+  h2{font-size:1.9em}
+  table{font-size:.88em}
+  td,th{padding:.7em .32em}
+  th{letter-spacing:.02em;font-size:.74em}
+  .rack{grid-template-columns:3.9em repeat(7,minmax(0,1fr));gap:.32em}
+  .rack span{grid-row:1/span 2}
+  .rack button{font-size:.9em;min-height:2.5em;aspect-ratio:auto}
+  .side:not(:first-child){margin-top:.85em}
+}
+@media(max-width:360px){
+  .band,.chart,.readout,.verdict,.sheet{padding:.9em}
+  .choice button{grid-template-columns:minmax(0,1fr) 4.4em 6.2em;gap:.28em}
+  .tools button{padding-inline:.32em;font-size:.78em}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="24" cy="24" r="19" stroke-width="2"/><path d="M0 24h48M24 0v48M15 40l9-31 9 31-9-6z" stroke-width="1.5"/><path d="M24 9v25l9 6z" fill="currentColor"/></svg>Empire &nbsp; / &nbsp; Gunnery</div>
+<nav><a href="broadside.html">← Broadside ranges</a><a href="deckwatch.html">Check the camera</a><a href="index.html">Field report</a></nav>
+</header>
+<div class="intro">
+<div><div class="over">Static clearance &nbsp; / &nbsp; Offline study</div><h1>How high is the gun?</h1></div>
+<p>The first hull check placed the gun’s centre line <strong>0.60</strong> units above its mount. The firing clip marks <strong>0.74</strong> in its own coordinates. Test both heights and a third estimate from the muzzle.</p>
+</div>
+<section id="inspection" aria-label="Compare gun heights">
+<div class="controls">
+<label><span>Hull</span><select id="hull"></select></label>
+<label><span>Gun station</span><select id="port"></select></label>
+<div class="tools">
+<button id="level">Level</button>
+<button id="two" aria-label="Heel plus 2 degrees and aim plus 2 degrees">+2° / +2°</button>
+<button id="four" aria-label="Heel plus 4 degrees and aim plus 2 degrees">+4° / +2°</button>
+<button id="mirror">Other side</button>
+</div>
+</div>
+<div class="dark">
+<div class="line band"><div><div class="tag" id="deck"></div><h2 id="title"></h2></div><span class="badge" id="count"></span></div>
+<div class="plots">
+<div class="chart">
+<div class="angleRow"><span class="tag">Heel ↓ &nbsp; / &nbsp; Aim →</span><span id="angle"></span></div>
+<div id="grid" class="grid" role="group" aria-label="Choose heel and aim. Use the arrow keys to move one cell."></div>
+<div id="legend" class="key"></div>
+<p class="caption">Positive heel lowers this side. Positive aim turns toward the bow. Choose a square or use the arrow keys.</p>
+</div>
+<div class="readout">
+<h3>Three heights, one angle</h3>
+<div class="choice" id="choice" role="group" aria-label="Choose a height for the angle grid"></div>
+<div class="divider">
+<div class="tag">Starting height above the mount</div>
+<div class="ruler" aria-hidden="true"><div id="strip"></div><div class="ticks">
+<span>0.40</span><span>0.50</span><span>0.60</span><span>0.70</span><span>0.80</span><span>0.90</span><span>1.00</span></div></div>
+<p id="blocked" class="small"></p>
+<p class="caption" id="radii"></p>
+</div>
+</div>
+</div>
+<div class="verdict" role="status" aria-atomic="true"><strong id="outcome"></strong><p id="reason"></p></div>
+</div>
+<div class="guard">
+<div><div class="tag">Continuous check &nbsp; / &nbsp; Height 0.60–0.74 &nbsp; / &nbsp; Heel ±6° &nbsp; / &nbsp; Aim ±8°</div>
+<h3 id="interval"></h3><p id="intervalNote" class="small"></p></div>
+<button class="primary" id="next">Next change →</button></div>
+<p id="caution" class="note"></p>
+</section>
+<div class="sub">
+<div class="over">Both broadsides &nbsp; / &nbsp; 70 stations</div>
+<h2>Which guns need a closer look?</h2>
+<p>Pick a station for a detailed view. Each hull has 63 angle pairs per gun, for 4,410 samples.</p>
+</div>
+<div class="mains">
+<section class="sheet">
+<h3>At this angle</h3>
+<p class="small" id="allAngle"></p>
+<div id="racks"></div>
+<p class="small" id="allStates"></p>
+</section>
+<section class="sheet">
+<h3>Across all angles</h3>
+<p class="small">Choose how much space to allow around each line. Each column counts contacts.</p>
+<div id="levels" class="levels" role="group" aria-label="Count contacts with the selected radius">
+<button data-mode="3" aria-pressed="true">Centre line</button>
+<button data-mode="2" aria-pressed="false">Rim estimate</button>
+<button data-mode="1" aria-pressed="false">Wide envelope</button>
+</div>
+<table id="comparison">
+<thead><tr><th scope="col">Hull</th><th scope="col">0.60</th><th scope="col">0.74</th><th scope="col">Muzzle</th></tr></thead>
+<tbody></tbody>
+</table>
+<p class="small" id="scoring"></p>
+<p class="small" id="identity"></p>
+</section>
+</div>
+<div class="sub">
+<div class="over">Rig measurements &nbsp; / &nbsp; Local model units</div>
+<h2>Where do the numbers come from?</h2>
+</div>
+<div class="sheet aside">
+<section>
+<h3>The opening at rest</h3>
+<p class="small" id="lip"></p>
+<table id="profiles">
+<thead><tr><th scope="col">Model</th><th scope="col">Height</th><th scope="col">Forward</th><th scope="col">Rim radius</th></tr></thead>
+<tbody></tbody>
+</table>
+<p class="small" id="alias"></p>
+</section>
+<section>
+<h3>Recoil and return</h3>
+<p class="small" id="root"></p>
+<div id="time"></div>
+<p class="small" id="blend"></p>
+<p class="small">The two clips have separate clocks. The engine can delay, blend or rescale either one. Neither duration gives the gun’s reload time.</p>
+</section>
+</div>
+<details id="limits"><summary>What this check can establish</summary>
+<p>Each line extends 2.55 units from its assumed height. The chart changes the elevation required to keep aim parallel to the sea as the ship heels. It treats the gun clip and ship as if they shared a scale and origin. Empire’s actual placement is unknown.</p>
+<p>The muzzle and firing tag are about one unit forward in the gun’s own frame. The longer line tests a route through the port. A contact farther along it can occur beyond the physical gun. The colour of a square records the smallest tested shape that touched a triangle. It does not predict a misfire, damage or hit probability.</p>
+<p>The height ruler slices the hull along the chosen aim. A striped section marks the starting heights where a line with no thickness would intersect a triangle at this angle. Sloped surfaces and nearby fittings can still enter either rounded envelope. The endpoints are rounded for display.</p>
+<p>The study uses display triangles and intact damage panels where available. It excludes reflections, crew, ropes and invisible collision surfaces. The hulls have different guns and fittings. The British hull provides a check on the assumptions, without a known in-game result for each station.</p>
+<p>The continuous check puts a radius of 0.07 around the line at height 0.67. This contains every zero-width line between heights 0.60 and 0.74 at the same angle. We enlarge the radius to cover the possible motion between sampled angles and subdivide cells when necessary. An actual line crossing a surface supplies a counterexample. If only the enlarged envelope touches, the test can leave a station unresolved.</p>
+<p>Both British references use the same DarthMod gun assignments and the same station list. The model file changes. The Swedish refit includes all intact panels. Raised fittings changes two lower ports on that refit.</p>
+<p>Numbers in the comparison table count discrete samples. Contacts for a larger radius include all contacts for the smaller radius. The earlier continuous bound for the raised fittings only applies at the original 0.60 height.</p>
+</details>
+<div class="note"><p id="field"></p><a id="review" href="../../research/contact/index.html#decks" target="_blank" rel="noopener">Review recorded flashes by deck →</a></div>
+<footer><span>Private local study · No game commands</span><a href="../../research/broadside/README.md">Test guide</a></footer>
+</main>
+<script type="application/json" id="study">{{study}}</script>
+<script>{{script}}</script>
+</body>
+</html>

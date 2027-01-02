@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Can you spot the yellow? · Upplands regemente</title>
+<style>
+:root{--ink:#102e40;--navy:#0c2535;--line:#cecabb;--gold:#ffca56;--rust:#903922;--paper:#fffdf4;--dust:#4d626a;background:#f0eee4;color:var(--ink);font:clamp(16px,1.16vw,23px)/1.45 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,p,figure{margin:0}a{color:#164763;text-underline-offset:.2em}
+.wrap{margin:auto;width:min(94vw,80rem)}.row,header .wrap,.lead,.keys,figcaption,.modes,footer{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}
+header{background:var(--navy);color:var(--gold);border-bottom:3px solid var(--gold)}
+header .wrap{padding:.72rem 0}header b{font:bold 1.3rem Georgia,serif;letter-spacing:.12em}header small{margin-left:auto;color:#f0f7fb}
+.label,header span,header small{font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.11em}
+.label{color:var(--rust)}.lead{justify-content:space-between;margin:1.15rem 0;gap:.8rem}
+h1,h2,.count{font-family:Georgia,serif;font-weight:400;line-height:1.1;letter-spacing:-.03em}
+h1{font-size:clamp(2.2rem,3.54vw,3.3rem);margin-top:.2rem}h2{font-size:1.44rem}.lead p{max-width:44%;font-size:.96rem}
+button,select{font:600 .84rem "Segoe UI",Arial,sans-serif;color:inherit;background:var(--paper);border:1px solid #8c9da4;border-radius:.35rem;padding:.59rem .75rem;cursor:pointer;min-height:2.55rem}
+button:hover,select:hover{border-color:var(--ink);background:#fff4d9}
+button[aria-pressed=true]{background:var(--ink);color:var(--gold);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:.19rem solid #be5c2d;outline-offset:.16rem}
+.panel{border:1px solid var(--line);background:var(--paper);border-radius:.6rem;overflow:hidden;box-shadow:0 .2rem .55rem #263b3910}
+.tools{display:grid;grid-template-columns:1.18fr 1.16fr 1fr .82fr 1fr;gap:.8rem;padding:.85rem 1rem}
+.tools label{display:grid;gap:.32rem;min-width:0}select{width:100%;min-width:0}.modes{gap:.41rem}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#bdc9c9}
+figure{min-width:0;position:relative;background:var(--navy);color:#fbfcfa}
+.map{background:linear-gradient(#bbefff0a 1px,transparent 1px),linear-gradient(90deg,#bbefff0a 1px,transparent 1px),radial-gradient(ellipse at center,#22475e,#0f2a3c 80%);background-size:2.15rem 2.15rem,2.15rem 2.15rem,100% 100%;position:relative}
+canvas{display:block;margin:auto;width:min(100%,24rem);height:auto;image-rendering:pixelated}
+.map span{position:absolute;left:1rem;top:.86rem;font-size:.76rem;text-transform:uppercase;color:#dbebee;letter-spacing:.07em}
+.map span b{display:block;font:normal 1.85rem Georgia,serif;color:#fff7dc}
+figcaption{padding:.9rem 1rem;justify-content:space-between;background:#102f41;border-top:1px solid #b3dbeb25}
+.count{font-size:1.9rem;color:var(--gold);margin-right:.38rem}
+.countline{display:flex;align-items:baseline;gap:.1rem}
+figcaption small{font-size:.82rem;color:#deebf0}
+.track{height:.37rem;border-radius:.2rem;background:#345160;width:100%;overflow:hidden}
+.track i{display:block;background:var(--gold);height:100%}
+.edge{display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap;background:#e7e5d9;padding:.7rem 1rem;border-top:1px solid var(--line)}
+.edge p{font-size:.82rem;flex:1 1 16rem}.edge label{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+.edge select{width:auto;max-width:100%}
+.keys{font-size:.84rem;padding:.68rem 1rem;border-bottom:1px solid var(--line)}
+.dot{display:inline-block;width:.8em;height:.8em;border-radius:2px;margin-right:.36rem;background:var(--gold);box-shadow:0 0 0 1px #0e2e3d32}
+.dot.blue{background:#5e90a6}.dot.grey{background:#96adba}.dot.red{background:#f18870}
+.keys label{margin-left:auto;display:inline-flex;align-items:center;cursor:pointer}input{accent-color:var(--ink);width:1rem;height:1rem;margin:0 .4rem 0 0}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;padding:.8rem 1rem}
+.info{display:grid;grid-template-columns:1.1fr 1fr;gap:1.65rem;margin:1.1rem 0}
+.info p{font-size:.93rem;color:#344a52;margin-top:.47rem}
+.mips{display:flex;align-items:flex-end;gap:.25rem;margin-top:.6rem}
+.mips button{display:flex;flex-direction:column;gap:.25rem;align-items:center;padding:.32rem .1rem;flex:1;min-width:0;font-size:.78rem}
+.mips i{height:2.4rem;width:58%;display:flex;align-items:flex-end;gap:2px}
+.mips i span{width:50%;background:#447185}.mips i span+span{background:#b96637}
+.mips button[aria-pressed=true] i span{background:#c1e6f5}
+.mips button[aria-pressed=true] i span+span{background:var(--gold)}
+details{border-block:1px solid var(--line);padding:.85rem .1rem}
+summary{cursor:pointer;font-weight:650}.notes{columns:2;column-gap:2rem;font-size:.91rem;line-height:1.55}
+.notes p{margin-top:.7rem;break-inside:avoid}footer{justify-content:space-between;font-size:.84rem;padding:.9rem 0 1.55rem}
+@media(max-width:990px){.lead p{max-width:none}.tools{grid-template-columns:repeat(6,1fr)}.tools label{grid-column:span 2}.tools label:nth-child(-n+2){grid-column:span 3}.map span{top:.55rem;left:.64rem;padding:.1rem .25rem;background:#153448c9;border-radius:.2rem}.map span b{display:inline;font-size:1rem;margin-right:.25rem}.keys label{margin-left:0}.count{font-size:1.62rem}figcaption{gap:.5rem}}
+@media(max-width:710px){.info{grid-template-columns:1fr;gap:1rem}.notes{columns:1}.controls,.tools,.keys{padding:.73rem}.row,.keys{gap:.5rem .68rem}header small{display:none}.map span{position:static;display:block;padding:.4rem .55rem;background:var(--navy);font-size:.67rem}.map span b{font-size:.85rem}.tools{gap:.55rem}.tools label span{font-size:.63rem;letter-spacing:.045em}select{padding-inline:.36rem;font-size:.78rem}figcaption{padding:.6rem;font-size:.78rem}.count{font-size:1.5rem}figcaption small{font-size:.76rem}.controls button{font-size:.78rem;padding:.48rem .58rem}}
+@media(max-width:490px){.tools{grid-template-columns:repeat(2,1fr)}.tools label,.tools label:nth-child(-n+2){grid-column:span 1}.tools label:first-child{grid-column:span 2}.mips button{font-size:.68rem}.keys{font-size:.77rem}.lead p{font-size:.9rem}.map span{font-size:.61rem}.controls{gap:.45rem}.modes{gap:.3rem}.controls button{padding:.42rem .46rem}.countline{flex-wrap:wrap}h1{font-size:2.16rem}}
+</style></head>
+<body>
+<header><div class="wrap"><b>SVEA</b><span>Upplands regemente</span><small>Field study · 1775</small></div></header>
+<main class="wrap">
+<div class="lead"><div><div class="label">Grenadier wings &nbsp; / &nbsp; Two coat shapes</div><h1>Can you spot the yellow?</h1></div>
+<p>The proposed collar and breast facings have to show past the musket, sleeves and straps. Turn the same soldier around to see where the colour change reaches the camera.</p></div>
+<section class="panel" aria-label="Projected uniform differences">
+<div class="tools">
+<label><span class="label">Recorded pose</span><select id="pose"></select></label>
+<label><span class="label">Look from</span><select id="angle"></select></label>
+<label><span class="label">Elevation</span><select id="pitch"><option value="0">Level</option><option value="25">25° above</option></select></label>
+<label><span class="label">Mesh detail</span><select id="detail"></select></label>
+<label><span class="label">Texture width</span><select id="mip"></select></label>
+</div>
+<div class="duo">
+<figure><div class="map"><span><b>01</b>Straight front</span><canvas id="left" width="224" height="224" aria-label="Colour change on coat 1"></canvas></div>
+<figcaption><div class="countline"><span class="count" id="a"></span>exposed</div><small id="sub1"></small><div class="track"><i id="bar1"></i></div></figcaption></figure>
+<figure><div class="map"><span><b>02</b>Turned skirt</span><canvas id="right" width="224" height="224" aria-label="Colour change on coat 2"></canvas></div>
+<figcaption><div class="countline"><span class="count" id="b"></span>exposed</div><small id="sub2"></small><div class="track"><i id="bar2"></i></div></figcaption></figure>
+</div>
+<div class="keys"><span><i class="dot"></i>Colour change</span><span><i class="dot blue"></i>Torso</span><span><i class="dot grey"></i>Other parts</span><label><input id="hidden" type="checkbox"><i class="dot red"></i>Reveal covered changes</label></div>
+<div class="controls"><div class="modes"><button id="prev" aria-label="Rotate by minus 45 degrees">↶ 45°</button><button id="next" aria-label="Rotate by 45 degrees">45° ↷</button><button id="flip">Opposite view</button></div>
+<div class="modes" id="presets"><button id="parade">At rest</button><button id="ready">Behind the line</button><button id="aim">Taking aim</button><button id="small">32 px seam</button></div></div>
+<div class="edge"><label><span class="label">Boundary test</span><select id="variant"><option value="0">Yellow study</option><option value="1">Midpoint</option><option value="2">Closest to original</option></select></label><p id="edge"></p></div>
+</section>
+<div class="info">
+<section aria-live="polite"><h2 id="reading">Reading the coat</h2><p id="advice"></p><p id="loss"></p></section>
+<section><h2>From 1,024 to 16 pixels</h2><div class="mips" id="steps" aria-label="Exposed change on coat 1 and coat 2"></div><p>Each pair shows the exposed count on coats 1 and 2. Pick a texture width to hold the pose and mesh still.</p></section></div>
+<details><summary>What do the colours and counts mean?</summary><div class="notes">
+<p>These are diagrams. Gold marks an exposed change of at least 32 out of 255 in any colour channel. This includes removing the old tabs. A thin changed edge might be too small to notice in play. The measurement excludes gloss, lighting and shadows.</p>
+<p>Salmon marks a changed sample on the nearest torso surface covered by another piece. Parts such as the second strap that belong to the torso mesh already affect that surface. The bar gives the exposed share of the exposed and covered counts together.</p>
+<p>The camera looks along parallel rays. The square spans 1.4 model metres and contains 224 × 224 samples. Each mark therefore covers about 0.39 cm² on this plane. We hold the highest resolution opacity mask fixed and blend the four neighbouring colour samples at the selected texture width.</p>
+<p>These are stored texture sizes and separate mesh choices. They do not imply a particular in-game zoom, display resolution or selection by Empire. The same six poses are used in every comparison. The musket, plug bayonet and original cap are included. The head is the original 03 at details 1 to 3 and 01 at detail 4.</p>
+<p>On the two small maps, a colour sample on the back of coat 1 can pick up yellow from coat 2. Choose <b>32 px seam</b> and then <b>Midpoint</b>. Turn around to see the cost on the front. Both tests use existing palette choices on ten texels. Changes below the marking threshold can remain.</p>
+<p id="proof"></p><p>Read the <a href="../../../../research/showcase/grenadiers/sight/README.md">full method</a> and <a href="../../../../research/showcase/grenadiers/README.md">historical evidence</a>. The alternative colour study stays outside the exhibition.</p>
+</div></details>
+<footer><span>Private projection · No change to the battle kit</span><a href="report.json">Measurements</a></footer>
+</main><script type="application/json" id="data">{{payload}}</script><script>{{view}}</script></body></html>

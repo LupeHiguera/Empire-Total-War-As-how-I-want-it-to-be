@@ -2,6 +2,8 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const profiles={
+  // Leave rendering quality, camera controls and resize behavior alone.
+  'alt-tab':{x_res:1920,y_res:1080,x_pos:128,y_pos:40,gfx_fullscreen:false,fix_window_pos:false},
   '4k':{x_res:3840,y_res:2160,gfx_fullscreen:true,gfx_aa:0,gfx_ssao:false,gfx_depth_of_field:false},
   'dual':{x_res:3200,y_res:1800,x_pos:160,y_pos:100,gfx_fullscreen:false,fix_res:false,fix_window_pos:false,
           gfx_aa:0,gfx_ssao:false,gfx_depth_of_field:false,ui_mouse_scroll:false},
@@ -31,7 +33,7 @@ function profile(raw,name){
     result=text.slice(0,text.length-src.length)+src.replace(find('DME_Forts_OFF'),'');
     diff.push('Skip only DME_Forts_OFF.pack in this generated list.');
   }else{
-    assert.ok(Object.hasOwn(profiles,name),'Choose 4k, dual, readable, compact or forts.');
+    assert.ok(Object.hasOwn(profiles,name),'Choose alt-tab, 4k, dual, readable, compact or forts.');
     for(const [k,v] of Object.entries(profiles[name])){
       const rx=new RegExp('^([\\t \\uFEFF]*'+k+'[ \\t]+)([^;\\r\\n]+)(;)', 'gm');
       assert.equal(result.match(rx)?.length,1,'Expected one '+k);
@@ -79,6 +81,9 @@ function run(dir,action,name){
       const before=one(original),after=one(active);
       if(before===after)continue;
       const now=one(merged);
+      // Empire can save a new position after a drag. Preserve it without
+      // blocking a return to fullscreen. Negative offsets are valid too.
+      if((k==='x_pos'||k==='y_pos')&&now!==after&&/^-?\d+$/.test(now))continue;
       assert.ok(now===before||now===after,'Conflicting change to '+k+'. Check .svea-backup before restoring.');
       merged=merged.replace(re,(_,prefix,_v,end)=>prefix+before+end);
     }
@@ -95,6 +100,7 @@ if(require.main===module){
   const [action='preview',name='dual']=process.argv.slice(2);
   try{
     if(action!=='preview'){
+      require('./coordination/lock.cjs').claim('profile');
       const {execFileSync}=require('node:child_process');
       const result=execFileSync('tasklist.exe',['/FI','IMAGENAME eq Empire.exe','/FO','CSV','/NH'],{encoding:'utf8'});
       assert.ok(!/Empire\.exe/i.test(result),'Close Empire before making a change.');

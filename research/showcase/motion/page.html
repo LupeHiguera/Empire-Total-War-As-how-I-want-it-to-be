@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Uppland · Command in motion</title>
+<style>/*THEME*/</style>
+<main>
+<header>
+<div><small>Svea &nbsp; / &nbsp; Uppland command party</small><h1>Command in motion</h1></div>
+<nav aria-label="Figure"><button data-who="captain">Captain</button><button data-who="both" aria-pressed="true">Both</button><button data-who="ensign">Ensign</button></nav>
+</header>
+<section>
+<figure>
+<div id="stage">
+<canvas id="deck" aria-hidden="true"></canvas>
+<canvas id="view" tabindex="0" aria-label="3D officer fitting. Drag to orbit and scroll to zoom."></canvas>
+<div id="loading">Preparing the local uniforms…</div>
+<div id="camera"><button data-yaw="0">Front</button><button data-yaw="35">Quarter</button><button data-yaw="90">Side</button><button data-yaw="180">Back</button></div>
+<div id="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="reset">Reset</button></div>
+</div>
+<div id="names" aria-label="Motion clips"><div id="captainInfo"><small>Captain</small><b></b></div><div id="ensignInfo"><small>Ensign</small><b></b></div></div>
+<div class="transport"><button id="play">Play</button><button id="prev" aria-label="Previous frame">‹</button><button id="next" aria-label="Next frame">›</button>
+<input id="timeline" type="range" step="1" min="0" max="78" value="0" aria-label="Motion timeline"><output id="time" for="timeline"></output>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5" selected>½×</option><option value="1">1×</option></select>
+</div>
+</figure>
+<aside>
+<small>Drill selection</small>
+<div id="clips"></div>
+<h2 id="beat"></h2><p id="guide"></p>
+<div class="split"><small>Inspection</small><output id="count"></output></div>
+<div class="check"><label><input type="checkbox" id="strap" checked> Fitted belt</label><label><input type="checkbox" id="highlight"> Highlight</label></div>
+<div class="check"><label><input type="checkbox" id="props" checked> Equipment</label><label><input type="checkbox" id="repeat" checked> Repeat</label></div>
+<div id="focus"><button data-target="full">Full</button><button data-target="chest">Coat</button><button data-target="head">Head</button></div>
+<p class="hint">Drag to orbit. Shift-drag to pan. Scroll or pinch to zoom. Use ← and → to step a frame.</p>
+</aside>
+</section>
+<footer>
+<p>Local 3D fitting with native heads and 20 Hz Empire motion samples. The camera follows the hips. In a pair, the shorter clip holds its last pose. The belt switch isolates the added geometry while keeping the same cloth. Equipment is for scale. This is a silent preview.</p>
+<code id="revision"></code>
+</footer>
+</main>
+<script>const source=/*CACHE*/;
+/*VIEW*/</script>
+</html>

@@ -13,6 +13,28 @@ for(const name of Object.keys(profiles)){
   assert.throws(()=>run(tmp,'apply',name==='dual'?'4k':'dual'));
   run(tmp,'restore',name);assert.deepEqual(fs.readFileSync(prefs),mock);
 }
+// The Alt+Tab preset changes just the window and keeps in-game adjustments.
+const full=Buffer.from('\uFEFFx_res 1920;\r\ny_res 1080;\r\nx_pos 0;\r\ny_pos 0;\r\ngfx_fullscreen true;\r\nfix_window_pos true;\r\nfix_res true;\r\ngfx_aa 8;\r\nui_mouse_scroll true;\r\n','utf16le');
+fs.writeFileSync(prefs,full);
+run(tmp,'apply','alt-tab');
+const windowed=fs.readFileSync(prefs,'utf16le');
+assert.equal(windowed,full.toString('utf16le').replace('x_pos 0','x_pos 128').replace('y_pos 0','y_pos 40')
+  .replace('gfx_fullscreen true','gfx_fullscreen false').replace('fix_window_pos true','fix_window_pos false'));
+assert.deepEqual(run(tmp,'apply','alt-tab'),['Already set']);
+fs.writeFileSync(prefs,windowed.replace('x_pos 128','x_pos -820').replace('gfx_aa 8','gfx_aa 4'),'utf16le');
+run(tmp,'restore','dual'); // same restore action as menu option 6
+assert.equal(fs.readFileSync(prefs,'utf16le'),full.toString('utf16le').replace('x_pos 0','x_pos -820').replace('gfx_aa 8','gfx_aa 4'));
+const {settings}=require('./display/play.cjs');
+const baseDisplay=Buffer.concat([full,Buffer.from('write_preferences_at_exit true;\r\n','utf16le')]);
+const scaled=settings(baseDisplay,[2194,1234,3840,2160,168]);
+assert.equal(scaled.toString('utf16le'),baseDisplay.toString('utf16le')
+  .replace('x_res 1920','x_res 2194').replace('y_res 1080','y_res 1234')
+  .replace('gfx_fullscreen true','gfx_fullscreen false').replace('fix_window_pos true','fix_window_pos false')
+  .replace('write_preferences_at_exit true','write_preferences_at_exit false'));
+assert.throws(()=>settings(baseDisplay,[1920,1080,3840,2160,168]));
+assert.throws(()=>settings(full,[2194,1234,3840,2160,168]));
+assert.throws(()=>settings(Buffer.concat([baseDisplay,baseDisplay]),[2194,1234,3840,2160,168]));
+fs.writeFileSync(prefs,mock);
 run(tmp,'apply','dual');
 fs.appendFileSync(prefs,'\r\nother_setting 2;','utf16le');
 run(tmp,'restore','dual');

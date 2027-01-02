@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>The grenadier’s guard · Uppland in 1775</title>
+<style>
+:root{--paper:#f6f4ec;--ink:#132e35;--muted:#485f64;--rule:#c9d1cb;--sea:#036e66;--honey:#ffc27c;--ice:#8ce6d7;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 'Segoe UI',system-ui,sans-serif}
+header,main,footer{width:min(94%,2110px);margin:auto}
+header,footer,.head,.controls,.group,.options,.time,.playback,.label,.info{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,footer,.controls,.head,.playback,.info{justify-content:space-between}
+main>header{width:100%}
+header{padding:14px 0;border-bottom:1px solid var(--rule)}
+header .kicker{color:var(--ink);font-size:.78rem}
+a{color:var(--sea);text-underline-offset:.2em}
+svg{width:29px;height:30px}
+h1,h2,p{margin:0}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.04em;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(2.1rem,3.9vw,4.25rem)}
+h2{font-size:clamp(1.45rem,2vw,2rem);margin:5px 0 10px}
+.kicker,.letter{font-size:.7rem;letter-spacing:.14em;font-weight:700;text-transform:uppercase;color:var(--muted)}
+.head{padding:16px 0 19px}
+.head p{color:var(--muted);margin-top:5px;max-width:66ch}
+button,select,input{font:inherit;color:inherit;accent-color:var(--sea)}
+button,select{font-size:.88rem;border:1px solid var(--rule);border-radius:7px;background:transparent;min-height:38px;min-width:38px;padding:6px 13px;font-weight:600;cursor:pointer}
+button:hover,select:hover{background:#e0ebe6}
+button:disabled{opacity:.38;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #d7862c;outline-offset:2px}
+.options{gap:3px;padding:3px;background:#eaece5;border:1px solid var(--rule);border-radius:10px}
+.options button{border:0}
+.wrap{border:1px solid var(--rule);border-radius:15px;overflow:hidden;background:#fffef9;box-shadow:0 5px 20px #132e3507}
+.controls,.transport{padding:10px 14px}
+.group{gap:7px}
+.group .kicker{margin-right:4px}
+.controls button{min-height:34px;padding:4px 11px;font-size:.84rem}
+#zoom button{font-size:1rem}
+#zoom #reset{font-size:.84rem}
+#locked{min-width:126px}
+.stage{height:clamp(446px,55vh,930px);position:relative;background:radial-gradient(ellipse at 50% 40%,#344f56,#132c37 66%,#0e2330);color:#f9faef;isolation:isolate}
+.stage.split{background:radial-gradient(ellipse at 50% 40%,#344f56,#132c37 66%,#0e2330) 0 0/50% 100%}
+.stage.split:before{content:'';position:absolute;top:0;bottom:0;left:50%;width:1px;background:#48636a}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#view{cursor:grab;pointer-events:auto;touch-action:none}
+#view:active{cursor:grabbing}
+#view:focus-visible{outline-offset:-3px}
+.label{position:absolute;pointer-events:none;top:14px;left:16px;font-size:.89rem;line-height:1.15;font-weight:600;background:#0f222bb8;border-radius:7px;padding:6px 10px 6px 7px;gap:9px}
+.split #labelD{left:calc(50% + 16px)}
+.letter{background:var(--honey);color:#1d3137;width:31px;height:31px;border-radius:5px;display:grid;place-items:center;font-size:1.05rem;font-family:var(--serif);letter-spacing:0}
+#labelD .letter{background:var(--ice)}
+.status{display:block;color:var(--ice);font-weight:400;font-size:.78rem;margin-top:3px}
+#labelA.contact .status{color:var(--honey)}
+#loading{position:absolute;inset:0;background:#142e38;display:grid;place-items:center;text-align:center;padding:32px}
+.info{background:#10252e;padding:10px 17px;font-size:.81rem;color:#dce8e4}
+.info label{display:flex;align-items:center;gap:4px;cursor:pointer;min-height:25px}
+.info input{width:16px;height:16px}
+.info .group{gap:12px}
+.transport{padding:14px 17px 10px}
+#play{background:var(--sea);color:white;border-color:var(--sea);min-width:76px}
+#clock{font-variant-numeric:tabular-nums;font-weight:700;min-width:69px;text-align:center}
+#kind{color:var(--muted);font-size:.82rem}
+#time{gap:5px}
+#moments{gap:5px}
+#moments button{font-size:.81rem;padding:4px 10px;min-height:34px}
+#moments .here{background:#e7f1e9;color:var(--sea);border-color:#619b8f}
+#timeline{height:24px;width:100%;margin:9px 0 0;cursor:pointer;display:block}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.7rem}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:24px 4%;padding:24px 0}
+.notes p{max-width:72ch;color:var(--muted)}
+footer{border-top:1px solid var(--rule);font-size:.83rem;color:var(--muted);padding:14px 0 22px}
+@media(min-width:1850px){
+  body{font-size:18px}
+  .controls button,#moments button,button,select,.label{font-size:1rem;min-height:40px}
+  .info,.status{font-size:.94rem}
+}
+@media(max-width:1040px){
+  .stage{height:clamp(390px,48vw,510px)}
+  .stage.single{height:clamp(425px,58vw,610px)}
+  .head{padding:12px 0}
+  .group{gap:5px}
+  .controls{gap:7px}
+  .controls button{padding:4px 8px}
+  .transport{padding:12px}
+  .playback{gap:7px}
+  #kind{display:none}
+  .time,.info{gap:5px}
+  #moments button{padding:4px 8px}
+}
+@media(max-width:760px){
+  .stage.split{height:clamp(540px,126vw,790px);background-size:100% 50%}
+  .stage.split:before{top:50%;left:0;height:1px;width:100%}
+  .stage.single{height:clamp(325px,95vw,560px)}
+  .label{left:10px;top:9px;font-size:.8rem;gap:6px;padding:4px 7px}
+  .split #labelD{left:10px;top:calc(50% + 9px)}
+  .letter{width:23px;height:25px;font-size:.87rem}
+  .info{padding:8px 11px}
+  .controls{padding:10px}
+  .controls button{font-size:.78rem;min-height:32px;min-width:32px}
+  #angles{order:3;flex-basis:100%}
+  #zoom button{padding:4px 8px}
+  .notes{grid-template-columns:1fr;gap:18px;padding:20px 0}
+  .head p,.notes p{font-size:.92rem}
+  #moments button{font-size:.78rem}
+  .status{font-size:.74rem}
+  header{gap:10px;padding:12px 0}
+  header .kicker,header a{font-size:.74rem}
+  svg{width:24px;height:26px}
+}
+@media(max-width:430px){
+  header .kicker{font-size:.65rem;letter-spacing:.09em}
+  header .group{gap:6px}
+  #time{gap:4px}
+  #time button,#time select{padding:5px 8px;font-size:.8rem}
+  #play{min-width:62px}
+  #angles{gap:4px}
+  #angles button{padding:4px 7px}
+  .time,.group,.options{max-width:100%}
+  .options button{padding:5px 8px;font-size:.79rem}
+  .head .group{gap:6px}
+  .head .kicker{letter-spacing:.06em}
+  .info .group{gap:8px}
+  .head p{margin-top:8px}
+}
+</style>
+<main>
+<header>
+  <div class="group"><svg viewBox="0 0 32 34" aria-hidden="true"><path d="M2 2h28v17q0 8-14 13Q2 27 2 19Z" fill="#183e55"/><path d="M3 13h26M13 3v27" stroke="#f3c66f" stroke-width="4"/></svg>
+    <span class="kicker">Uppland &nbsp; / &nbsp; Sweden 1775</span></div>
+  <a href="index.html#guard">Motion measurements</a>
+</header>
+<div class="head">
+  <div>
+    <h1>The grenadier’s guard</h1>
+    <p id="intro">Watch the stock pass the right hip as the grenadier draws back.</p>
+  </div>
+  <div class="group">
+    <span class="kicker">Dress</span>
+    <div class="options" role="group" aria-label="Uniform shown">
+      <button data-dress="A" aria-pressed="true">Exhibition</button>
+      <button data-dress="B" aria-pressed="false">1770 study</button>
+      <button data-dress="compare" aria-pressed="false">Compare</button>
+    </div>
+  </div>
+</div>
+<section class="wrap" aria-label="Two synchronized original motions">
+  <div class="controls">
+    <span class="kicker" id="locked" hidden>Wider guard</span>
+    <div class="group" id="modes" role="group" aria-label="Motion shown">
+      <button data-mode="both" aria-pressed="true">Both</button>
+      <button data-mode="a" aria-pressed="false">A</button>
+      <button data-mode="d" aria-pressed="false">D</button>
+    </div>
+    <div class="group" id="angles" role="group" aria-label="Camera">
+      <button data-focus="full" aria-pressed="true">Full</button>
+      <button data-focus="hip" aria-pressed="false">Right hip</button>
+      <button data-focus="elbow" aria-pressed="false">Elbow</button>
+      <button data-focus="coat" aria-pressed="false">Coat</button>
+      <button data-focus="cap" aria-pressed="false">Cap</button>
+    </div>
+    <div id="zoom" class="group">
+      <button id="minus" aria-label="Zoom out">−</button>
+      <button id="plus" aria-label="Zoom in">+</button>
+      <button id="reset">Reset</button>
+    </div>
+  </div>
+  <div class="stage split" id="stage">
+    <canvas id="ground" aria-hidden="true"></canvas>
+    <canvas id="view" tabindex="0" aria-label="3D motion comparison. Drag to turn. Left and right arrows step 50 milliseconds."></canvas>
+    <canvas id="rings" aria-hidden="true"></canvas>
+    <div class="label" id="labelA"><span class="letter">A</span><div><span id="nameA">First take</span><span id="statusA" class="status"></span></div></div>
+    <div class="label" id="labelD"><span class="letter">D</span><div><span id="nameD">Wider guard</span><span id="statusD" class="status"></span></div></div>
+    <div id="loading">Fitting the coat and musket…</div>
+  </div>
+  <div class="info">
+    <span>Drag to turn · Shift-drag to pan · Scroll or pinch to zoom</span>
+    <div class="group">
+      <label><input type="checkbox" id="show" checked> Musket</label>
+      <label><input type="checkbox" id="mark" checked> Contact ring</label>
+    </div>
+  </div>
+  <div class="transport">
+    <div class="playback">
+      <div class="time" id="time">
+        <button id="play">Play</button>
+        <button id="prev" aria-label="Back 50 milliseconds">−</button>
+        <output id="clock" for="timeline">0.000 s</output>
+        <button id="next" aria-label="Forward 50 milliseconds">+</button>
+        <select id="speed" aria-label="Playback speed">
+          <option value=".125">⅛×</option><option value=".25" selected>¼×</option>
+          <option value=".5">½×</option><option value="1">1×</option>
+        </select>
+        <span id="kind"></span>
+      </div>
+      <div class="group" id="moments" role="group" aria-label="Jump to a moment">
+        <button data-t="0">Guard</button>
+        <button data-t="250">Draw back</button>
+        <button data-t="730">Impact cue</button>
+        <button data-t="975">Withdraw</button>
+        <button data-t="1450">Step back</button>
+        <button data-t="2000">End</button>
+      </div>
+    </div>
+    <input id="timeline" type="range" min="0" max="2000" step="5" value="0" aria-label="Time in milliseconds">
+    <div class="scale"><span>0 s</span><span>0.5</span><span>1.0</span><span>1.5</span><span>2.0 s</span></div>
+  </div>
+</section>
+<section class="notes">
+  <div>
+    <div class="kicker">The movement</div>
+    <h2>Room for the stock</h2>
+    <p>The ring marks where this musket crosses the coat surface in A. In D the soldier brings his elbow back and carries the stock farther out. The whole body matches at the impact cue. The plug bayonet is one possible fitting. These are local model checks. The game’s choice of attack and its transitions still need a battle test.</p>
+  </div>
+  <div>
+    <div class="kicker">The uniform</div>
+    <h2>What the evidence supports</h2>
+    <p>The exhibition has the basic blue and yellow. Choose <strong>Coat</strong>, then <strong>Compare</strong> to see the yellow collar and breast facings in the earlier Uppland description. The exact cut, cap badge and shoulder trim for 1775 remain uncertain. Both outfits keep the same head, hands and cap. <a href="../../showcase/grenadiers/index.html">Compare the uniform plates</a>.</p>
+  </div>
+</section>
+</main>
+<footer>
+  <span id="revision"></span>
+  <span>Silent preview · 20 stored poses per second · 5 ms interpolation steps</span>
+  <a href="../../../research/melee/thrust/README.md">Test notes</a>
+</footer>
+<script>
+'use strict';
+const source=/*DATA*/;
+/*SHADERS*/
+/*VIEW*/
+</script>
+</html>

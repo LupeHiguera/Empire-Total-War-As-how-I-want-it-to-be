@@ -1,0 +1,28 @@
+#motionPanel{min-width:0;margin:.95rem 0 1.15rem;background:#fcfbf2;padding:1rem 1.2rem;
+  border:1px solid #bfcabc;border-top:.22rem solid #19534f;border-radius:.44rem;overflow-wrap:anywhere}
+#motionPanel h2{font-size:clamp(1.5rem,2.4vw,2.2rem);margin:.35rem 0}
+#motionPanel .note{max-width:88ch;margin:.44rem 0 .7rem;color:#425a56;line-height:1.43;font-size:.88rem}
+.motion-grid{display:grid;grid-template-columns:minmax(18rem,1fr) minmax(19rem,1.2fr);gap:1.4rem;align-items:center}
+.motion-copy,.motion-pair,.motion-pair figure{min-width:0}
+.motion-pair{display:grid;gap:.5rem;grid-template-columns:repeat(2,minmax(0,1fr));max-width:32rem;margin:auto;width:100%}
+.motion-pair figure{display:grid;align-content:start;gap:.3rem;font-size:.84rem;font-weight:600;text-align:center;margin:0}
+.motion-pair canvas{background:#142c33;display:block;width:100%;height:auto;border-radius:.2rem;cursor:crosshair;image-rendering:pixelated}
+.motion-pair canvas:focus-visible{outline:.19rem solid #af6924;outline-offset:.16rem}
+#motionReading{background:#e6efe6;border-left:.24rem solid #206756;padding:.78rem .95rem}
+#motionReading.warn{background:#fff2d8;border-color:#b06f27}
+#motionReading strong{display:block;font:normal 1.38rem/1.15 Georgia,serif;color:#163b38}
+#motionReading #motionDistance{font-size:.93rem;font-weight:600;margin:.48rem 0;line-height:1.35}
+#motionReading #motionReason{margin-bottom:0}
+#motionPanel #motionHelp{margin-top:.95rem}
+#motionPanel .motion-foot{font-size:.81rem;max-width:none;margin:.95rem 0 0;border-top:1px solid #c6d1c7;padding-top:.6rem}
+#motionPanel .actions{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:center}
+#motionPanel .actions[hidden]{display:none}
+#motionPanel .actions a{font-size:.9rem}
+@media(max-width:810px){
+  .motion-grid{grid-template-columns:minmax(0,1fr);gap:.8rem}
+  .motion-pair{max-width:26rem}
+}
+@media(max-width:550px){
+  #motionPanel{padding:.8rem}
+  .motion-pair figcaption{font-size:.77rem}
+}

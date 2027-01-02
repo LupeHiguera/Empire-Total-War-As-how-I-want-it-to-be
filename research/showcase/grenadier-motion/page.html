@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Uppland · The grenadier’s throw</title>
+<style>/*THEME*/</style>
+<main>
+<header>
+  <div><small><a href="../grenadiers/index.html">← Uppland uniforms</a> &nbsp; / &nbsp; Sweden 1775</small><h1>The grenadier’s throw</h1></div>
+  <div id="choices">
+    <div><small>Motion</small><nav aria-label="Recorded motion"><button data-track="anim" aria-pressed="true">Original</button><button data-track="patch">Patch</button></nav></div>
+    <div><small>Collar and facings</small><nav aria-label="Coat"><button data-coat="A" aria-pressed="true">A · Battle coat</button><button data-coat="B">B · Yellow study</button></nav></div>
+  </div>
+</header>
+<section>
+  <figure>
+    <div id="stage">
+      <canvas id="deck" aria-hidden="true"></canvas>
+      <canvas id="view" tabindex="0" aria-label="3D grenadier. Drag to orbit and scroll to zoom."></canvas>
+      <div id="locator" aria-hidden="true" hidden></div>
+      <div id="camera"><button data-angle="0">Front</button><button data-angle="-36">Quarter</button><button data-angle="-90">Side</button><button data-angle="180">Back</button></div>
+      <div id="zoom"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Reset</button></div>
+      <div id="caption"><small id="archive"></small><b id="instant"></b></div>
+      <div id="loading">Preparing the local motion study…</div>
+    </div>
+    <div class="transport">
+      <div id="rail"><div id="marks"><i id="held"></i><i id="cue"></i></div><input id="timeline" type="range" min="0" max="108" value="43" aria-label="Frame"></div>
+      <button id="play">Play</button><button id="prev" aria-label="Previous frame">‹</button><button id="next" aria-label="Next frame">›</button>
+      <output id="time" for="timeline"></output>
+      <select id="speed" aria-label="Playback speed"><option value=".125">⅛×</option><option value=".25">¼×</option><option value=".5" selected>½×</option><option value="1">1×</option></select>
+      <label><input type="checkbox" id="repeat"> Loop</label>
+    </div>
+  </figure>
+  <aside>
+    <div class="line"><small>Key moments</small><output id="count" for="timeline"></output></div>
+    <div id="moments"></div>
+    <p id="note"></p>
+    <div id="tools">
+      <div class="line"><small>Inspect</small><output id="distance"></output></div>
+      <div id="focus"><button data-focus="full">Full</button><button data-focus="coat">Coat</button><button data-focus="hand">Hand</button><button data-focus="head">Head</button></div>
+      <div class="line"><label><input id="mark" type="checkbox" checked> Mark socket</label><label><input id="gun" type="checkbox" checked> Musket</label></div>
+    </div>
+  </aside>
+</section>
+<p class="hint"><strong>Coat B is a gallery study outside the battle pack.</strong> Drag to orbit. Shift-drag to pan. Scroll or pinch to zoom. Press ← or → to step a frame.</p>
+<footer>
+  <p>Two recorded Empire motions share one filename. Compare them on the same fitted uniform at 20 frames per second. The ring marks the grenade attachment point. The distance is measured from the right wrist joint. This silent study shows no projectile flight and cannot establish which clip the game plays.</p>
+  <code id="revision"></code>
+</footer>
+</main>
+<script>
+'use strict';
+const source=/*CACHE*/;
+/*SHADERS*/
+/*VIEW*/
+</script>
+</html>
