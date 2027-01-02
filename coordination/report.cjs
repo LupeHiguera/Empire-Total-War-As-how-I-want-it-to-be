@@ -69,13 +69,26 @@ function page(report,root,models){
     ['38','Melee','Watch a grenadier return to guard','local/melee/thrust/index.html',undefined,'guard'],
     ['39','Uppland in 3D','Compare the grenadier coats','local/melee/thrust/guard.html',undefined,'coats'],
     ['40','Sound and motion','Find the third footfall','local/melee/footwork/index.html'],
-    ['41','Dress study','Compare the coat and stockings','local/melee/footwork/index.html',undefined,'stockings']
+    ['41','Dress study','Compare the coat and stockings','local/melee/footwork/index.html',undefined,'stockings'],
+    ['42','Infantry','When should the second line join in?','local/coordination/support.html']
   ];
   const entries=options.map(([number,topic,label,file,base,example])=>{
     if(file===field.pagePath&&!field.eligible(report))return '';
     if(file==='local/coordination/alignment.html'&&
       !['Threat-aware infantry decisions','Local frame review for ranks and decks'].every(name=>
         report.results.some(r=>r.name===name&&r.status==='PASS')))return '';
+    if(file==='local/coordination/support.html'){
+      const markers=['Two lines •','Order timing •','Long approach •','Early warning •','Local alternatives •'];
+      const ok=report.results.find(r=>r.name==='Two infantry lines against cavalry'&&r.status==='PASS'&&
+        markers.every(marker=>r.detail?.includes(marker)));
+      const stamp=ok?.detail.match(/Support preview • ([a-f0-9]{16}) •/)?.[1];
+      if(!stamp)return '';
+      try{
+        const p=path.join(root,file),stat=fs.lstatSync(p);
+        if(!stat.isFile()||stat.size>512*1024||
+          require('node:crypto').createHash('sha256').update(fs.readFileSync(p)).digest('hex').slice(0,16)!==stamp)return '';
+      }catch{return '';}
+    }
     if(file==='local/coordination/release.html'&&
       !report.results.some(r=>r.name==='Threat-aware infantry decisions'&&r.status==='PASS'&&
         r.detail?.includes('Single release •')))return '';

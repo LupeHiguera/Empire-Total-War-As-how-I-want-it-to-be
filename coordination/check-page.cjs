@@ -14,6 +14,19 @@ assert(!failed.includes('alignment.html'));
 assert(!failed.includes('release.html'));
 const stale=page({...example,results:[{name:'Threat-aware infantry decisions',status:'PASS',detail:'Earlier model'}]},root);
 assert(!stale.includes('release.html'));
+const support='Two infantry lines against cavalry';
+const supportMarkers=['Two lines •','Order timing •','Long approach •','Early warning •','Local alternatives •'];
+const supportLink=(detail,status='PASS')=>page({...example,results:[{name:support,status,detail}]},root).includes('support.html');
+const supportFile=path.join(folder,'support.html');
+assert(!supportLink()&&!supportLink(supportMarkers.join(' ')));
+if(fs.existsSync(supportFile)){
+  const stamp=require('node:crypto').createHash('sha256').update(fs.readFileSync(supportFile)).digest('hex').slice(0,16);
+  const detail=supportMarkers.join(' ')+' Support preview • '+stamp+' •';
+  assert(supportLink(detail));
+  for(const m of supportMarkers)assert(!supportLink(detail.replace(m,'')));
+  assert(!supportLink(detail.replace(stamp,stamp==='0'.repeat(16)?'1'.repeat(16):'0'.repeat(16))));
+  assert(!supportLink(detail,'FAIL')&&!supportLink(detail,'SKIP'));
+}
 for(const [status,detail] of [['PASS','Older viewer'],['FAIL','Rank duties •']]){
   const review=page({...example,results:[{name:'Local frame review for ranks and decks',status,detail}]},root);
   assert(!review.includes('index.html#duties'));
@@ -121,6 +134,16 @@ async function test(){
     const doctrine=tab.locator('a[href="../../research/doctrine/index.html#rally"]');
     const hasDoctrine=json.results.some(t=>t.name==='Threat-aware infantry decisions'&&t.status==='PASS');
     assert.equal(await doctrine.count(),Number(hasDoctrine));
+    const hasSupport=json.results.some(t=>t.name===support&&t.status==='PASS');
+    const supportCard=tab.locator('a[href="support.html"]');
+    assert.equal(await supportCard.count(),Number(hasSupport));
+    if(hasSupport){
+      await supportCard.click();
+      assert.equal(await tab.locator('#moment').textContent(),'+7 s');
+      await tab.locator('#hold').uncheck();
+      assert.match(await tab.locator('#change').innerText(),/same order time/);
+      await tab.goBack();
+    }
     const hasReview=json.results.some(t=>t.name==='Local frame review for ranks and decks'&&t.status==='PASS');
     assert.equal(await tab.locator('a[href="../../research/contact/index.html"]').count(),Number(hasReview));
     const hasCamera=json.results.some(t=>t.name==='Broadside ranges and hull clearance'&&t.status==='PASS'&&
