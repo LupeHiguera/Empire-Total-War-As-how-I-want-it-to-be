@@ -4,7 +4,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const os=require('node:os'),zlib=require('node:zlib');
 const {game,local}=require('../../company/local.cjs');
-const {archive}=require('../studio.cjs');
 const {digest}=require('../../../coordination/variant.cjs');
 const {samples}=require('../livery/fit-audit.cjs');
 const {sources,output,stock}=require('../command/baldric.cjs');
@@ -24,6 +23,8 @@ const faces={captain:3,ensign:1};
 const manifest=path.join(local,'coordination/showcase/manifest.json');
 function readSource(){
   // This is intentionally the same signed-kit reader as the static plates.
+  // Geometry and material readers are also used without the optional canvas studio.
+  const {archive}=require('../studio.cjs');
   const {files,revision}=archive();
   const index=JSON.parse(fs.readFileSync(manifest,'utf8'));
   assert.equal(index.revision,revision);

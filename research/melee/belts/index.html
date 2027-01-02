@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Uppland, 1775 · The grenadier’s crossbelt</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <div class="wrap mast">
+    <div class="brand">
+      <svg viewBox="0 0 52 40" width="42" height="34" aria-hidden="true">
+        <defs><path id="crown" fill="currentColor" d="M1 1l6 5L12 0l5 6 6-5-2 10H3zM3 13h18v2H3z"/></defs>
+        <use href="#crown"/><use href="#crown" x="28"/><use href="#crown" x="14" y="21"/>
+      </svg>
+      <span>Svea <i></i> Swedish field notes</span>
+    </div>
+    <span class="status"><span></span> Offline study</span>
+  </div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <div class="eyebrow">Upplands regemente <span>·</span> 1775</div>
+      <h1>The grenadier’s crossbelt</h1>
+    </div>
+    <p id="lead">Follow the lighter strap from the shoulder on the left to the waist on the right. The blue coat hides part of it in the opening pose.</p>
+  </section>
+  <div class="workspace">
+    <section class="studio" aria-label="Side by side 3D comparison">
+      <div class="rail">
+        <div data-choice="view" role="group" aria-label="Camera" class="seg views">
+          <button data-key="front">Chest</button><button data-key="rear">Back</button><button data-key="side">Side</button><button data-key="full">Full figure</button>
+        </div>
+        <div class="tools">
+          <button id="out" aria-label="Zoom out" title="Zoom out">−</button>
+          <button id="in" aria-label="Zoom in" title="Zoom in">+</button>
+          <button id="reset" aria-label="Reset camera" title="Reset camera">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="bay"></div><div class="bay"></div>
+        <canvas id="view" width="1000" height="610" aria-label="Two Swedish grenadiers in the same pose. Drag to turn, shift-drag to pan or use the camera buttons."></canvas>
+        <canvas id="overlay" width="1000" height="610" aria-hidden="true"></canvas>
+        <div id="loading" role="status">Preparing the two fittings…</div>
+        <div class="tag first"><span>I</span><strong id="left">Exhibition</strong></div>
+        <div class="tag second"><span>II</span><strong id="right">Refitted</strong></div>
+      </div>
+      <div class="clock">
+        <button id="play" class="play" aria-label="Play motion" title="Play or pause">
+          <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path id="symbol" fill="currentColor" d="M4 2L16 9 4 16Z"/></svg>
+        </button>
+        <div class="pair">
+          <button id="prev" aria-label="Previous pose" title="Previous pose">‹</button>
+          <button id="next" aria-label="Next pose" title="Next pose">›</button>
+        </div>
+        <input id="time" type="range" min="0" max="40" step="1" value="0" aria-label="Pose in this motion">
+        <output for="time" id="ms">0 ms</output>
+        <select id="rate" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5" selected>½×</option><option value="1">1×</option></select>
+      </div>
+      <div class="hint"><span>Drag to turn <b>·</b> Shift-drag to pan <b>·</b> Scroll to zoom</span><span id="poseLabel"></span></div>
+    </section>
+    <aside aria-label="Study controls">
+      <div class="seg mode" role="group" aria-label="Compare" data-choice="mode">
+        <button data-key="fit">Belt fit</button><button data-key="dress">Uniform</button>
+      </div>
+      <section id="fitInfo">
+        <div class="eyebrow" id="coverLabel">Belt behind the coat</div>
+        <div class="readings" id="readings">
+          <div><strong id="before">—</strong><span>Exhibition</span></div>
+          <div class="arrow">→</div>
+          <div><strong id="after">—</strong><span>Refitted</span></div>
+        </div>
+        <p id="detail"></p>
+      </section>
+      <section id="dressInfo" hidden>
+        <div class="eyebrow">Regimental clothing</div>
+        <h2>Blue and yellow</h2>
+        <p>The 1770 description gives Uppland a yellow collar and breast facings. Figure II adds these to the existing cut. Both figures wear the refitted belts.</p>
+      </section>
+      <div class="form">
+        <label for="clip">Motion</label>
+        <select id="clip">
+          <optgroup label="Attack and throw">
+            <option value="E">High thrust · E</option>
+            <option value="D">Wider guard · D</option>
+            <option value="A">First attack · A</option>
+            <option value="anim">Grenade throw · original</option>
+            <option value="patch">Grenade throw · patch</option>
+          </optgroup>
+          <optgroup label="Movement">
+            <option value="stand">Stand</option>
+            <option value="march_363cm">March</option>
+            <option value="run_543">Run</option>
+            <option value="charge_651cm">Charge</option>
+            <option value="hguard">High guard</option>
+          </optgroup>
+          <optgroup label="Aim and fire">
+            <option value="hguard_to_mpoise">Raise musket</option>
+            <option value="mpoise">Standing aim</option>
+            <option value="fire_med">Standing fire</option>
+            <option value="hguard_to_gkneel">Kneel</option>
+            <option value="kneel_mpoise">Kneeling aim</option>
+            <option value="kneel_fire_mid">Kneeling fire</option>
+          </optgroup>
+          <optgroup label="Reload">
+            <option value="hg_to_reload_01">Begin standing reload</option>
+            <option value="reload_01">Standing reload</option>
+            <option value="reload_to_hg">Finish standing reload</option>
+            <option value="gkneel_to_kreload_01">Begin kneeling reload</option>
+            <option value="kreload">Kneeling reload</option>
+            <option value="kreload_to_gkneel">Finish kneeling reload</option>
+          </optgroup>
+        </select>
+        <div class="jump"><button id="open">Opening</button><button id="cue">Thrust</button><button id="end">Return</button></div>
+        <div class="row">
+          <span>Body</span>
+          <div class="seg" data-choice="body" role="group" aria-label="Body variant">
+            <button data-key="1">01</button><button data-key="2">02</button>
+          </div>
+        </div>
+        <div class="row">
+          <span>Detail</span>
+          <div class="seg" data-choice="lod" role="group" aria-label="Mesh detail, 1 is closest">
+            <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button data-key="4">4</button>
+          </div>
+        </div>
+        <div class="options">
+          <label><input id="light" type="checkbox"> Highlight belt</label>
+          <label><input id="gear" type="checkbox"> Musket</label>
+          <label><input id="point" type="checkbox" checked> Trace overlap</label>
+          <label><input id="bare" type="checkbox"> Torso only</label>
+        </div>
+      </div>
+      <p class="note" id="notice"></p>
+    </aside>
+  </div>
+  <div class="below">
+    <section>
+      <div class="eyebrow">01 &nbsp; Dress evidence</div>
+      <h2>How close is this to 1775?</h2>
+      <p>The exhibition gets the blue coat, yellow cuffs and yellow breeches right for Uppland. Its dark collar and short gold tabs differ from the 1770 regimental description. The folded collar in the study is painted onto the existing model.</p>
+      <p>The tall cap has period parallels in Sweden. Its plate and shape, the shoulder trim and the belt arrangement still need evidence specific to Uppland’s grenadiers.</p>
+      <a href="../../../research/showcase/grenadiers/README.md">Read the uniform sources ↗</a>
+    </section>
+    <section>
+      <div class="eyebrow">02 &nbsp; Geometry</div>
+      <h2 id="scope">The thrust and the throw</h2>
+      <p id="summary"></p>
+      <table>
+        <caption>Contacts between the lighter strap and the coat or other strap</caption>
+        <thead><tr><th>Detail</th><th>Cases</th><th>Before</th><th>After</th><th>Min. gap</th></tr></thead>
+        <tbody id="levels"></tbody>
+      </table>
+    </section>
+  </div>
+  <section class="more">
+    <div>
+      <div class="eyebrow">03 &nbsp; Away from the attack</div>
+      <h2>Where the fit still fails</h2>
+      <p id="stress"></p>
+      <p id="trade"></p>
+      <p>The kneeling reload folds the torso over the waist. Compare both belts while the shoulders turn. These are separate recordings. We still need to see which ones Empire chooses in battle.</p>
+    </div>
+    <div class="shortcuts">
+      <button data-shot="mpoise">Shoulder the musket <span>↗</span></button>
+      <button data-shot="kreload">Inspect the kneeling reload <span>↗</span></button>
+      <button data-shot="E">Return to the opening pose <span>↗</span></button>
+    </div>
+  </section>
+  <details id="ledger">
+    <summary>Inspect all 22 motions</summary>
+    <p>Pick a motion to see an added contact first. If there is none, the viewer looks for a remaining intersection, then for the longest section the coat hid before fitting.</p>
+    <p>Before and After count the lighter strap touching the coat or the other strap. Added counts cases with a new contact anywhere we checked, even if a different contact disappeared.</p>
+    <table>
+      <caption>Stored poses across two bodies and four levels of detail</caption>
+      <thead><tr><th>Motion</th><th>Cases</th><th>Before</th><th>After</th><th>Added</th></tr></thead>
+      <tbody id="actions"></tbody>
+    </table>
+  </details>
+  <details id="method">
+    <summary>How to read the measurements</summary>
+    <div class="below">
+      <section>
+        <h3>What the length means</h3>
+        <p>The readout follows a section of the lighter strap’s centre line. It counts stretches at least 1 mm behind the coat when viewed straight into the chest or back. Turning the camera leaves this measurement fixed. The second strap, arms and equipment are excluded from that length.</p>
+        <p><b>Trace overlap</b> draws the covered lengths in orange on each figure. If figure I has no covered length on this side, a ring can mark an edge crossing with the coat or second strap. Both markers can show through intervening objects.</p>
+      </section>
+      <section>
+        <h3>What is still open</h3>
+        <p id="limits"></p>
+        <p>One model unit counts as a metre here. The table uses poses 50 ms apart from four bayonet attacks and two grenade throws. The installed attack is measured only. The movement, firing and reload checks appear separately.</p>
+        <p id="between">A separate check found no new contacts in 24,320 samples between attack poses. In the throws it found additional sleeve, cuff or musket contacts in 95 of 17,280 samples. In each case, the same parts already touched in an adjacent pose on the original figure. The refit may change when they meet. The viewer steps through the stored poses. The game may blend them differently.</p>
+        <p>The viewer uses the original heads. Detail 4 has only head 01, so it switches from head 03. The viewer shows one of six checked muskets. Equipment warnings cover all six, even when hidden. The patch throw has no grenade visibility tags.</p>
+      </section>
+    </div>
+  </details>
+  <footer><span>Private model study · Local game files</span><span>In-game fit pending</span></footer>
+</main>
+<script type="application/json" id="source">/*DATA*/</script>
+<script>
+'use strict';
+/*GL*/
+/*VIEW*/
+</script>
+</body>
+</html>
