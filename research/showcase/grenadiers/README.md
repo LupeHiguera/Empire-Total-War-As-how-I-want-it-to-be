@@ -43,6 +43,8 @@ Run `node research/showcase/grenadiers/check-hem.cjs` for the measured ranges. T
 
 With the approved exhibition, `node research/showcase/orders/fitting.cjs` can separately save a private [colour comparison](../orders/README.md#independent-offline-tests) outside the six session kits. It retains the two shapes and changes only the diffuse and gloss surfaces. It has no launcher.
 
+[The coat at the knee](stance/README.md) checks both cuts in ten movements. The straight front and turned skirt can trade places in a test for possible leg crossings when the viewing angle or mesh detail changes. Check both before altering the length or skin weights. The current and proposed colours use the same geometry.
+
 ## Inspect the difference
 
 The [six cap views](../../../local/showcase/grenadiers/caps.png) use the same original head. The first cap has a plain dark crown. The second has white lines over it and a different front ornament. The [Armémuseum comparison, AM.023908](https://commons.wikimedia.org/wiki/File:Grenadj%C3%A4rm%C3%B6ssa_f%C3%B6r_menig_vid_S%C3%B6dermanlands_regemente.jpg), carries Södermanland’s provincial arms on its brass plate. The catalogue identifies 1878 as its donation date. That date cannot establish an issue year for the cap.
