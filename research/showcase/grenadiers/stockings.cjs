@@ -1,5 +1,6 @@
 'use strict';
-// Inspect only the leg parts. Everything stays in memory and no pack is written.
+// The stocking survey uses only leg parts. The hem study reuses the
+// same T-pose reader for torsos. No texture or pack is written.
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {catalog}=require('../../animation/audit.cjs');
 const {game}=require('../../company/local.cjs');
@@ -9,7 +10,9 @@ const {pose}=require('../rig.cjs');
 const {fitCoat}=require('./coat.cjs');
 const api=require('../../../build.cjs');
 
-function geometry(){
+function geometry(component='legs'){
+  assert(['legs','body'].includes(component));
+  const prefix='euro_grenadiers_'+component;
   const tpose='animations\\reference\\tpose.anim',handles=[];
   const names=[1,2,3,4].map(n=>mesh('gren',n).replaceAll('/','\\'));
   try{
@@ -20,9 +23,9 @@ function geometry(){
       return matches[0].read();
     };
     const bones=pose(read('anim',tpose));
-    const levels=names.map(key=>inspectMesh(read('models',key)).parts.filter(p=>/legs/i.test(p.name)));
+    const levels=names.map(key=>inspectMesh(read('models',key)).parts.filter(p=>p.name.toLowerCase().includes(component)));
     for(const parts of levels){
-      assert.deepEqual(parts.map(p=>p.name.toLowerCase()).sort(),['euro_grenadiers_legs01','euro_grenadiers_legs02']);
+      assert.deepEqual(parts.map(p=>p.name.toLowerCase()).sort(),[prefix+'01',prefix+'02']);
     }
     return {bones,levels};
   }finally{handles.forEach(fd=>fs.closeSync(fd));}
@@ -171,5 +174,5 @@ function survey(){
   return rows;
 }
 
-module.exports={section,walk,reader,verifyLoop,measure,survey};
+module.exports={section,walk,reader,verifyLoop,measure,survey,geometry,points};
 if(require.main===module)console.log(JSON.stringify(survey(),null,2));

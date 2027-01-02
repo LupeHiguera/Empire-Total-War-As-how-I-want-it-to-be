@@ -19,6 +19,15 @@ function kitPanel(kits){
     '<p>The last closed display receipt for each kit records temporary files. It cannot show which battle loaded or how troops behaved.</p>'+
     (warning?'<aside>'+h(warning)+'</aside>':'')+'<div class="kit-grid">'+tiles+'</div></section>';
 }
+// A successful check applies only to the preview it actually measured.
+function samePage(root,file,stamp,limit){
+  try{
+    const p=path.join(root,file),stat=fs.lstatSync(p);
+    if(!stamp||!stat.isFile()||stat.nlink!==1||stat.size>limit||fs.realpathSync(p)!==p)return false;
+    const data=require('../research/replays/reader.cjs').readStable(p,limit);
+    return require('node:crypto').createHash('sha256').update(data).digest('hex').slice(0,16)===stamp;
+  }catch{return false;}
+}
 function page(report,root,models){
   const field=require('./field-audio.cjs');
   const folder=path.join(root,'local/coordination');
@@ -72,13 +81,21 @@ function page(report,root,models){
     ['41','Dress study','Compare the coat and stockings','local/melee/footwork/index.html',undefined,'stockings'],
     ['42','Infantry','When should the second line join in?','local/coordination/support.html'],
     ['43','Uppland · 1775','Fit the grenadier’s crossbelt','local/melee/belts/index.html'],
-    ['44','Naval gunnery','Room for recoil','local/broadside/recoil/index.html']
+    ['44','Naval gunnery','Room for recoil','local/broadside/recoil/index.html'],
+    ['45','Uppland · 1775','The grenadier’s orders','local/coordination/orders/index.html']
   ];
   const entries=options.map(([number,topic,label,file,base,example])=>{
     if(file===field.pagePath&&!field.eligible(report))return '';
     if(file==='local/coordination/alignment.html'&&
       !['Threat-aware infantry decisions','Local frame review for ranks and decks'].every(name=>
         report.results.some(r=>r.name===name&&r.status==='PASS')))return '';
+    if(file==='local/coordination/orders/index.html'){
+      const markers=['Coat fronts •','Wing flags •','Step clocks •','Infantry selections •','Private exhibition •','Speech check •'];
+      const ok=report.results.find(r=>r.name==='Grenadier orders and Swedish replies'&&r.status==='PASS'&&
+        markers.every(marker=>r.detail?.includes(marker)));
+      const stamp=ok?.detail.match(/Orders page • ([a-f0-9]{16}) •/)?.[1];
+      if(!samePage(root,file,stamp,512*1024))return '';
+    }
     if(file==='local/broadside/recoil/index.html'){
       const markers=['Gun motion •','Triangle pairs •','British controls •','Swedish comparison •','Trial limits •'];
       const ok=report.results.find(r=>r.name==='Naval recoil and interior clearance'&&r.status==='PASS'&&
@@ -88,11 +105,7 @@ function page(report,root,models){
       const paired=['Deck height •','Wheel height •','Wheel drawings •','Matched slices •','Carriage •','Hull details •'];
       if(!ok.detail.includes('Swedish comparison • optional hull absent.')&&
         !paired.every(marker=>ok.detail.includes(marker)))return '';
-      try{
-        const p=path.join(root,file),stat=fs.lstatSync(p);
-        if(!stat.isFile()||stat.nlink!==1||stat.size>16*1024*1024||fs.realpathSync(p)!==p||
-          require('node:crypto').createHash('sha256').update(fs.readFileSync(p)).digest('hex').slice(0,16)!==stamp)return '';
-      }catch{return '';}
+      if(!samePage(root,file,stamp,16*1024*1024))return '';
     }
     if(file==='local/melee/belts/index.html'){
       const markers=['Belt fit •','Centre line •','Other contacts •','Round trip •','Drill limits •','Viewer geometry •'];
@@ -100,11 +113,7 @@ function page(report,root,models){
         markers.every(marker=>r.detail?.includes(marker)));
       const stamp=ok?.detail.match(/Belt preview • ([a-f0-9]{16}) •/)?.[1];
       if(!stamp)return '';
-      try{
-        const p=path.join(root,file),stat=fs.lstatSync(p);
-        if(!stat.isFile()||stat.nlink!==1||stat.size>16*1024*1024||fs.realpathSync(p)!==p||
-          require('node:crypto').createHash('sha256').update(fs.readFileSync(p)).digest('hex').slice(0,16)!==stamp)return '';
-      }catch{return '';}
+      if(!samePage(root,file,stamp,16*1024*1024))return '';
     }
     if(file==='local/coordination/support.html'){
       const markers=['Two lines •','Order timing •','Long approach •','Early warning •','Local alternatives •'];
@@ -112,11 +121,7 @@ function page(report,root,models){
         markers.every(marker=>r.detail?.includes(marker)));
       const stamp=ok?.detail.match(/Support preview • ([a-f0-9]{16}) •/)?.[1];
       if(!stamp)return '';
-      try{
-        const p=path.join(root,file),stat=fs.lstatSync(p);
-        if(!stat.isFile()||stat.size>512*1024||
-          require('node:crypto').createHash('sha256').update(fs.readFileSync(p)).digest('hex').slice(0,16)!==stamp)return '';
-      }catch{return '';}
+      if(!samePage(root,file,stamp,512*1024))return '';
     }
     if(file==='local/coordination/release.html'&&
       !report.results.some(r=>r.name==='Threat-aware infantry decisions'&&r.status==='PASS'&&

@@ -31,6 +31,12 @@ The attended `replies` comparison and the [two-period showcase](../showcase/READ
 
 Run `node research/uppland/check-replies.cjs` to compare the event stream byte by byte and check recovery offline. The lead can launch the four-setup comparison with `node coordination/empire.cjs start models replies` during a scheduled, attended session. Use `models sound` for the earlier mix.
 
+### Why a grenadier can still sound different
+
+The [compiled comparison](../showcase/orders/README.md#which-events-change) finds the louder value on the line selection. Grenadier selection keeps 0.1. The two rows share four edited Swedish replies. The grenadier row retains two more paths that still refer to the original recordings. Those are possible explanations until a battle links a click to its response.
+
+[Check a short recording](../../local/coordination/orders/index.html#clip) with the same edited reply in two sessions. Use **Show test mix** to see a known level difference and **Show trial mix** for two recordings added only in the separate voice comparison. The page is silent. All three earlier Uppland setups and the seven louder exhibition events stay as they were.
+
 ## Local build and recovery
 
 Use the primary checkout with Node.js 22 or later, the supported English Empire and DarthMod installation, one linked Plates checkout, its matching credits, the private Sound packs and WAV library, the matching local FFmpeg build and an existing supported Late Grassy Flatlands I preset. The builder reads the preset header and writes neutral names and new rosters. Assets and local build products stay out of Git.

@@ -21,6 +21,28 @@ The 1765 pattern and the 1770 Uppland issue date answer two different questions.
 
 The [pattern description](https://sfhm.se/wp-content/uploads/2021/11/SFHM-skriftserie_Svenska-armens-uniformer-del2-Infanteriet.pdf#page=18) places the lower edge a little below mid-thigh. In the original T-pose, the lowest point of each coat sits **73.4–76.4%** of the way from the hip joint to the knee. The checker measures both coat patterns at all four distances. It divides the vertical drop to the lowest torso vertex by the distance between the averaged left and right hip and knee pivots. The lowest vertex can belong to a tail and the pivots are approximate, so this suggests a long coat without quantifying an exact alteration. Both versions keep the same mesh.
 
+### Compare the fronts before changing the length
+
+[See all four fittings](../../../local/coordination/orders/index.html#plate) with the local portraits. [Measure both cuts](../../../local/coordination/orders/index.html#cut) with the matching installation. The numbers **1** and **2** refer to the straight and turned skirts. **A** and **B** refer to the colour treatments. Each has both cuts. The gallery uses the number on each torso piece. Reading the pieces in file order would reverse the labels.
+
+The lowest point alone misses a difference at the front. Below the waist, the straight front on 1 reaches about 72% of the way from hip to knee. The yellow surface on 2 ends near halfway. That could be a visible underlayer or turned lining. The similar rear drops and the different front surfaces matter more for fitting than the single lowest vertex. A uniform shortening of both pieces would risk taking too much off the centre of 2.
+
+| Distance down the thigh | Straight front 1 | Turned skirt 2 |
+| --- | ---: | ---: |
+| Front, 15–35° either side | 71.7–72.1% | 51.0–55.4% |
+| Sides, 80–100° | 71.8–74.5% | 61.6–75.5% |
+| Rear panels, 145–165° | 71.4–73.3% | 71.4–73.3% |
+| Front with shifted origin | 71.6–72.1% | 50.8–55.5% |
+| Straight view from the front | 71.7–72.1% | 51.1–55.2% |
+
+These are ranges across four detail levels in the reference stance. The fixed direction points forward from the midpoint of the hip pivots. The scale is the 458.6 model millimetres down to the midpoint between knees. Each radial half-plane cuts triangles on the torso alone. In 720 directions half a degree apart, take the lowest point on the facing side. Exclude the centre split from the front range. Move the origin ten millimetres each way across and along the model for the sensitivity check. The straight comparison uses 102 vertical sections per piece at 50–100 mm left and right of centre.
+
+At 6%, 9% and 12% of the thigh distance above each sampled front edge, cast a horizontal ray to the outermost torso surface. Use the nearest pixel of the full colour map before lighting. On torso 1 blue exceeds red by 11–28 across all 960 samples. On torso 2 red exceeds blue by 42–132 across all 960. This explains why it would be unsafe to label the shorter measurement the blue coat hem.
+
+Run `node research/showcase/grenadiers/check-hem.cjs` for the measured ranges. The independent triangle checks cover 5,760 edge directions, 41,592 surface samples, and 6,408 rays through openings or below the garment. This includes every cell in the diagram. The study and current colours agree at every sampled point below the hips. The diagram describes stored sections. It cannot establish which pieces Empire chooses or how they drape during movement.
+
+With the approved exhibition, `node research/showcase/orders/fitting.cjs` can separately save a private [colour comparison](../orders/README.md#independent-offline-tests) outside the six session kits. It retains the two shapes and changes only the diffuse and gloss surfaces. It has no launcher.
+
 ## Inspect the difference
 
 The [six cap views](../../../local/showcase/grenadiers/caps.png) use the same original head. The first cap has a plain dark crown. The second has white lines over it and a different front ornament. The [Armémuseum comparison, AM.023908](https://commons.wikimedia.org/wiki/File:Grenadj%C3%A4rm%C3%B6ssa_f%C3%B6r_menig_vid_S%C3%B6dermanlands_regemente.jpg), carries Södermanland’s provincial arms on its brass plate. The catalogue identifies 1878 as its donation date. That date cannot establish an issue year for the cap.
@@ -29,7 +51,7 @@ Choose **Collar** and **Slider** and move the divider across the dark neckcloth 
 
 Look [down the line of 48 grenadiers](../../../local/showcase/wing/index.html) to see how the yellow chest reads at a distance. Press **A** or **B**. The [formation guide](../wing/README.md) explains the spacing and original head variants.
 
-Only **A** ships in the temporary test kit. **B** is a local visual proposal. The study never installs a texture or writes a pack. The script traces both mirrored chest patterns and the outer neckline on the grenadier’s own UV layout. Colour and gloss change together so the old tabs do not shine through the wool.
+Only **A** ships in the temporary test kit. **B** is a local visual proposal. The gallery never installs a texture or writes a pack. The separate fit check can save an inert comparison. The script traces both mirrored chest patterns and the outer neckline on the grenadier’s own UV layout. Colour and gloss change together so the old tabs do not shine through the wool.
 
 Independent tests locate 64 chest and 112 collar points on the models at all four distances. Another 16 colour and gloss checks sample the dark neckcloth. The code also checks transparency, small texture levels and a 3.5-texel clearance around every piece outside the torso, including across texture seams. The wide sampling result applies only to the differences between A and B. See the [full outfit audit](../identity/README.md) for the limits on comparing A with the stock game.
 

@@ -27,6 +27,19 @@ if(fs.existsSync(beltFile)){
   assert(!beltLink(detail.replace(stamp,stamp==='0'.repeat(16)?'1'.repeat(16):'0'.repeat(16))));
   assert(!beltLink(detail,'FAIL')&&!beltLink(detail,'SKIP'));
 }
+const orders='Grenadier orders and Swedish replies';
+const orderMarkers=['Coat fronts •','Wing flags •','Step clocks •','Infantry selections •','Private exhibition •','Speech check •'];
+const orderLink=(detail,status='PASS')=>page({...example,results:[{name:orders,status,detail}]},root).includes('orders/index.html');
+const orderFile=path.join(folder,'orders/index.html');
+assert(!orderLink()&&!orderLink(orderMarkers.join(' ')));
+if(fs.existsSync(orderFile)){
+  const stamp=require('node:crypto').createHash('sha256').update(fs.readFileSync(orderFile)).digest('hex').slice(0,16);
+  const detail=orderMarkers.join(' ')+' Orders page • '+stamp+' •';
+  assert(orderLink(detail));
+  for(const m of orderMarkers)assert(!orderLink(detail.replace(m,'')));
+  assert(!orderLink(detail.replace(stamp,stamp==='0'.repeat(16)?'1'.repeat(16):'0'.repeat(16))));
+  assert(!orderLink(detail,'FAIL')&&!orderLink(detail,'SKIP'));
+}
 const recoil='Naval recoil and interior clearance';
 const recoilKeys=['Gun motion •','Triangle pairs •','British controls •','Swedish comparison •','Trial limits •'];
 const recoilMore=['Deck height •','Wheel height •','Wheel drawings •','Matched slices •','Carriage •','Hull details •'];
@@ -174,6 +187,17 @@ async function test(){
       assert.equal(await tab.locator('#after').textContent(),'0 mm');
       await tab.locator('[data-key="dress"]').click();
       assert.equal(await tab.locator('#right').textContent(),'1770 study');
+      await tab.goBack();
+    }
+    const hasOrders=json.results.some(t=>t.name===orders&&t.status==='PASS');
+    const ordersCard=tab.locator('a[href="orders/index.html"]');
+    assert.equal(await ordersCard.count(),Number(hasOrders));
+    if(hasOrders){
+      await ordersCard.click();
+      await tab.waitForFunction(()=>document.documentElement.dataset.ready==='yes');
+      assert.equal(await tab.locator('#paths button').count(),12);
+      await tab.locator('#paths button').nth(4).click();
+      assert.equal(await tab.locator('#paths .related').count(),1);
       await tab.goBack();
     }
     const hasRecoil=json.results.some(t=>t.name===recoil&&t.status==='PASS');

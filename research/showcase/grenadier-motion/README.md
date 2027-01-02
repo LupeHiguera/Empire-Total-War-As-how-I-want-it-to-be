@@ -26,6 +26,10 @@ The viewer interprets the original visibility interval as inclusive at the start
 
 The wrist readout measures the distance between the right hand and Weapon3 joint origins in millimetres. Skin contact and physical clearance cannot be inferred from this number. The materials, head 03 and cap 01 follow the pinned showcase selection. The native musket and plug bayonet are mounted for reference. Optional backpack and belt accessories are omitted.
 
+## Follow the steps and the order
+
+[Compare both foot paths](../../../local/coordination/orders/index.html#steps) after running `node research/showcase/orders/check.cjs`. At the final walking cue on the matching path, the original has 0.272 m of combined horizontal foot travel remaining and the patch has 1.044 m. Another cue list ends later, but no paired motion was found for it. The [order check](../orders/README.md#could-the-grenadiers-throw) distinguishes the shared animation from the disabled throw flag on all four exhibition wings. No evidence yet ties a game release, sound or impact to the recorded tag.
+
 ## Rebuild and verify
 
 Use the same Node environment, installed game data and canvas dependency as the main showcase. For the headless test, Playwright needs a local Chromium browser. Set `CHROME_PATH` if necessary.
