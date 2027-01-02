@@ -82,13 +82,21 @@ function page(report,root,models){
     ['42','Infantry','When should the second line join in?','local/coordination/support.html'],
     ['43','Uppland · 1775','Fit the grenadier’s crossbelt','local/melee/belts/index.html'],
     ['44','Naval gunnery','Room for recoil','local/broadside/recoil/index.html'],
-    ['45','Uppland · 1775','The grenadier’s orders','local/coordination/orders/index.html']
+    ['45','Uppland · 1775','The grenadier’s orders','local/coordination/orders/index.html'],
+    ['46','Uppland · 1775','Can you spot the yellow?','local/coordination/orders/sight/index.html']
   ];
   const entries=options.map(([number,topic,label,file,base,example])=>{
     if(file===field.pagePath&&!field.eligible(report))return '';
     if(file==='local/coordination/alignment.html'&&
       !['Threat-aware infantry decisions','Local frame review for ranks and decks'].every(name=>
         report.results.some(r=>r.name===name&&r.status==='PASS')))return '';
+    if(file==='local/coordination/orders/sight/index.html'){
+      const markers=['Coat visibility •','Viewed at rest •','Seam controls •','Back edge •'];
+      const ok=report.results.find(r=>r.name==='Uppland coat visibility and seam controls'&&r.status==='PASS'&&
+        markers.every(marker=>r.detail?.includes(marker)));
+      const stamp=ok?.detail.match(/Sight page • ([a-f0-9]{16}) •/)?.[1];
+      if(!samePage(root,file,stamp,12*1024*1024))return '';
+    }
     if(file==='local/coordination/orders/index.html'){
       const markers=['Coat fronts •','Wing flags •','Step clocks •','Infantry selections •','Private exhibition •','Speech check •'];
       const ok=report.results.find(r=>r.name==='Grenadier orders and Swedish replies'&&r.status==='PASS'&&

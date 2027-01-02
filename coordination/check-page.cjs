@@ -27,6 +27,19 @@ if(fs.existsSync(beltFile)){
   assert(!beltLink(detail.replace(stamp,stamp==='0'.repeat(16)?'1'.repeat(16):'0'.repeat(16))));
   assert(!beltLink(detail,'FAIL')&&!beltLink(detail,'SKIP'));
 }
+const visibility='Uppland coat visibility and seam controls';
+const sightMarkers=['Coat visibility •','Viewed at rest •','Seam controls •','Back edge •'];
+const sightLink=(detail,status='PASS')=>page({...example,results:[{name:visibility,status,detail}]},root).includes('orders/sight/index.html');
+const sightFile=path.join(folder,'orders/sight/index.html');
+assert(!sightLink()&&!sightLink(sightMarkers.join(' ')));
+if(fs.existsSync(sightFile)){
+  const stamp=require('node:crypto').createHash('sha256').update(fs.readFileSync(sightFile)).digest('hex').slice(0,16);
+  const detail=sightMarkers.join(' ')+' Sight page • '+stamp+' •';
+  assert(sightLink(detail));
+  for(const m of sightMarkers)assert(!sightLink(detail.replace(m,'')));
+  assert(!sightLink(detail.replace(stamp,stamp==='0'.repeat(16)?'1'.repeat(16):'0'.repeat(16))));
+  assert(!sightLink(detail,'FAIL')&&!sightLink(detail,'SKIP'));
+}
 const orders='Grenadier orders and Swedish replies';
 const orderMarkers=['Coat fronts •','Wing flags •','Step clocks •','Infantry selections •','Private exhibition •','Speech check •'];
 const orderLink=(detail,status='PASS')=>page({...example,results:[{name:orders,status,detail}]},root).includes('orders/index.html');

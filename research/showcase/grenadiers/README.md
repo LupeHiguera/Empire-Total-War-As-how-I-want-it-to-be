@@ -47,6 +47,8 @@ With the approved exhibition, `node research/showcase/orders/fitting.cjs` can se
 
 ## Inspect the difference
 
+[Turn the grenadiers around](../../../local/coordination/orders/sight/index.html) to check the collar and breast facings in six poses. At rest, just 111 and 108 samples of the change show from the rear at the closest mesh detail, compared with 1,282 and 960 from the front. The [visibility study](sight/README.md) also explains how the front of one coat can tint the back of the other on small texture maps. The diagrams measure exposed colour changes in a projection. Check the camera and the pose before judging whether a colour change loaded.
+
 The [six cap views](../../../local/showcase/grenadiers/caps.png) use the same original head. The first cap has a plain dark crown. The second has white lines over it and a different front ornament. The [Armémuseum comparison, AM.023908](https://commons.wikimedia.org/wiki/File:Grenadj%C3%A4rm%C3%B6ssa_f%C3%B6r_menig_vid_S%C3%B6dermanlands_regemente.jpg), carries Södermanland’s provincial arms on its brass plate. The catalogue identifies 1878 as its donation date. That date cannot establish an issue year for the cap.
 
 Choose **Collar** and **Slider** and move the divider across the dark neckcloth and the two yellow points. Check **Back** for the folded band under the queue. **Stitching** shows the buttonholes. Switch to **Coat 2** to see the alternate pockets and shoulder. In the [motion study](../grenadier-motion/README.md), change the coat while paused. The original and patch animations have different timing and visibility data. The preview cannot tell which one the game selects.

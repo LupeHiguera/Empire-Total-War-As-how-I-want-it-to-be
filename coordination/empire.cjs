@@ -171,7 +171,8 @@ function checks(){
     ['Sound cue integrity',main,'coordination/check-audio.cjs'],
     ['Uppland grenadier stockings',main,'research/showcase/grenadiers/check-stockings.cjs'],
     ['Uppland regiment and exhibition',main,'research/showcase/verify-exhibition.cjs'],
-    ['Grenadier orders and Swedish replies',main,'research/showcase/orders/check.cjs']
+    ['Grenadier orders and Swedish replies',main,'research/showcase/orders/check.cjs'],
+    ['Uppland coat visibility and seam controls',main,'research/showcase/grenadiers/sight/check.cjs']
   ];
   const models=modelRoots.length===1?modelRoots[0]:null;
   tests.push(['Uppland display helper',models,'display/uppland.cjs','check'],
